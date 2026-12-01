@@ -3,3 +3,4 @@ saxpy
 *.nsys-rep
 build/
 __pycache__/
+results/local_test/

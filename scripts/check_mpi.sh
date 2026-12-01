@@ -10,7 +10,7 @@
 #   3. 2/3/4 ranks (1 and 2 threads per rank) must agree with 1 rank within
 #      noise: |d rmse| <= 5% and |d impact_err| <= 0.25 x impact spread.
 #
-# Env: PARTICLES (default 100000), SEEDS (default "12345 1"),
+# Env: PARTICLES (default 100000), SEEDS (default "12345 1"), BIN (default build),
 #      MPIRUN (default "mpirun"; on the cluster e.g. "srun --cpu-bind=cores").
 # Exit status 0 = all checks passed.
 set -uo pipefail
@@ -18,13 +18,14 @@ PARTICLES=${PARTICLES:-100000}
 SEEDS=${SEEDS:-"12345 1"}
 MPIRUN=${MPIRUN:-mpirun}
 NP_FLAG=${NP_FLAG:--np}          # srun uses -n
-[ -x build/pf_track_mpi ] && [ -x build/pf_track ] && [ -x build/test_resample_mpi ] || make -s all
+BIN=${BIN:-build}                # directory with the binaries (Slurm jobs: build/job_<id>)
+[ -x $BIN/pf_track_mpi ] && [ -x $BIN/pf_track ] && [ -x $BIN/test_resample_mpi ] || { [ "$BIN" = build ] && make -s all; }
 fail=0
 cols() { cut -d, -f"$1"; }
 
 echo "== 1. test_resample_mpi =="
 for np in 1 2 3 4; do
-    out=$(OMP_NUM_THREADS=2 $MPIRUN $NP_FLAG $np ./build/test_resample_mpi 2>&1)
+    out=$(OMP_NUM_THREADS=2 $MPIRUN $NP_FLAG $np $BIN/test_resample_mpi 2>&1)
     res=$(echo "$out" | grep RESULT)
     echo "  ranks=$np threads=2: $res"
     [ "$res" = "RESULT: PASS" ] || { echo "$out"; fail=1; }
@@ -34,13 +35,13 @@ echo "== 2/3. end to end, N=$PARTICLES =="
 printf "  %-22s %8s %5s %8s %8s %9s %9s %8s %8s\n" layout t_total n_res rmse final imp_err spread t_comm xchg%
 for seed in $SEEDS; do
     args="--particles $PARTICLES --seed $seed"
-    ref=$(OMP_NUM_THREADS=1 ./build/pf_track $args 2>/dev/null)
+    ref=$(OMP_NUM_THREADS=1 $BIN/pf_track $args 2>/dev/null)
     r=$(echo "$ref" | cols 9,14,18-21 | tr , ' ')
     printf "  %-22s %8.3f %5d %8.2f %8.2f %9.2f %9.2f\n" "seed $seed omp 1t" $r
     one=""
     for layout in 1x1 2x1 3x1 4x1 2x2; do
         np=${layout%x*}; nt=${layout#*x}
-        row=$(OMP_NUM_THREADS=$nt $MPIRUN $NP_FLAG $np ./build/pf_track_mpi $args 2>/dev/null)
+        row=$(OMP_NUM_THREADS=$nt $MPIRUN $NP_FLAG $np $BIN/pf_track_mpi $args 2>/dev/null)
         r=$(echo "$row" | cols 9,14,18-21,25,31 | tr , ' ')
         set -- $r
         printf "  %-22s %8.3f %5d %8.2f %8.2f %9.2f %9.2f %8.4f %8.2f" \
