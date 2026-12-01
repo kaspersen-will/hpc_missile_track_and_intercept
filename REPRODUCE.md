@@ -67,18 +67,96 @@ so 1 rank reproduces `pf_track` bit-for-bit at 1 thread.
 mkdir -p results
 sbatch slurm/mpi_smoke.sh                # ~5 min, julia, 32 physical cores
 ```
-The job builds on the node, probes `srun` then `mpirun` as launcher, prints
-the core bindings, runs `test_resample_mpi` and `scripts/check_mpi.sh`, then
-times N=1e6 as `pf_track` 32 threads, `pf_track_mpi` 1x32 and 2x16.
-Binding: `srun --cpu-bind=cores` (or `mpirun --map-by slot:PE=<threads>
---bind-to core`), `OMP_PROC_BIND=close`, `OMP_PLACES=cores`.
+The job builds on the node into `build/job_<jobid>/`, picks the launcher
+whose **measured** core binding is right, runs `test_resample_mpi` and
+`scripts/check_mpi.sh`, then times N=1e6 as `pf_track` 32 threads,
+`pf_track_mpi` 1x32 and 2x16. Check two lines in the log before going on:
+`binding 1n x 2r x 16t via ...: OK` and `CHECK_MPI: PASS`.
+
+**Placement** (all hybrid jobs, `slurm/hybrid_common.sh`): `--hint=nomultithread`
+(one thread per physical core), `OMP_NUM_THREADS=<threads per rank>`,
+`OMP_PROC_BIND=close`, `OMP_PLACES=cores`, and every `srun` gets
+`--ntasks/--ntasks-per-node/--cpus-per-task` explicitly (srun no longer
+inherits `--cpus-per-task` from sbatch). `scripts/binding_report.sh` runs under
+the same launcher and the job checks that each rank owns exactly
+`<threads>` distinct physical cores and that no core is shared. Launchers are
+tried in the order `srun --cpu-bind=cores` (guide 03), `srun
+--hint=nomultithread` (for Slurm versions whose job steps do not inherit the
+hint, where `--cpu-bind=cores` would give a rank SMT siblings instead of
+cores), `mpirun --map-by ppr:<r>:node:PE=<t> --bind-to core`. The log names the
+one used.
+
+### Hybrid experiments: submission order
+
+The QOS allows 32 physical cores per user **in total** (64 CPUs counted as
+hardware threads), so these jobs run one at a time; extra ones wait with
+`QOSMaxCpuPerUserLimit`, which is harmless. Submit from the repo root:
+
+```bash
+mkdir -p results
+# 1. smoke test, then read its binding + CHECK_MPI lines (above)
+sbatch slurm/mpi_smoke.sh
+# 2. layouts; 3 + 4 wait for it and take the fastest layout from its CSV
+L=$(sbatch --parsable slurm/hybrid_layouts.sh)
+S=$(sbatch --parsable --dependency=afterok:$L --export=ALL,LAYOUT_CSV=results/hybrid_layouts_$L.csv slurm/hybrid_scaling.sh)
+M=$(sbatch --parsable --dependency=afterok:$L --export=ALL,LAYOUT_CSV=results/hybrid_layouts_$L.csv slurm/hybrid_multinode.sh)
+echo "layouts $L  scaling $S  multinode $M"
+# 5. after all three finished
+module load matplotlib/3.7.2-gfbf-2023a
+python3 scripts/plot_hybrid.py --layouts results/hybrid_layouts_$L.csv \
+    --scaling results/hybrid_scaling_$S.csv --multinode results/hybrid_multinode_$M.csv
+```
+The 2-node job needs both big nodes, which the `gpu` and `interactive`
+partitions share, so it may wait longest; it is safe to submit it early.
+`TPR=<threads per rank>` in `--export` replaces `LAYOUT_CSV`.
+
+| # | script | allocation | walltime (limit) | cost | runs (x3 repeats, interleaved, order rotated per repeat) |
+|---|---|---|---|---|---|
+| 1 | `mpi_smoke.sh` | 1 node, 32 cores | ~5 min (20) | ~3 core-h | checks + 3 timed runs at 1e6 |
+| 2 | `hybrid_layouts.sh` | julia, 32 cores | ~5 min (20) | ~3 core-h | 1x32, 2x16, 4x8, 8x4, 16x2, 32x1 + `pf_track` 32t, at 1e6 and 1e5 |
+| 3 | `hybrid_scaling.sh` | julia, 32 cores | ~20 min (40) | ~11 core-h | strong 1..32 cores at 1e6 and 1e5 (series 1xc, best layout, cx1); weak 31,250 particles/core; 1e7 at 16 and 32 cores |
+| 4 | `hybrid_multinode.sh` | 2 nodes x 16 cores | ~13 min (30) | ~7 core-h | 16 cores on 1 node vs 8+8 on 2 nodes; 32 cores as 2 x 16; strong 1..16 cores/node on 1 and 2 nodes; weak on 1 and 2 nodes |
+
+Core-hours are for 32 physical cores; Slurm accounting counts hardware
+threads, i.e. twice these numbers. Each `.out` log records date, job, node
+list, git commit, compiler, `mpicc`/`mpirun`/Slurm versions, MPI transport
+layers, modules, CPU model and `-march=native` target of every node, `CFLAGS`,
+the launcher and the per-rank core binding of every layout used.
+
+**Expected output files**
+
+| file | content |
+|---|---|
+| `results/mpi_smoke_<id>.{out,csv}` | smoke test |
+| `results/hybrid_layouts_<id>.csv` | labels `layout_<N>_n1` (`pf_track_mpi`), `omp_<N>_n1` (`pf_track`, comm columns empty) |
+| `results/hybrid_layouts_<id>_affinity.txt` | OpenMP thread -> CPU placement for each layout (`OMP_DISPLAY_AFFINITY`) |
+| `results/hybrid_scaling_<id>.csv` | `strong_<N>_n1`, `weak_31250pc_n1`, `deadline_1e7_n1` |
+| `results/hybrid_multinode_<id>.csv` | `samecores_1e6_n{1,2}`, `wide_1e6_n2`, `strong_<N>_n{1,2}`, `weak_31250pc_n{1,2}` |
+| `results/hybrid_<L>_<S>_<M>_layouts.png` | per-stage compute vs comm (hatched) for each layout |
+| `..._strong.png` | speedup and efficiency vs cores: 1xc, best layout, cx1, 1 node vs 2 nodes |
+| `..._weak.png` | weak efficiency T(1)/T(c), whole run and without the fixed-size impact ensemble |
+| `..._comm.png` | share of the run inside MPI calls vs cores |
+| `..._karpflatt.png` | Karp-Flatt serial fraction vs cores (rising = growing overhead, not a fixed serial part) |
+| `..._deadline.png` | updates within 100 ms and worst update vs cores, per N, 1 vs 2 nodes |
+| `..._table.md` | every number behind the figures, run-to-run spread, stage-timer sum check |
+
+**Local dry run** (no Slurm; tests the scripts and plots, not performance):
+without `SLURM_JOB_ID` the jobs run with `mpirun --oversubscribe`, skip the
+binding check and write to the git-ignored `results/local_test/`:
+```bash
+CORES=4 SIZES="20000" STEPS=40 bash slurm/hybrid_layouts.sh
+CORES=8 TPR=2 STRONG_SIZES="40000" WEAK_PER_CORE=5000 DEADLINE_SIZES="100000" STEPS=40 bash slurm/hybrid_scaling.sh
+PER_NODE=4 TPR=2 STRONG_SIZES="40000" SAME_SIZES=40000 WEAK_PER_CORE=5000 STEPS=40 bash slurm/hybrid_multinode.sh
+python3 scripts/plot_hybrid.py --layouts results/local_test/hybrid_layouts_*.csv \
+    --scaling results/local_test/hybrid_scaling_*.csv --multinode results/local_test/hybrid_multinode_*.csv
+```
 
 ### Build and check by hand
 
 ```bash
 module load OpenMPI/4.1.5-GCC-12.3.0     # macOS: brew install open-mpi libomp
 make                                     # build/pf_track, pf_track_mpi, test_resample(_mpi)
-scripts/check_mpi.sh                     # PARTICLES=..., SEEDS="...", MPIRUN="srun" NP_FLAG=-n
+scripts/check_mpi.sh                     # PARTICLES=..., SEEDS="...", BIN=build/job_<id>, MPIRUN="srun" NP_FLAG=-n
 OMP_NUM_THREADS=16 mpirun -np 2 ./build/pf_track_mpi --particles 1000000
 ./build/pf_track_mpi --header
 ```
