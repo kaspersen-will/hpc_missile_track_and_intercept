@@ -16,6 +16,12 @@ order), and the filter carries a last-bit difference forward. Job 37988
 shows the size of that effect for one seed, over 1-32 threads:
   N=1e5: RMSE 39.25-39.70 m, impact error 41-107 m, spread 567-621 m
   N=1e6: RMSE 37.94-38.12 m, impact error 59-78 m,  spread 414-437 m
+With several reference rows per configuration (slurm/gpu_cuda.sh runs
+pf_track at 1, 2, 4 and all threads) a metric passes if the GPU value lies
+inside the CPU's own [min, max] band widened by the tolerance on both sides:
+for seed 1, N=1e5 the CPU alone spans n_resample 50-60 and spread 480-580 m,
+more than the fixed tolerances (a single CPU row failed a correct back end).
+With one reference row this is the plain |GPU - CPU| <= tolerance test.
 The tolerances below cover that band with some margin; a real bug (wrong
 weights, wrong resampling, wrong RNG stream) moves RMSE by tens of percent
 or makes the filter diverge. The bit-level comparison of every stage is
@@ -63,7 +69,8 @@ def main(paths, gate=None):
 
     metrics = ("rmse_pos_m", "impact_err_m", "impact_spread_m", "n_resample")
     fails = 0
-    print("| backend | precision | N | seed | metric | CPU (mean of n) | GPU | |diff| | allowed | |")
+    print("| backend | precision | N | seed | metric | CPU mean (n) [min, max] | GPU | dist. to band "
+          "| allowed | |")
     print("|---|---|---|---|---|---|---|---|---|---|")
     for r in tst:
         k = tuple(r[c] for c in KEY)
@@ -74,14 +81,18 @@ def main(paths, gate=None):
             fails += 1
             continue
         mean = {m: sum(float(x[m]) for x in refs) / len(refs) for m in metrics}
+        lo = {m: min(float(x[m]) for x in refs) for m in metrics}
+        hi = {m: max(float(x[m]) for x in refs) for m in metrics}
         gated = gate is None or r.get("precision") == gate
         for m in metrics:
             t = float(r[m])
-            ok, allowed = tol_ok(m, t, mean[m], mean["impact_spread_m"])
+            dist = max(lo[m] - t, t - hi[m], 0.0)          # 0 inside the CPU band
+            _, allowed = tol_ok(m, t, mean[m], mean["impact_spread_m"])
+            ok = dist <= allowed
             verdict = "ok" if ok else ("FAIL" if gated else "out (not gated)")
             fails += (not ok) and gated
             print(f"| {r['backend']} | {r.get('precision', '')} | {r['particles']} | {r['seed']} | {m} "
-                  f"| {mean[m]:.2f} (n={len(refs)}) | {t:.2f} | {abs(t - mean[m]):.2f} "
+                  f"| {mean[m]:.2f} ({len(refs)}) [{lo[m]:.2f}, {hi[m]:.2f}] | {t:.2f} | {dist:.2f} "
                   f"| {allowed:.2f} | {verdict} |")
     print()
     print("END-TO-END CHECK:", "PASS" if fails == 0 else f"FAIL ({fails} metric(s) out of tolerance)")
