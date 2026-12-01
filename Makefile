@@ -1,0 +1,50 @@
+# Build all binaries into build/.
+#   make            pf_track (OpenMP), pf_track_mpi (MPI + OpenMP), tests
+#   make check-mpi  local correctness check (scripts/check_mpi.sh)
+#
+# Cluster (julia): module load OpenMPI/4.1.5-GCC-12.3.0 && make
+# macOS (Apple clang has no bundled OpenMP): brew install open-mpi libomp && make
+# The Slurm scripts call the compiler directly with the same flags, so the
+# published OpenMP results do not depend on this file.
+
+CC      ?= gcc
+MPICC   ?= mpicc
+CFLAGS  ?= -O3 -march=native -std=c11 -Wall
+LDLIBS  ?= -lm
+
+ifeq ($(shell uname -s),Darwin)
+  LIBOMP  ?= $(shell brew --prefix libomp 2>/dev/null)
+  CC      := clang
+  OMPFLAGS = -Xpreprocessor -fopenmp -I$(LIBOMP)/include
+  OMPLIBS  = -L$(LIBOMP)/lib -lomp
+else
+  OMPFLAGS = -fopenmp
+  OMPLIBS  =
+endif
+
+BIN = build/pf_track build/pf_track_mpi build/test_resample build/test_resample_mpi
+
+all: $(BIN)
+
+build:
+	mkdir -p build
+
+build/pf_track: src/pf_track.c | build
+	$(CC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
+
+build/test_resample: src/test/test_resample.c src/pf_track.c | build
+	$(CC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
+
+build/pf_track_mpi: src/pf_track_mpi.c src/pf_track.c | build
+	$(MPICC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
+
+build/test_resample_mpi: src/test/test_resample_mpi.c src/pf_track_mpi.c src/pf_track.c | build
+	$(MPICC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
+
+check-mpi: all
+	scripts/check_mpi.sh
+
+clean:
+	rm -f $(BIN)
+
+.PHONY: all check-mpi clean
