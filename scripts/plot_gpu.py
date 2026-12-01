@@ -1,36 +1,50 @@
 #!/usr/bin/env python3
-"""Plots + table for the GPU experiment (slurm/gpu_cuda.sh).
+"""Plots + tables for the GPU experiment (slurm/gpu_cuda.sh, slurm/gpu_acc.sh).
 
 usage: python3 scripts/plot_gpu.py GPU_CSV [GPU_CSV ...]
-                                   [--cpu CPU_CSV ...] [--out PREFIX]
+                                   [--cpu CPU_CSV ...] [--out PREFIX] [--src DIR]
 
-  GPU_CSV   results/gpu_cuda_<node>_<job>.csv; pass one per GPU node to put
-            haskell and julia on the same figures.
+  GPU_CSV   results/gpu_{cuda,acc}_<node>_<job>.csv; pass one per GPU node and
+            programming model to put haskell / julia and CUDA / OpenACC on the
+            same figures (series are told apart by the backend column).
   --cpu     CPU reference CSV(s); default results/opt_resample_37988.csv.
             Rows with threads == 32 and resample_mode == parallel are the
             "CPU, 32 cores" curve (median over repeats per N). Add a CSV with
             more particle counts (e.g. from slurm/cpu_breakeven.sh) to cover
             the small-N end of the break-even.
   --out     output prefix (default: the first GPU CSV without .csv)
+  --src     source directory for the lines-of-code table (default: src)
 
 Writes  <prefix>_time.png      time vs N, GPU series vs CPU 32 cores; speedup
         <prefix>_transfer.png  transfer share of device time / wall time
         <prefix>_stages.png    per-stage split of the update (100 % bars)
         <prefix>_deadline.png  deadline hit-rate and update latency vs N
-and prints a markdown table, the break-even estimate and the FP32 vs FP64
-accuracy comparison.
+        <prefix>_models.png    FP64 resident only: CPU 32 cores vs CUDA vs
+                               OpenACC, time vs N and seconds per stage
+and prints a markdown table, the break-even estimate, the FP32 vs FP64
+accuracy comparison and the programming-model table (code size, time at
+1e6 / 1e7, transfer share).
 
-Series = (device, precision, transfer) from the CSV columns; medians over
-repeats. Break-even = where the GPU and CPU time curves cross, by linear
+Series = (backend, device, precision, transfer) from the CSV columns; medians
+over repeats. Colour: hue = programming model (CUDA blue, OpenACC orange),
+darker shade = second GPU. Line style = precision / transfer.
+
+Stage times are not measured the same way by every back end: CUDA = device
+time between cudaEvents; OpenACC = host wall time around the constructs
+(includes launch, implicit waits and the small reduction copies, so its
+"host / launch" share is ~0 and its resident transfer share only counts
+explicit copies, i.e. 0). Compare t_total first. Break-even = where the GPU and CPU time curves cross, by linear
 interpolation in log N / log t between measured points (never extrapolated).
 
 matplotlib 3.7 + standard library only.
 """
 import csv
+import difflib
 import math
+import re
 import statistics as st
 import sys
-from collections import defaultdict
+from collections import defaultdict, namedtuple
 from pathlib import Path
 
 import matplotlib
@@ -39,7 +53,14 @@ import matplotlib.pyplot as plt
 
 # Palette (same surfaces / inks as scripts/compare_resample.py). Categorical
 # hues in fixed order, one per GPU device; CPU is the neutral ink.
-DEVICE_COLORS = ["#257de0", "#f47230", "#00b894"]
+BACKEND_SHADES = {  # programming model -> shades, one per GPU device
+    "cuda": ["#257de0", "#0d4f99", "#7fb3ee"],
+    "openacc": ["#f47230", "#a8430f", "#f8a77c"]}
+OTHER_SHADES = ["#00b894", "#007a62", "#7fdcc8"]
+BACKEND_NAME = {"cuda": "CUDA", "openacc": "OpenACC"}
+# back end -> its source files (lines-of-code table)
+BACKEND_SRC = {"cpu-omp": ["pf_backend_cpu.h"], "cuda": ["pf_track_cuda.cu"],
+               "openacc": ["pf_backend_acc.h", "pf_track_acc.c"]}
 CPU_COLOR = "#1f1f1e"
 INK, INK2, GRID, SURF = "#1f1f1e", "#5f5e5a", "#e4e3df", "#fcfcfb"
 STAGE_COLORS = {  # stage = identity -> categorical slots in order
@@ -56,6 +77,8 @@ plt.rcParams.update({
     "lines.linewidth": 2, "lines.markersize": 6,
 })
 CPU_BACKENDS = {"", "pf_track", "cpu-omp"}
+STAGES = [("predict", "t_predict"), ("weight", "t_weight"), ("resample", "t_resample"),
+          ("impact", "t_impact"), ("copies", "copies"), ("host / launch", "host")]
 DEADLINE_MS = 100.0
 
 
@@ -65,6 +88,14 @@ def fnum(r, k, default=float("nan")):
         return float(v) if v not in ("", None) else default
     except ValueError:
         return default
+
+
+Series = namedtuple("Series", "backend device prec transfer")
+
+
+def norm_device(dev):
+    """CUDA reports '<name> sm_89', OpenACC only '<name>': same GPU, same key."""
+    return re.sub(r"\s+sm_\d+$", "", dev.strip())
 
 
 def short_device(dev):
@@ -81,7 +112,8 @@ def load_gpu(paths):
                     continue
                 if r["label"].startswith("check_"):
                     continue
-                key = (r["device"], r["precision"], r["transfer"])
+                key = Series(r.get("backend") or "?", norm_device(r["device"]),
+                             r["precision"], r["transfer"])
                 series[key][int(r["particles"])].append(r)
     return series
 
@@ -113,7 +145,7 @@ def derived(rows):
     out = {k: med(rows, k) for k in (
         "t_total", "t_predict", "t_weight", "t_resample", "t_impact", "h2d_s", "d2h_s",
         "deadline_frac", "cycle_p99_ms", "cycle_max_ms", "cycle_mean_ms", "rmse_pos_m",
-        "impact_err_m", "impact_spread_m", "h2d_mb", "d2h_mb", "t_setup")}
+        "impact_err_m", "impact_spread_m", "h2d_mb", "d2h_mb", "t_setup", "steps")}
     copies = [fnum(r, "h2d_s", 0) + fnum(r, "d2h_s", 0) for r in rows]
     kern = [sum(fnum(r, k, 0) for k in ("t_predict", "t_weight", "t_resample", "t_impact"))
             for r in rows]
@@ -124,6 +156,21 @@ def derived(rows):
     out["share_wall"] = st.median([c / t if t > 0 else 0 for c, t in zip(copies, tot)])
     out["host"] = st.median([max(t - c - k, 0.0) for c, k, t in zip(copies, kern, tot)])
     out["n"] = len(rows)
+    return out
+
+
+def stage_seconds(d, cpu):
+    """Seconds per stage for one (series, N). CPU rows have no copies; their
+    'host' is total minus stages (control flow, timers)."""
+    out = {}
+    for name, col in STAGES:
+        if cpu and name == "copies":
+            v = 0.0
+        elif cpu and name == "host / launch":
+            v = max(d["t_total"] - d["kernels"], 0.0)
+        else:
+            v = d[col]
+        out[name] = 0.0 if math.isnan(v) else v
     return out
 
 
@@ -164,14 +211,68 @@ def break_even(gx, gy, cx, cy):
     return None, f"CPU faster over the whole compared range N = {lo:.3g}..{hi:.3g} (break-even above)"
 
 
-def series_label(key):
-    dev, prec, tr = key
-    t = "resident" if tr == "resident" else "copy every update"
-    return f"{short_device(dev)}, {prec.upper()}, {t}"
+def backend_name(b):
+    return BACKEND_NAME.get(b, b)
+
+
+def series_label(k):
+    t = "resident" if k.transfer == "resident" else "copy every update"
+    return f"{backend_name(k.backend)} · {short_device(k.device)}, {k.prec.upper()}, {t}"
+
+
+def code_lines(path):
+    """Non-blank, non-comment lines of a C / CUDA file (block and // comments)."""
+    out, in_block = [], False
+    for line in Path(path).read_text().splitlines():
+        t = line.strip()
+        if in_block:
+            if "*/" in t:
+                in_block, t = False, t.split("*/", 1)[1].strip()
+            else:
+                continue
+        if t.startswith("/*"):
+            if "*/" not in t:
+                in_block = True
+                continue
+            t = t.split("*/", 1)[1].strip()
+        if not t or t.startswith("//"):
+            continue
+        out.append(t)
+    return out
+
+
+def loc_table(src, backends):
+    """{backend: (code lines, +lines vs CPU back end, -lines, model-specific lines)}"""
+    res = {}
+    cpu_files = [Path(src) / f for f in BACKEND_SRC["cpu-omp"]]
+    if not all(f.exists() for f in cpu_files):
+        return res
+    cpu = [l for f in cpu_files for l in code_lines(f)]
+    for b in backends:
+        files = [Path(src) / f for f in BACKEND_SRC.get(b, [])]
+        if not files or not all(f.exists() for f in files):
+            continue
+        lines = [l for f in files for l in code_lines(f)]
+        add = rem = 0
+        for d in difflib.ndiff(cpu, lines):
+            add += d.startswith("+ ")
+            rem += d.startswith("- ")
+        if b == "openacc":
+            spec = sum(l.startswith("#pragma acc") for l in lines)
+            what = "#pragma acc lines"
+        elif b == "cuda":
+            spec = sum(("__global__" in l) or ("<<<" in l) or bool(re.search(r"\b(cuda|cub)\w*\(|cub::", l))
+                       for l in lines)
+            what = "kernel / launch / CUDA API lines"
+        else:
+            spec = sum(l.startswith("#pragma omp") for l in lines)
+            what = "#pragma omp lines"
+        res[b] = (len(lines), add, rem, spec, what)
+    return res
 
 
 def main(argv):
-    gpu_paths, cpu_paths, out = [], [], None
+    gpu_paths, cpu_paths, out, src = [], [], None, "src"
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -182,6 +283,8 @@ def main(argv):
             continue
         if a == "--out":
             out = argv[i + 1]; i += 2; continue
+        if a == "--src":
+            src = argv[i + 1]; i += 2; continue
         gpu_paths.append(a); i += 1
     if not gpu_paths:
         print(__doc__); return 2
@@ -193,9 +296,15 @@ def main(argv):
     cpu = load_cpu(cpu_paths)
     if not gpu:
         print("no GPU rows found"); return 1
-    devices = sorted({k[0] for k in gpu})
-    dcol = {d: DEVICE_COLORS[i % len(DEVICE_COLORS)] for i, d in enumerate(devices)}
-    keys = sorted(gpu, key=lambda k: (devices.index(k[0]), k[2] != "resident", k[1]))
+    devices = sorted({k.device for k in gpu})
+    backends = sorted({k.backend for k in gpu}, key=lambda b: (b != "cuda", b))
+
+    def color(k):
+        shades = BACKEND_SHADES.get(k.backend, OTHER_SHADES)
+        return shades[devices.index(k.device) % len(shades)]
+
+    keys = sorted(gpu, key=lambda k: (devices.index(k.device), backends.index(k.backend),
+                                      k.transfer != "resident", k.prec))
     G = {k: {n: derived(rows) for n, rows in gpu[k].items()} for k in keys}
     C = {n: derived(rows) for n, rows in cpu.items()}
     cx = sorted(C)
@@ -208,20 +317,20 @@ def main(argv):
     notes = []
     for k in keys:
         ns = sorted(G[k]); ts = [G[k][n]["t_total"] for n in ns]
-        ls, mk = STYLE.get((k[1], k[2]), ("-", "o"))
-        ax.plot(ns, ts, color=dcol[k[0]], linestyle=ls, marker=mk, label=series_label(k))
+        ls, mk = STYLE.get((k.prec, k.transfer), ("-", "o"))
+        ax.plot(ns, ts, color=color(k), linestyle=ls, marker=mk, label=series_label(k))
         xb, msg = break_even(ns, ts, cx, cy)
         notes.append((k, msg))
         if xb:
             yb = loglog_interp(cx, cy, xb)
             ax.plot([xb], [yb], marker="o", markersize=11, markerfacecolor="none",
-                    markeredgecolor=dcol[k[0]], markeredgewidth=2, linestyle="none")
+                    markeredgecolor=color(k), markeredgewidth=2, linestyle="none")
             ax.annotate(f"{xb:.2g}", (xb, yb), textcoords="offset points", xytext=(8, -14),
                         color=INK2, fontsize=9)
         sp = [(n, loglog_interp(cx, cy, n) / G[k][n]["t_total"]) for n in ns
               if loglog_interp(cx, cy, n) is not None]
         if sp:
-            ax2.plot([a for a, _ in sp], [b for _, b in sp], color=dcol[k[0]], linestyle=ls,
+            ax2.plot([a for a, _ in sp], [b for _, b in sp], color=color(k), linestyle=ls,
                      marker=mk, label=series_label(k))
     ax.set_xscale("log"); ax.set_yscale("log")
     ax.set_xlabel("particles N"); ax.set_ylabel("time for 200 updates (s)")
@@ -236,10 +345,10 @@ def main(argv):
     # ---------------- figure 2: transfer share ----------------
     fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 4.2), sharey=True)
     for k in keys:
-        ns = sorted(G[k]); ls, mk = STYLE.get((k[1], k[2]), ("-", "o"))
-        ax.plot(ns, [100 * G[k][n]["share_dev"] for n in ns], color=dcol[k[0]],
+        ns = sorted(G[k]); ls, mk = STYLE.get((k.prec, k.transfer), ("-", "o"))
+        ax.plot(ns, [100 * G[k][n]["share_dev"] for n in ns], color=color(k),
                 linestyle=ls, marker=mk, label=series_label(k))
-        ax2.plot(ns, [100 * G[k][n]["share_wall"] for n in ns], color=dcol[k[0]],
+        ax2.plot(ns, [100 * G[k][n]["share_wall"] for n in ns], color=color(k),
                  linestyle=ls, marker=mk, label=series_label(k))
     ax.set_title("Copies / (copies + kernels), device time", loc="left")
     ax2.set_title("Copies / total run time (wall clock)", loc="left")
@@ -250,27 +359,21 @@ def main(argv):
     fig.tight_layout(); fig.savefig(f"{out}_transfer.png", dpi=150); plt.close(fig)
 
     # ---------------- figure 3: per-stage split ----------------
-    main_keys = [k for k in keys if k[1] == "fp64" and k[2] == "resident"] or keys[:1]
+    main_keys = [k for k in keys if k.prec == "fp64" and k.transfer == "resident"] or keys[:1]
     groups = []   # (title, {n: derived})
     if C:
         groups.append(("CPU, 32 cores", C))
     for k in main_keys:
-        groups.append((f"{short_device(k[0])}, FP64", G[k]))
-    stages = [("predict", "t_predict"), ("weight", "t_weight"), ("resample", "t_resample"),
-              ("impact", "t_impact"), ("copies", "copies"), ("host / launch", "host")]
+        groups.append((f"{backend_name(k.backend)} · {short_device(k.device)}, FP64", G[k]))
     fig, axes = plt.subplots(1, len(groups), figsize=(4.2 * len(groups), 4.4), sharey=True,
                              squeeze=False)
     for ax, (title, D) in zip(axes[0], groups):
         ns = sorted(D)
         xs = list(range(len(ns)))
         bottom = [0.0] * len(ns)
-        for name, col in stages:
-            if title.startswith("CPU") and name in ("copies", "host / launch"):
-                vals = [0.0] * len(ns)
-                if name == "host / launch":   # CPU: total minus stages (control flow, timers)
-                    vals = [max(D[n]["t_total"] - D[n]["kernels"], 0.0) for n in ns]
-            else:
-                vals = [D[n][col] if not math.isnan(D[n][col]) else 0.0 for n in ns]
+        secs = [stage_seconds(D[n], title.startswith("CPU")) for n in ns]
+        for name, _ in STAGES:
+            vals = [sd[name] for sd in secs]
             frac = [100 * v / D[n]["t_total"] if D[n]["t_total"] > 0 else 0 for v, n in zip(vals, ns)]
             ax.bar(xs, frac, bottom=bottom, color=STAGE_COLORS[name], width=0.7,
                    edgecolor=SURF, linewidth=1.5, label=name)
@@ -294,11 +397,11 @@ def main(argv):
         ax2.plot(cx, [C[n]["cycle_max_ms"] for n in cx], color=CPU_COLOR, marker="D",
                  linestyle="--", label="CPU, 32 cores: worst update")
     for k in keys:
-        ns = sorted(G[k]); ls, mk = STYLE.get((k[1], k[2]), ("-", "o"))
-        ax.plot(ns, [100 * G[k][n]["deadline_frac"] for n in ns], color=dcol[k[0]],
+        ns = sorted(G[k]); ls, mk = STYLE.get((k.prec, k.transfer), ("-", "o"))
+        ax.plot(ns, [100 * G[k][n]["deadline_frac"] for n in ns], color=color(k),
                 linestyle=ls, marker=mk, label=series_label(k))
-        if k[1] == "fp64":
-            ax2.plot(ns, [G[k][n]["cycle_p99_ms"] for n in ns], color=dcol[k[0]], linestyle=ls,
+        if k.prec == "fp64":
+            ax2.plot(ns, [G[k][n]["cycle_p99_ms"] for n in ns], color=color(k), linestyle=ls,
                      marker=mk, label=f"{series_label(k)}: p99")
     ax2.axhline(DEADLINE_MS, color=INK2, linewidth=1)
     ax2.annotate("100 ms deadline", (ax2.get_xlim()[0], DEADLINE_MS), xytext=(4, 4),
@@ -311,6 +414,54 @@ def main(argv):
     ax2.set_title("Per-update latency (GPU p99; CPU worst case)", loc="left")
     ax2.legend(fontsize=8)
     fig.tight_layout(); fig.savefig(f"{out}_deadline.png", dpi=150); plt.close(fig)
+
+    # ---------------- figure 5: programming models (FP64, resident) ----------------
+    mkeys = [k for k in keys if k.prec == "fp64" and k.transfer == "resident"]
+    common = sorted(set.intersection(*[set(G[k]) for k in mkeys])) if mkeys else []
+    bar_ns = [n for n in (1_000_000, 10_000_000) if n in common] or common[-2:]
+    fig = plt.figure(figsize=(5.4 + 3.4 * len(bar_ns), 4.8))
+    gs = fig.add_gridspec(1, 1 + len(bar_ns), width_ratios=[1.5] + [1] * len(bar_ns))
+    ax = fig.add_subplot(gs[0])
+    if cx:
+        ax.plot(cx, cy, color=CPU_COLOR, marker="D", label="CPU, 32 cores (OpenMP)")
+    for k in mkeys:
+        ns = sorted(G[k])
+        ls = ["-", "--", ":"][devices.index(k.device) % 3]
+        ax.plot(ns, [G[k][n]["t_total"] for n in ns], color=color(k), linestyle=ls, marker="o",
+                label=f"{backend_name(k.backend)} · {short_device(k.device)}")
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlabel("particles N"); ax.set_ylabel("time for 200 updates (s)")
+    ax.set_title("CPU vs CUDA vs OpenACC (FP64, resident)", loc="left")
+    ax.legend(fontsize=8)
+    for j, n in enumerate(bar_ns):
+        axb = fig.add_subplot(gs[1 + j])
+        bars = []
+        if n in C:
+            bars.append(("CPU\n32 cores", stage_seconds(C[n], True), C[n]["t_total"]))
+        for k in mkeys:
+            dev = " ".join(short_device(k.device).split()[:3]) if len(devices) > 1 else ""
+            bars.append((f"{backend_name(k.backend)}\n{dev}".strip(), stage_seconds(G[k][n], False),
+                         G[k][n]["t_total"]))
+        xs = list(range(len(bars)))
+        bottom = [0.0] * len(bars)
+        for name, _ in STAGES:
+            vals = [b[1][name] for b in bars]
+            axb.bar(xs, vals, bottom=bottom, color=STAGE_COLORS[name], width=0.7,
+                    edgecolor=SURF, linewidth=1.5, label=name)
+            bottom = [a + v for a, v in zip(bottom, vals)]
+        top = max(b[2] for b in bars) if bars else 1
+        for x, b in zip(xs, bars):
+            axb.annotate(f"{b[2]:.3g} s", (x, b[2]), xytext=(0, 3), textcoords="offset points",
+                         ha="center", va="bottom", fontsize=8, color=INK2)
+        axb.set_ylim(0, top * 1.12)
+        axb.set_xticks(xs)
+        axb.set_xticklabels([b[0] for b in bars], fontsize=7,
+                            rotation=30 if len(devices) > 1 else 0, ha="right" if len(devices) > 1 else "center")
+        axb.set_title(f"N = {n:.0e}".replace("e+0", "e"), loc="left")
+        axb.set_ylabel("seconds (200 updates)"); axb.grid(axis="x", visible=False)
+        if j == len(bar_ns) - 1:
+            axb.legend(fontsize=8, loc="upper left", bbox_to_anchor=(1.0, 1.0))
+    fig.tight_layout(); fig.savefig(f"{out}_models.png", dpi=150); plt.close(fig)
 
     # ---------------- table ----------------
     print(f"CPU reference: {', '.join(cpu_paths)} (32 threads, parallel resample), "
@@ -337,20 +488,72 @@ def main(argv):
         print(f"  {series_label(k)}: {msg}")
 
     # FP32 vs FP64 on the same device / transfer
-    pairs = [(k, (k[0], "fp32", k[2])) for k in keys if k[1] == "fp64" and (k[0], "fp32", k[2]) in G]
+    pairs = [(k, k._replace(prec="fp32")) for k in keys
+             if k.prec == "fp64" and k._replace(prec="fp32") in G]
     if pairs:
         print("\nFP32 vs FP64 (same device, resident):")
-        print("| device | N | time FP64 / FP32 (s) | FP32 gain | RMSE FP64 / FP32 (m) "
+        print("| model · device | N | time FP64 / FP32 (s) | FP32 gain | RMSE FP64 / FP32 (m) "
               "| impact err FP64 / FP32 (m) | spread FP64 / FP32 (m) |")
         print("|---|---|---|---|---|---|---|")
         for k64, k32 in pairs:
             for n in sorted(set(G[k64]) & set(G[k32])):
                 a, b = G[k64][n], G[k32][n]
-                print(f"| {short_device(k64[0])} | {n:.0e} | {a['t_total']:.3f} / {b['t_total']:.3f} "
+                print(f"| {backend_name(k64.backend)} · {short_device(k64.device)} | {n:.0e} | {a['t_total']:.3f} / {b['t_total']:.3f} "
                       f"| {a['t_total'] / b['t_total']:.2f}x | {a['rmse_pos_m']:.2f} / {b['rmse_pos_m']:.2f} "
                       f"| {a['impact_err_m']:.1f} / {b['impact_err_m']:.1f} "
                       f"| {a['impact_spread_m']:.1f} / {b['impact_spread_m']:.1f} |")
-    print(f"\nwrote {out}_time.png, {out}_transfer.png, {out}_stages.png, {out}_deadline.png")
+    # programming-model comparison
+    loc = loc_table(src, ["cpu-omp"] + backends)
+
+    def at(D, n, f):
+        return f(D[n]) if n in D else "-"
+
+    print("\nProgramming models (FP64; time = median t_total for 200 updates; "
+          "transfer share = explicit copies / t_total):")
+    print("| model | device | code lines | diff vs CPU back end | model-specific lines "
+          "| time 1e6 / 1e7 (s) | speedup vs CPU 32, 1e6 / 1e7 | transfer share resident / step "
+          "| D2H per update, resident |")
+    print("|---|---|---|---|---|---|---|---|---|")
+
+    def loc_cells(b):
+        if b not in loc:
+            return "- | - | -"
+        n, a, r, spec, what = loc[b]
+        diff = "(reference)" if b == "cpu-omp" else f"+{a} / -{r}"
+        return f"{n} | {diff} | {spec} {what}"
+
+    if C:
+        t6 = at(C, 1_000_000, lambda d: f"{d['t_total']:.3f}")
+        t7 = at(C, 10_000_000, lambda d: f"{d['t_total']:.3f}")
+        print(f"| CPU OpenMP | 32 cores | {loc_cells('cpu-omp')} | {t6} / {t7} | 1 / 1 | - | - |")
+    for k in mkeys:
+        D = G[k]
+        t6 = at(D, 1_000_000, lambda d: f"{d['t_total']:.3f}")
+        t7 = at(D, 10_000_000, lambda d: f"{d['t_total']:.3f}")
+        sp = []
+        for n in (1_000_000, 10_000_000):
+            c = loglog_interp(cx, cy, n)
+            sp.append(f"{c / D[n]['t_total']:.1f}x" if (c and n in D) else "-")
+        ks = k._replace(transfer="step")
+        sr = f"{100 * D[max(D)]['share_wall']:.2f}%" if D else "-"
+        if ks in G and G[ks]:
+            nstep = 1_000_000 if 1_000_000 in G[ks] else max(G[ks])
+            ss = f"{100 * G[ks][nstep]['share_wall']:.0f}% (N={nstep:.0e})".replace("e+0", "e")
+        else:
+            ss = "not run"
+        d2h = "-"
+        nb = max(D) if D else None
+        if nb and D[nb]["steps"] > 0 and not math.isnan(D[nb]["d2h_mb"]):
+            d2h = f"{D[nb]['d2h_mb'] * 1e6 / D[nb]['steps']:.0f} B"
+        print(f"| {backend_name(k.backend)} | {short_device(k.device)} | {loc_cells(k.backend)} "
+              f"| {t6} / {t7} | {sp[0]} / {sp[1]} | {sr} / {ss} | {d2h} |")
+    print("\n(code lines: non-blank, non-comment lines of the back-end file(s) in "
+          f"{src}/; diff = lines added / removed vs pf_backend_cpu.h (difflib). "
+          "Resident transfer share at the largest N. OpenACC: the reduction results "
+          "(the D2H column) are inside its stage times, so its resident share is 0 by "
+          "construction; CUDA times those copies separately.)")
+    print(f"\nwrote {out}_time.png, {out}_transfer.png, {out}_stages.png, {out}_deadline.png, "
+          f"{out}_models.png")
     return 0
 
 
