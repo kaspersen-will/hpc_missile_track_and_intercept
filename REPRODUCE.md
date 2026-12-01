@@ -56,6 +56,89 @@ sbatch --nodelist=julia slurm/ncu_test.sh      # specific node
 `ncu` is expected to fail with `ERR_NVGPUCTRPERM`: GPU performance counters are
 locked on this cluster (confirmed with admins). Use `nsys` timings instead.
 
+## 4. GPU experiment: CUDA port (predict + weight + resample + impact ensemble)
+
+```bash
+mkdir -p results
+sbatch --nodelist=haskell slurm/gpu_cuda.sh    # RTX 6000 Ada (sm_89)
+sbatch --nodelist=julia   slurm/gpu_cuda.sh    # Blackwell (sm_120)
+sbatch slurm/cpu_breakeven.sh                  # CPU 32 cores at the same N (small-N end of the break-even)
+# afterwards (login node):
+module load matplotlib/3.7.2-gfbf-2023a
+python3 scripts/plot_gpu.py results/gpu_cuda_haskell_<job>.csv results/gpu_cuda_julia_<job>.csv \
+    --cpu results/opt_resample_37988.csv results/cpu_breakeven_<job>.csv \
+    --out results/gpu_cuda > results/gpu_cuda_table.md
+```
+
+Expected walltime: 5-15 min per GPU job (limit 45 min; most of it is two nvcc
+builds and the 1e7 runs with per-update copies), ~5 min for `cpu_breakeven.sh`.
+
+**Code layout** (one physics/RNG source for every back end):
+
+| file | role |
+|---|---|
+| `src/pf_model.h`, `src/pf_physics.inc` | constants, counter-based RNG, physics, per-particle stage bodies; `__host__ __device__` under nvcc |
+| `src/pf_backend.h` | back-end interface (`PfBackend` table) |
+| `src/pf_backend_cpu.h` | OpenMP back end (same loops as `pf_track.c`) |
+| `src/pf_driver.h` | CLI, world, filter control flow, latency, CSV, lock-step self-test |
+| `src/pf_track_ref.c` | CPU build of the driver (runs on a laptop) |
+| `src/pf_track_cuda.cu` | CUDA back end + `main` |
+
+An OpenACC port only needs a new back-end file filling `PfBackend`; driver, CLI
+and CSV stay the same, so the rows are directly comparable.
+
+**What the job does**, in order (the log records node, commit, nvcc / host
+compiler / nsys versions, modules, CPU, GPU name / compute capability / driver
+/ clocks / power limit / PCIe, and the build flags):
+
+1. Correctness, before any timing; the job stops if an FP64 check fails.
+   - `scripts/check_ref.sh`: the shared code (`pf_track_ref`) reproduces
+     `pf_track` at 1 thread (n_resample, RMSE, errors, spread identical), plus
+     the self-test harness on the CPU.
+   - `pf_track_cuda --selftest 60` (N = 1e5): GPU and CPU back ends run in lock
+     step; after every stage the particle states, weights, ESS, estimate and
+     impact point are compared (FP64 tolerance 1e-10 relative), then the GPU is
+     reset to the CPU state, so each stage is checked on identical inputs.
+     Same for the FP32 build (looser tolerances, reported only).
+   - End to end: `pf_track` (CPU, 8 threads) vs `pf_track_cuda`, same seed,
+     N = 1e5 (3 seeds) and 1e6, checked by `scripts/check_gpu.py` against
+     tolerances derived from the CPU's own run-to-run spread (job 37988).
+2. Sweep N = 1e4 ... 1e7, 3 repeats: FP64 resident, FP32 resident, and FP64
+   with `--transfer step` (naive port: particles copied H2D and D2H every
+   update) at 1e5 / 1e6 / 1e7. `nvidia-smi` samples every 100 ms in the
+   background (`results/gpu_cuda_smi_<node>_<job>.csv`, run start times in
+   `..._runs_...log`). `utilization.gpu` only says "a kernel was running".
+3. `nsys profile --stats=true` of one N = 1e6 run (set `NSYS_STEP=1` for a
+   second, per-update-copy run). Read `cuda_gpu_kern_sum`,
+   `cuda_gpu_mem_time_sum`, `cuda_api_sum` from the log; copy the
+   `.nsys-rep` (git-ignored) off the cluster for a timeline screenshot.
+
+Knobs: `SIZES`, `STEP_SIZES`, `REPEATS`, `FP32=0`, `NSYS_N`, `NSYS_STEP`,
+`CUDA_ARCH="89;120"` (fat binary instead of `-arch=native`), e.g.
+`sbatch --nodelist=julia --export=ALL,REPEATS=5 slurm/gpu_cuda.sh`.
+
+**Extra CSV columns** (after `resample_mode`, which is `gpu-scan` for the GPU):
+`backend, device, precision, transfer, t_setup, h2d_s, d2h_s, h2d_mb, d2h_mb,
+cycle_p50_ms, cycle_p99_ms, impact_x, impact_y`. For the GPU, `t_predict ...
+t_impact` are **device** times from cudaEvents around each stage's kernels;
+copies are in `h2d_s` / `d2h_s`; `t_total - stages - copies` is host-side
+launch / synchronisation time. `t_setup` (context, allocation, measurement
+upload, one warm-up update) is not part of `t_total`. `cycle_*` and
+`deadline_frac` are wall-clock times per update, taken after the update's
+results are on the host.
+
+**By hand / locally (no GPU):**
+
+```bash
+scripts/check_ref.sh                       # builds build/pf_track{,_ref,_ref_fp32}, runs the CPU checks
+# on a GPU node:
+module load nvhpc/25.7
+nvcc -O3 -std=c++17 -arch=native src/pf_track_cuda.cu -o build/pf_track_cuda
+nvcc -O3 -std=c++17 -arch=native -DPF_FP32 src/pf_track_cuda.cu -o build/pf_track_cuda_fp32
+./build/pf_track_cuda --particles 100000 --selftest 60
+./build/pf_track_cuda --particles 1000000 [--transfer step]
+```
+
 ## Single run by hand (compute node only)
 
 ```bash
@@ -65,3 +148,4 @@ OMP_NUM_THREADS=8 ./build/pf_track --particles 100000 --steps 200
 ```
 Options: `--particles --steps --radars --ensemble --impact-every --seed --label --resample serial|parallel`
 (default `parallel`; `serial` reproduces the job 34211 baseline).
+`pf_track_ref` / `pf_track_cuda` take the same options plus `--transfer resident|step` and `--selftest UPDATES`.
