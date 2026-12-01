@@ -342,9 +342,17 @@ static void pf_diff_scalar(double a, double b, double scale, double tol, PfDiff 
 
 static int pf_selftest(const PfOpts *o, PfBackend *ref, PfBackend *tst) {
 #ifdef PF_FP32
-    const double tol_state = 1e-4, tol_w = 1e-2, tol_imp = 1e-4;
+    const double tol_state = 1e-4, tol_w = 1e-2, tol_imp = 1e-4, tol_rough = 1e-4;
 #else
     const double tol_state = 1e-10, tol_w = 1e-9, tol_imp = 1e-9;
+    /* Roughening: sd = h * sqrt(E[s^2] - E[s]^2) from 12 sums over the
+       cloud. The subtraction cancels (|mean| / sd ~ 1e3 for the velocities),
+       so a different summation ORDER of those sums (OpenMP vs serial, GPU
+       tree vs serial) changes sd in about the 7th-9th digit and the
+       roughened state by up to ~1e-9 relative (measured locally: 5-8e-10
+       for serial vs 2-4 threads; 0 for serial vs serial). A wrong parent
+       or a wrong RNG stream is ~1e-3 relative, so 1e-8 still separates. */
+    const double tol_rough = 1e-8;
 #endif
     /* A resampled particle that picked a different parent differs by ~the
        cloud spread. That can only happen where the two CDFs (different
@@ -401,7 +409,7 @@ static int pf_selftest(const PfOpts *o, PfBackend *ref, PfBackend *tst) {
             double u0 = pf_u01_d(pf_rng_key(o->seed, S_RESAMPLE, t, 0), 0) / N;
             ref->resample(ref->ctx, t, u0); tst->resample(tst->ctx, t, u0);
             ref->get_state(ref->ctx, pa, wa); tst->get_state(tst->ctx, pb, wb);
-            pf_diff_state(pb, pa, N, tol_state, &D[C_RES_P]);
+            pf_diff_state(pb, pa, N, tol_rough, &D[C_RES_P]);
             pf_diff_w(wb, wa, N, tol_w, &D[C_RES_W]);
             tst->set_state(tst->ctx, pa, wa);
             ++n_res;
@@ -420,8 +428,8 @@ static int pf_selftest(const PfOpts *o, PfBackend *ref, PfBackend *tst) {
 
     printf("selftest: %s vs %s (%s), N=%ld, %d updates, %d resamples, %d impact ensembles (M=%ld)\n",
            tst->name, ref->name, PF_PREC, N, S, n_res, n_imp, o->ensemble);
-    printf("  tolerances: state %.0e (rel), weights %.0e (of max w), impact %.0e (rel)\n",
-           tol_state, tol_w, tol_imp);
+    printf("  tolerances: state %.0e (rel), roughened state %.0e (rel), weights %.0e (of max w), "
+           "impact %.0e (rel)\n", tol_state, tol_rough, tol_w, tol_imp);
     printf("  %-28s %12s %14s\n", "stage", "max error", "out of tol");
     int fail = 0;
     for (int k = 0; k < C_N; ++k) {
