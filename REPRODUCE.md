@@ -56,22 +56,48 @@ sbatch --nodelist=julia slurm/ncu_test.sh      # specific node
 `ncu` is expected to fail with `ERR_NVGPUCTRPERM`: GPU performance counters are
 locked on this cluster (confirmed with admins). Use `nsys` timings instead.
 
-## 4. GPU experiment: CUDA port (predict + weight + resample + impact ensemble)
+## 4. GPU experiment: CUDA and OpenACC ports (predict + weight + resample + impact ensemble)
 
 ```bash
 mkdir -p results
-sbatch --nodelist=haskell slurm/gpu_cuda.sh    # RTX 6000 Ada (sm_89)
-sbatch --nodelist=julia   slurm/gpu_cuda.sh    # Blackwell (sm_120)
+sbatch --nodelist=haskell slurm/gpu_cuda.sh    # CUDA, RTX 6000 Ada (sm_89)
+sbatch --nodelist=julia   slurm/gpu_cuda.sh    # CUDA, Blackwell (sm_120)
+sbatch --nodelist=haskell slurm/gpu_acc.sh     # OpenACC, same job with MODEL=acc
+sbatch --nodelist=julia   slurm/gpu_acc.sh
 sbatch slurm/cpu_breakeven.sh                  # CPU 32 cores at the same N (small-N end of the break-even)
-# afterwards (login node):
+# afterwards (login node): CUDA alone
 module load matplotlib/3.7.2-gfbf-2023a
 python3 scripts/plot_gpu.py results/gpu_cuda_haskell_<job>.csv results/gpu_cuda_julia_<job>.csv \
     --cpu results/opt_resample_37988.csv results/cpu_breakeven_<job>.csv \
     --out results/gpu_cuda > results/gpu_cuda_table.md
+# CPU vs CUDA vs OpenACC on the same figures + the programming-model table
+python3 scripts/plot_gpu.py results/gpu_cuda_haskell_<job>.csv results/gpu_cuda_julia_<job>.csv \
+    results/gpu_acc_haskell_<job>.csv results/gpu_acc_julia_<job>.csv \
+    --cpu results/opt_resample_37988.csv results/cpu_breakeven_<job>.csv \
+    --out results/gpu_models > results/gpu_models_table.md
 ```
 
-Expected walltime: 5-15 min per GPU job (limit 45 min; most of it is two nvcc
-builds and the 1e7 runs with per-update copies), ~5 min for `cpu_breakeven.sh`.
+Expected walltime: 5-15 min per GPU job, CUDA or OpenACC (limit 45 min; most
+of it is the two builds and the 1e7 runs with per-update copies), ~5 min for
+`cpu_breakeven.sh`.
+
+`slurm/gpu_acc.sh` is only a Slurm header that runs `slurm/gpu_cuda.sh` with
+`MODEL=acc`, so both models go through the same build log, gates, sweep, nsys
+and nvidia-smi code. Differences for OpenACC: the build is
+`nvc -O3 -acc=gpu -gpu=ccnative -Minfo=accel` (knob `ACC_GPU`, e.g.
+`cc89,cc120`), and its `-Minfo=accel` output is saved to
+`results/gpu_acc_minfo_<node>_<job>.txt` (what was offloaded, data clauses,
+implicit copies: quote a line in the report). nsys also traces `openacc`, and
+step 3c runs one N = 1e6 tracker run with `NVCOMPILER_ACC_TIME=1` (the OpenACC
+runtime's per-construct device times, in the log).
+
+**Plot outputs** (`--out PREFIX`): `_time` (time vs N, speedup), `_transfer`,
+`_stages` (one panel per back end and GPU), `_deadline`, and `_models` (FP64
+resident only: CPU 32 cores vs CUDA vs OpenACC, time vs N and seconds per
+stage at 1e6 / 1e7). The printed tables end with the programming-model table:
+code lines per back end, lines changed vs the CPU back end, `#pragma acc` /
+CUDA-specific line counts, time at 1e6 / 1e7, speedup, transfer share
+(resident / `--transfer step`), D2H bytes per update.
 
 **Code layout** (one physics/RNG source for every back end):
 
@@ -83,9 +109,27 @@ builds and the 1e7 runs with per-update copies), ~5 min for `cpu_breakeven.sh`.
 | `src/pf_driver.h` | CLI, world, filter control flow, latency, CSV, lock-step self-test |
 | `src/pf_track_ref.c` | CPU build of the driver (runs on a laptop) |
 | `src/pf_track_cuda.cu` | CUDA back end + `main` |
+| `src/pf_backend_acc.h`, `src/pf_track_acc.c` | OpenACC back end + `main` |
 
-An OpenACC port only needs a new back-end file filling `PfBackend`; driver, CLI
-and CSV stay the same, so the rows are directly comparable.
+Each port only fills `PfBackend`; driver, CLI and CSV stay the same, so the
+rows are directly comparable (column `backend` = `cpu-omp` / `cuda` / `openacc`).
+
+**OpenACC vs CUDA, design differences** (details in the header of
+`src/pf_backend_acc.h`):
+- Same residency: particles, weights, CDF and all measurements are entered
+  once (`acc enter data`); with `--transfer resident` nothing goes H2D during
+  the run and the same 48 B per update come back (weight-stage reductions).
+  OpenACC reductions always land in host scalars, so a resample also returns
+  the 12 moment sums (96 B) and the 6 roughening sds go back as kernel
+  arguments; CUDA keeps them on the device.
+- Resampling CDF: CUB `DeviceScan` in CUDA; in OpenACC a three-level blocked
+  scan (chunks of 128, groups of 128, one `acc serial` scan of N/16384 group
+  sums), all on the device.
+- All OpenACC constructs are synchronous (one queue, one host wait per
+  kernel); CUDA only synchronises when a result is needed.
+- Stage columns: CUDA = device time (cudaEvents); OpenACC = host wall time
+  around the constructs (includes launch, waits and the reduction copies).
+  Compare `t_total`; use nsys / `NVCOMPILER_ACC_TIME` for device-only times.
 
 **What the job does**, in order (the log records node, commit, nvcc / host
 compiler / nsys versions, modules, CPU, GPU name / compute capability / driver
@@ -95,14 +139,19 @@ compiler / nsys versions, modules, CPU, GPU name / compute capability / driver
    - `scripts/check_ref.sh`: the shared code (`pf_track_ref`) reproduces
      `pf_track` at 1 thread (n_resample, RMSE, errors, spread identical), plus
      the self-test harness on the CPU.
-   - `pf_track_cuda --selftest 60` (N = 1e5): GPU and CPU back ends run in lock
-     step; after every stage the particle states, weights, ESS, estimate and
-     impact point are compared (FP64 tolerance 1e-10 relative), then the GPU is
+   - `pf_track_cuda --selftest 60` (or `pf_track_acc`, N = 1e5): GPU and CPU back
+     ends run in lock step; after every stage the particle states, weights, ESS,
+     estimate and impact point are compared (FP64 tolerance 1e-10 relative; 1e-8
+     for the roughened state, whose sd comes from a cancelling variance and so
+     depends on the summation order of the moments), then the GPU is
      reset to the CPU state, so each stage is checked on identical inputs.
      Same for the FP32 build (looser tolerances, reported only).
-   - End to end: `pf_track` (CPU, 8 threads) vs `pf_track_cuda`, same seed,
-     N = 1e5 (3 seeds) and 1e6, checked by `scripts/check_gpu.py` against
-     tolerances derived from the CPU's own run-to-run spread (job 37988).
+   - End to end: `pf_track` (CPU at 1, 2, 4 and 8 threads) vs `pf_track_cuda` /
+     `pf_track_acc`, same seed, N = 1e5 (3 seeds) and 1e6, checked by
+     `scripts/check_gpu.py`: the GPU value has to lie inside the CPU's own
+     [min, max] over those runs, widened by tolerances derived from the CPU's
+     run-to-run spread (job 37988). The CPU band matters: for seed 1 the CPU
+     alone gives n_resample 50-60 and footprint spread 480-580 m.
 2. Sweep N = 1e4 ... 1e7, 3 repeats: FP64 resident, FP32 resident, and FP64
    with `--transfer step` (naive port: particles copied H2D and D2H every
    update) at 1e5 / 1e6 / 1e7. `nvidia-smi` samples every 100 ms in the
@@ -130,13 +179,19 @@ results are on the host.
 **By hand / locally (no GPU):**
 
 ```bash
-scripts/check_ref.sh                       # builds build/pf_track{,_ref,_ref_fp32}, runs the CPU checks
+scripts/check_ref.sh                       # builds build/pf_track{,_ref,_ref_fp32,_acc_host{,_fp32}}, runs the CPU checks
+                                           # step 4 = OpenACC back end as plain C (pragmas ignored) vs CPU back end
 # on a GPU node:
 module load nvhpc/25.7
 nvcc -O3 -std=c++17 -arch=native src/pf_track_cuda.cu -o build/pf_track_cuda
 nvcc -O3 -std=c++17 -arch=native -DPF_FP32 src/pf_track_cuda.cu -o build/pf_track_cuda_fp32
 ./build/pf_track_cuda --particles 100000 --selftest 60
 ./build/pf_track_cuda --particles 1000000 [--transfer step]
+nvc -O3 -acc=gpu -gpu=ccnative -Minfo=accel src/pf_track_acc.c -o build/pf_track_acc
+nvc -O3 -acc=gpu -gpu=ccnative -DPF_FP32 src/pf_track_acc.c -o build/pf_track_acc_fp32
+./build/pf_track_acc --particles 100000 --selftest 60
+./build/pf_track_acc --particles 1000000 [--transfer step]
+NVCOMPILER_ACC_TIME=1 ./build/pf_track_acc --particles 1000000   # per-construct device times
 ```
 
 ## Single run by hand (compute node only)
@@ -148,4 +203,4 @@ OMP_NUM_THREADS=8 ./build/pf_track --particles 100000 --steps 200
 ```
 Options: `--particles --steps --radars --ensemble --impact-every --seed --label --resample serial|parallel`
 (default `parallel`; `serial` reproduces the job 34211 baseline).
-`pf_track_ref` / `pf_track_cuda` take the same options plus `--transfer resident|step` and `--selftest UPDATES`.
+`pf_track_ref` / `pf_track_cuda` / `pf_track_acc` take the same options plus `--transfer resident|step` and `--selftest UPDATES`.
