@@ -44,7 +44,7 @@ for seed in $SEEDS; do
         r=$(echo "$row" | cols 9,14,18-21,25,31 | tr , ' ')
         set -- $r
         printf "  %-22s %8.3f %5d %8.2f %8.2f %9.2f %9.2f %8.4f %8.2f" \
-               "seed $seed mpi ${np}r x ${nt}t" $1 $2 $3 $4 $5 $6 $7 $(echo "$8*100" | bc -l)
+               "seed $seed mpi ${np}r x ${nt}t" $1 $2 $3 $4 $5 $6 $7 "$(awk -v f="$8" 'BEGIN{print 100*f}')"
         if [ "$layout" = 1x1 ]; then
             one=$row
             if [ "$(echo "$ref" | cols 14,18-21)" = "$(echo "$row" | cols 14,18-21)" ]; then
