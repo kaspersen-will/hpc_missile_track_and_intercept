@@ -29,7 +29,9 @@
  *        in its CDF slice (OpenMP walk, as in pf_track.c).
  *     3. rebalance: output index i belongs to the rank that owns i in the
  *        balanced partition; MPI_Alltoall (counts) + MPI_Alltoallv (states)
- *        moves the copies so each rank again owns exactly N/P (+-1).
+ *        moves the copies so each rank again owns exactly N/P (+-1). The
+ *        rank's own block is copied by all threads outside MPI (Alltoallv
+ *        would copy it on one thread); with 1 rank no collective is called.
  *     4. roughening with GLOBAL mean/variance: Allreduce(SUM) of 12 sums.
  *   impact    (every K updates)
  *     each rank draws all M ensemble indices (counter RNG keyed on the
@@ -47,7 +49,8 @@
  * sums), which occasionally moves a resampling decision.
  *
  * TIMING: per-stage wall times (as pf_track) plus time spent inside MPI
- * calls, total and per stage, and the Alltoallv exchange alone. Stage times
+ * calls, total and per stage, and the rebalance alone (t_xchg: Alltoall +
+ * Alltoallv + the threaded copy of the rank's own block). Stage times
  * are reported as the max over ranks, comm time as max and mean. Per-update
  * latency is the max over ranks of each update, so the deadline metric
  * means "the slowest rank finished within 100 ms". Comm time includes time
@@ -68,7 +71,7 @@
 /* ------------------------------------------------------------------ */
 enum { ST_INIT, ST_WEIGHT, ST_RESAMPLE, ST_IMPACT, ST_N };
 static double g_tcomm[ST_N];          /* time inside MPI, per stage       */
-static double g_txchg;                /* Alltoallv(+counts) only          */
+static double g_txchg;                /* rebalance: counts, self copy, Alltoallv */
 static int    g_stage;
 #define COMM(call) do { double c0_ = MPI_Wtime(); call;                  \
                         g_tcomm[g_stage] += MPI_Wtime() - c0_; } while (0)
@@ -153,6 +156,26 @@ typedef struct {
     int *sc, *sd, *rc, *rd;            /* Alltoallv counts/displacements */
 } Xchg;
 
+/* Copy this rank's own block of the walk output (send offset sd[rank],
+   length sc[rank]) to its place in pnew (receive offset rd[rank]); sc[rank]
+   == rc[rank]. One contiguous memcpy per thread (static split, so at 1 rank
+   the pages of pnew are first touched by the threads that use them later). */
+static void copy_self(const State *out, const Xchg *x, int rank, int parallel,
+                      State *pnew) {
+    const State *src = out + x->sd[rank];
+    State *dst = pnew + x->rd[rank];
+    long len = x->sc[rank];
+    #pragma omp parallel if (parallel)
+    {
+        int tid = 0, nt = 1;
+#ifdef _OPENMP
+        tid = omp_get_thread_num(); nt = omp_get_num_threads();
+#endif
+        long lo = len * tid / nt, hi = len * (tid + 1) / nt;
+        if (hi > lo) memcpy(dst + lo, src + lo, sizeof(State) * (hi - lo));
+    }
+}
+
 /* Resample the local particles p[0..n) (global cdf slice (lower, upper])
    into pnew, which receives this rank's balanced share n_out = N*(r+1)/P -
    N*r/P. Returns the number of particles this rank sent to OTHER ranks. */
@@ -201,7 +224,10 @@ static long dist_resample(const State *p, long n, const double *cdf,
     x->sd[0] = 0;
     for (int q = 1; q < P; ++q) x->sd[q] = x->sd[q - 1] + x->sc[q - 1];
     double t0 = MPI_Wtime();
-    COMM(MPI_Alltoall(x->sc, 1, MPI_INT, x->rc, 1, MPI_INT, MPI_COMM_WORLD));
+    if (P > 1)
+        COMM(MPI_Alltoall(x->sc, 1, MPI_INT, x->rc, 1, MPI_INT, MPI_COMM_WORLD));
+    else
+        x->rc[0] = x->sc[0];
     x->rd[0] = 0;
     for (int q = 1; q < P; ++q) x->rd[q] = x->rd[q - 1] + x->rc[q - 1];
     long n_out = N * (rank + 1) / P - N * rank / P;
@@ -210,8 +236,18 @@ static long dist_resample(const State *p, long n, const double *cdf,
                 rank, x->rd[P - 1] + x->rc[P - 1], n_out);
         MPI_Abort(MPI_COMM_WORLD, 3);
     }
-    COMM(MPI_Alltoallv(out, x->sc, x->sd, T_STATE, pnew, x->rc, x->rd, T_STATE,
-                       MPI_COMM_WORLD));
+    /* The rank's own block does not go through MPI: Alltoallv would copy it
+       single-threaded (at 1 rank x 32 threads that copy was 34% of the run
+       with 0% of the particles moving). Copy it with all threads and send
+       only the off-rank blocks; displacements stay valid. */
+    copy_self(out, x, rank, parallel, pnew);
+    if (P > 1) {
+        int keep = x->sc[rank];
+        x->sc[rank] = x->rc[rank] = 0;
+        COMM(MPI_Alltoallv(out, x->sc, x->sd, T_STATE, pnew, x->rc, x->rd, T_STATE,
+                           MPI_COMM_WORLD));
+        x->sc[rank] = x->rc[rank] = keep;
+    }
     g_txchg += MPI_Wtime() - t0;
     return sent_away;
 }
