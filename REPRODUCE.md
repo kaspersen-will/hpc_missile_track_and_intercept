@@ -192,7 +192,7 @@ sbatch --nodelist=julia slurm/ncu_test.sh      # specific node
 `ncu` is expected to fail with `ERR_NVGPUCTRPERM`: GPU performance counters are
 locked on this cluster (confirmed with admins). Use `nsys` timings instead.
 
-## 4. GPU experiment: CUDA and OpenACC ports (predict + weight + resample + impact ensemble)
+## 5. GPU experiment: CUDA and OpenACC ports (predict + weight + resample + impact ensemble)
 
 ```bash
 mkdir -p results
