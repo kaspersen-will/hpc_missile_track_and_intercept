@@ -11,20 +11,25 @@ to keep every update inside a **100 ms deadline** as particle count grows.
 
 | Stage | State |
 |---|---|
-| Serial / OpenMP baseline (`src/pf_track.c`) | done, verified tracking (RMSE ~40 m over 6 seeds) |
-| OpenMP thread sweep (`slurm/baseline_omp.sh`) | ready to run |
-| MPI (distributed particles) | next |
-| GPU (CUDA/OpenACC) experiment | toolchain verified on haskell + julia |
-| Optimisation target | resampling is serial: parallel prefix-sum resampling |
+| Serial / OpenMP tracker (`src/pf_track.c`) | done. Accuracy so far is one seed (12345): position RMSE 37-40 m at N = 1e5-1e7 (jobs 34211, 37988). Multi-seed numbers: row below |
+| OpenMP thread sweep (`slurm/baseline_omp.sh`) | done, job 34211 (`results/baseline_34211_*`) |
+| Optimisation: parallel prefix-sum resampling | done, job 37988: 1.35x at 32 threads, N = 1e6 (`results/opt_resample_37988_*`) |
+| Hybrid MPI + OpenMP (`src/pf_track_mpi.c`) | done, jobs 43609 / 43610 / 43611 (`results/hybrid_43609_43610_43611_*`) |
+| GPU: CUDA and OpenACC ports | code and job scripts in the repo (`slurm/gpu_cuda.sh`, `gpu_acc.sh`); results not in `results/` yet |
+| Profiling: gprof, STREAM, per-stage bandwidth (`slurm/prof_gprof.sh`, `slurm/numa_stream.sh`) | scripts ready, not run yet |
+| Thread binding / NUMA (`slurm/numa_stream.sh`) | scripts ready, not run yet |
+| Multi-seed accuracy, 10 seeds (`slurm/accuracy_seeds.sh`) | scripts ready, not run yet |
 
 ## Layout
 
 ```
-src/pf_track.c          tracker + impact prediction, stage timers, CSV output
-src/test/saxpy.cu       GPU toolchain smoke test
+src/pf_track.c          tracker + impact prediction, stage timers, CSV output (OpenMP)
+src/pf_track_mpi.c      hybrid MPI + OpenMP version (includes pf_track.c)
+src/pf_*.h, *.cu, *_acc.c  shared model + CPU / CUDA / OpenACC back ends
+src/test/               resampling tests, GPU toolchain smoke test
 slurm/                  Slurm scripts (submit from repo root)
-scripts/                plotting / analysis
-results/                CSV, job logs, plots
+scripts/                plotting / analysis / checks
+results/                CSV, job logs, plots, tables
 ```
 
 See [REPRODUCE.md](REPRODUCE.md) for exact commands.
