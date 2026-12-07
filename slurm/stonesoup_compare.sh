@@ -161,11 +161,15 @@ if has ss; then
             "$STONESOUP_PYTHON" scripts/ss_compare.py --world "$WORLD/r$R" --seeds "$SEEDS" --check-only
             # Kalman filters + particle filters at matched N
             for f in $SS_FILTERS; do
-                sizes=$SIZES
                 case $f in
-                    pf_mcmc) sizes=$(for n in $SIZES; do [ "$n" -le "$MCMC_MAX" ] && echo "$n"; done | xargs) ;;
-                    pf_none) sizes=$(for n in $SIZES; do [ "$n" -le "$NONE_MAX" ] && echo "$n"; done | xargs) ;;
+                    pf_mcmc) cap=$MCMC_MAX ;;
+                    pf_none) cap=$NONE_MAX ;;
+                    *)       cap="" ;;
                 esac
+                sizes=""
+                for n in $SIZES; do
+                    if [ -z "$cap" ] || [ "$n" -le "$cap" ]; then sizes="$sizes $n"; fi
+                done
                 [ -n "$sizes" ] || continue
                 "$STONESOUP_PYTHON" scripts/ss_compare.py --world "$WORLD/r$R" --seeds "$SEEDS" \
                     --filters "$f" --particles "$sizes" --ensemble $ENSEMBLE \
