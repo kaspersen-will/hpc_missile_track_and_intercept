@@ -406,6 +406,122 @@ nvc -O3 -acc=gpu -gpu=ccnative -DPF_FP32 src/pf_track_acc.c -o build/pf_track_ac
 NVCOMPILER_ACC_TIME=1 ./build/pf_track_acc --particles 1000000   # per-construct device times
 ```
 
+## 6. Profiling, thread binding / NUMA, multi-seed accuracy (OpenMP `pf_track`)
+
+Three jobs, four submissions. They only build and run `src/pf_track.c` (outputs
+unchanged) and share `slurm/omp_common.sh` (same record / build conventions as
+the other jobs; builds go to `build/job_<id>/` or `build/gprof_<id>/`).
+The QOS allows 32 physical cores at a time, so the 32-core jobs run one after
+another; the others wait with `QOSMaxCpuPerUserLimit`, which is harmless.
+
+```bash
+cd ~/hpc_missile_track_and_intercept
+mkdir -p results
+bash scripts/fetch_stream.sh                                  # login node: STREAM 5.10 source + sha256 check
+sbatch slurm/prof_gprof.sh                                    # T6 gprof, 1 core
+sbatch slurm/numa_stream.sh                                   # T6 STREAM + O6, split 16+16 cores
+sbatch --distribution=block:block slurm/numa_stream.sh        # same, 32 cores in one NUMA domain
+sbatch slurm/accuracy_seeds.sh                                # T7, 10 seeds
+```
+
+After the jobs (login node; `<S>` = split job, `<O>` = one-socket job):
+```bash
+module load matplotlib/3.7.2-gfbf-2023a
+python3 scripts/gprof_summary.py results/gprof_<id>.csv > results/gprof_<id>_summary.md   # the job already writes it
+python3 scripts/stage_bandwidth.py --stream results/stream_<S>.csv results/stream_<O>.csv \
+    --runs results/numa_<S>.csv results/numa_<O>.csv --out results/bandwidth_<S>_<O> > results/bandwidth_<S>_<O>_table.md
+python3 scripts/plot_numa.py results/numa_<S>.csv results/numa_<O>.csv > results/numa_<S>_<O>_table.md
+python3 scripts/accuracy_table.py results/accuracy_<id>.csv \
+    --ref results/opt_resample_37988.csv results/baseline_34211.csv > results/accuracy_<id>_table.md
+```
+
+| script | allocation | walltime (limit) | what it runs |
+|---|---|---|---|
+| `prof_gprof.sh` | julia, 1 core, 4 GB | ~5 min (20) | serial build (no `-fopenmp`) as `plain`, `pg_O3` (-pg) and `pg_noinline` (-pg -fno-inline), N = 1e5 and 1e6, 200 steps, seed 12345 |
+| `numa_stream.sh` | julia, 32 cores (`--ntasks=32`), 16 GB | ~15 min (30) | STREAM 1..32 threads one domain / both domains; stage sweep N = 1e6 at 1, 2, 4, 8 threads; O6 at N = 1e6 and 1e7, 3 repeats |
+| `accuracy_seeds.sh` | julia, 32 cores, 8 GB | ~2 min (15) | seeds 1-10 x {N = 1e5, 1e6 (3 radars); N = 1e5 with 6 and 12 radars}, 32 threads |
+
+**gprof (T6).** gprof samples only one thread, so the profile is of the serial
+build. Builds are linked `-static` when possible (otherwise the time inside
+`libm.so` is invisible to gprof; the log says which) and use `-fno-ipa-cp
+-fno-ipa-sra` because gprof ignores clone symbols such as `rk4.constprop.0`
+and books their time to the preceding function. `pg_O3` is the code as
+measured (small functions inlined into `main`, so it shows libm vs the rest);
+`pg_noinline` keeps every function's symbol so the call graph splits `rk4`
+between predict (`main`) and the impact ensemble (`propagate_to_ground`).
+The summary lists the -pg overhead (vs `plain`) and the share of wall time
+gprof actually sampled.
+
+**STREAM (T6).** `third_party/stream/stream.c` v5.10 (git-ignored; fetched by
+`scripts/fetch_stream.sh`, sha256 checked), built in the job with `gcc -O3
+-march=native -mcmodel=medium -fopenmp -DSTREAM_ARRAY_SIZE=268435456 -DNTIMES=10`:
+2 GiB per array, 4x the node's 512 MiB L3, unmodified ("standard" result).
+`OMP_PROC_BIND=close` with explicit `OMP_PLACES` (one place per allocated
+physical core): `one` = the first T cores of NUMA domain A, `both` = T/2 from
+each domain. Arrays are first-touched by the same threads, so memory is local.
+
+**Per-stage bandwidth (T6).** `scripts/stage_bandwidth.py` prints the byte
+model per stage (bytes per particle per update, with the breakdown by array,
+write-allocate counted), the GB moved per run (bytes x N x events), and for
+every run: stage time, GB/s, % of STREAM Triad at the same thread count and
+the same number of NUMA domains, and core-ns per particle. Below 25% of
+STREAM the stage is called compute-bound. Plot: `results/bandwidth_<S>_<O>_stream.png`.
+
+**Binding / NUMA (O6).** One allocation cannot hold both 32 cores in one
+domain and 16 + 16, so `numa_stream.sh` is submitted twice: with the script's
+default `--distribution=block:cyclic` (16 + 16, as job 43609 got) and with
+`--distribution=block:block` (32 + 0). The job reads its cpuset, maps each
+core to its NUMA node and runs only the configurations the allocation holds;
+`alloc` in the CSV and the log line `allocation (cores in A + B)` say what
+Slurm actually gave. If the one-socket job still reports `16+16` (busy node),
+resubmit it later. Configurations (N = 1e6 and 1e7, 3 repeats, interleaved,
+order rotated per repeat):
+
+| config | threads | binding | cores |
+|---|---|---|---|
+| `close32` / `spread32` | 32 | close / spread, `OMP_PLACES=cores` | all 32 (same set: control); one vs two domains = one-socket job vs split job |
+| `close16` / `spread16` | 16 | close / spread, `OMP_PLACES=cores` | first 16 places / every 2nd place |
+| `one16` | 16 | close, explicit places | 16 cores of domain A |
+| `split16` | 16 | close, explicit places | 8 of A + 8 of B (split job only) |
+
+`numactl --hardware` / `--show` and `lscpu` go to `results/numa_<id>_hardware.txt`;
+every configuration's thread placement is measured once with
+`OMP_DISPLAY_AFFINITY` (`results/numa_<id>_affinity.txt`) and its threads per
+domain go into column `threads_A_B` (e.g. `16/0`, `8/8`).
+`scripts/plot_numa.py` prints time, per-stage times, cycle mean / max and
+deadline hit-rate per configuration with run-to-run min / max, then the
+ratios close vs spread, one vs two domains at 16 and at 32 threads.
+
+**Multi-seed accuracy (T7).** Seeds 1-10 (`--export=ALL,SEEDS="..."` for
+more). The seed changes measurement noise, prior offset, particles, process
+noise, resampling and impact draws; the truth trajectory is fixed. Failed runs
+are logged as `RUN FAILED` and reported as missing seeds by the table script.
+`--ref` places the old single-seed (12345) numbers inside the distribution (z-score).
+
+**Output files**
+
+| file | content |
+|---|---|
+| `results/gprof_<id>.{out,csv}` | log (builds, link type, top of each profile), one pf_track row per run (`<build>_<N>`) |
+| `results/gprof_<id>_<build>_<N>_{flat,callgraph}.txt` | `gprof -b -p` / `-q` for `pg_O3` and `pg_noinline`, N = 1e5 and 1e6 |
+| `results/gprof_<id>_summary.md` | overhead, sampled share, top functions tagged by stage, inclusive times, rk4 by caller |
+| `results/numa_<id>.{out,csv}` | log; columns `job,alloc,config,proc_bind,places,threads_A_B` + pf_track columns (labels `sweep_1e6`, `bind_<N>`) |
+| `results/numa_<id>_{hardware,affinity}.txt` | numactl / lscpu; OMP_DISPLAY_AFFINITY per configuration |
+| `results/stream_<id>.csv` | `job,alloc,layout,threads,threads_A_B,kernel,best_MBps,avg_s,min_s,max_s,validated` |
+| `results/bandwidth_<S>_<O>_table.md`, `_stream.png` | byte model, GB moved, per-stage GB/s vs STREAM |
+| `results/numa_<S>_<O>_table.md`, `_time.png`, `_deadline.png` | O6 table + comparisons, stage bars, deadline vs time |
+| `results/accuracy_<id>.{out,csv}`, `_table.md`, `_accuracy.png` | per-seed rows; mean +- sd [min, max] per configuration |
+
+**Local dry run** (no Slurm: `make` build, tiny sizes, output in the
+git-ignored `results/local_test/`; without `lscpu` (macOS) or with a single
+NUMA node the topology is FAKED as two halves; gprof needs Linux):
+```bash
+bash scripts/fetch_stream.sh
+STREAM_N=2000000 SIZES="20000" SWEEP_N=20000 STEPS=40 REPEATS=1 bash slurm/numa_stream.sh
+SIZES="20000" STEPS=40 bash slurm/prof_gprof.sh
+SEEDS="1 2 3" SIZES="20000" STEPS=40 THREADS=4 bash slurm/accuracy_seeds.sh
+```
+
 ## Single run by hand (compute node only)
 
 ```bash
