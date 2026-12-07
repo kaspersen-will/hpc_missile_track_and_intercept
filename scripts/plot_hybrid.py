@@ -393,7 +393,7 @@ def table(lay, sc, mn, tpr, sources):
     if lay:
         L += ["## Layouts at fixed cores", "",
               "| N | layout | time (s) | vs OpenMP binary | comm share | comm weight / resample / impact (s) "
-              "| Alltoallv (s) | moved / resample | imbalance | worst update (ms) | in deadline | RMSE (m) |",
+              "| rebalance t_xchg (s) | moved / resample | imbalance | worst update (ms) | in deadline | RMSE (m) |",
               "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for size in sorted({k[1] for k in lay}, key=size_key, reverse=True):
             ref = [k for k in lay if k[0] == "omp" and k[1] == size]
@@ -449,7 +449,7 @@ def table(lay, sc, mn, tpr, sources):
     mk = sorted((k for k in mn if k[0] in ("samecores", "wide")), key=lambda k: (k[0], size_key(k[1]), k[2], k[3]))
     if mk:
         L += ["## One node vs two nodes (same allocation)", "",
-              "| experiment | N | nodes | layout | cores | time (s) | comm share | Alltoallv (s) | comm weight / resample / impact (s) | in deadline |",
+              "| experiment | N | nodes | layout | cores | time (s) | comm share | rebalance t_xchg (s) | comm weight / resample / impact (s) | in deadline |",
               "|---|---|---|---|---|---|---|---|---|---|"]
         for k in mk:
             rs = mn[k]; t = med(rs, "t_total")

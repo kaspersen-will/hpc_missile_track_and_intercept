@@ -55,11 +55,17 @@ source `#include`s `pf_track.c` for the physics and RNG, so `pf_track` and its
 results are unchanged. Random numbers are keyed on the global particle index,
 so 1 rank reproduces `pf_track` bit-for-bit at 1 thread.
 
-| Stage | Communication |
-|---|---|
-| weight | `Allreduce` (max log-weight; weight sum; packed [sum w², weighted mean xyz]) |
-| resample | `Exscan` (rank offset in the two-level prefix sum), `Exscan(MAX)` (CDF slice bounds), `Alltoall` + `Alltoallv` (rebalance to N/P per rank), `Allreduce` (12 moments for roughening) |
-| impact | `Reduce_scatter` (drawn ensemble states to the ranks that propagate them), `Allreduce` (impact sums) |
+| Stage | `--comm blocking` (default) | `--comm overlap` |
+|---|---|---|
+| weight | `Allreduce` x3, each needing the previous one (max log-weight; weight sum; packed [sum w², weighted mean xyz]) | one `Allgather` of 6 doubles per rank (per-rank log-sum-exp summaries, merged identically on every rank) |
+| resample | `Exscan` (rank offset in the two-level prefix sum), `Exscan(MAX)` (CDF slice bounds), `Alltoall` + `Alltoallv` (rebalance to N/P per rank; own block copied by threads outside MPI), `Allreduce` (12 moments for roughening) | offsets, slice bounds and all send/receive counts come from the weight-stage `Allgather`; `Ialltoallv` overlapped with the moment sums (over the walk output) and the self copy, `Iallreduce` of the moments overlapped with the self copy, `MPI_Testall` progress calls in between |
+| impact | `Reduce_scatter` (drawn ensemble states to the ranks that propagate them), `Allreduce` (impact sums) | same |
+
+The two modes are the same binary. Why the overlap mode looks like this
+(dependency analysis, rejected alternatives such as chunk pipelining and
+deferring the impact reduction) is in the header of `src/pf_track_mpi.c`.
+`blocking` is bit-identical to `pf_track` at 1 rank x 1 thread; `overlap` sums
+in a different order and is checked within noise.
 
 ### Smoke test on the cluster (2 ranks x 16 threads)
 
@@ -140,6 +146,15 @@ the launcher and the per-rank core binding of every layout used.
 | `..._deadline.png` | updates within 100 ms and worst update vs cores, per N, 1 vs 2 nodes |
 | `..._table.md` | every number behind the figures, run-to-run spread, stage-timer sum check |
 
+**Re-running 2-4 after the self-block fix.** In jobs 43609-43611 each rank's
+own resample block still went through `Alltoallv`, single-threaded: at 1x32
+that was 0.97 s of 2.87 s at N=1e6 (34% of the run, with 0% of the particles
+moving), which made threads-per-rank layouts look worse than they are. The
+fix does not change any result (bit-identical at 1 thread per rank), only the
+time. The scripts need no change; re-submit 2-4 exactly as above (they read
+the new best layout from the new layouts CSV). The `Alltoallv (s)` table
+column is now `rebalance t_xchg (s)` and includes the threaded self copy.
+
 **Local dry run** (no Slurm; tests the scripts and plots, not performance):
 without `SLURM_JOB_ID` the jobs run with `mpirun --oversubscribe`, skip the
 binding check and write to the git-ignored `results/local_test/`:
@@ -151,6 +166,56 @@ python3 scripts/plot_hybrid.py --layouts results/local_test/hybrid_layouts_*.csv
     --scaling results/local_test/hybrid_scaling_*.csv --multinode results/local_test/hybrid_multinode_*.csv
 ```
 
+### Communication optimisation: blocking vs overlap (`slurm/hybrid_overlap.sh`)
+
+Measured motivation: on 2 nodes the weight-stage `Allreduce`s took 0.3-0.5 s,
+~25% of the run (table "One node vs two nodes", job 43611). The job runs
+`--comm blocking`, `--comm overlap` and `--comm overlap --progress none` (no
+`MPI_Testall` progress calls: Open MPI 4.1 has no asynchronous progress
+thread, so this measures whether the calls matter) from the same binary,
+back to back for every layout, mode and layout order rotated per repeat,
+3 repeats. One script, two allocations, each the full 32-core QOS (so they
+run one after the other):
+
+```bash
+cd ~/hpc_missile_track_and_intercept && mkdir -p results
+O2=$(sbatch --parsable slurm/hybrid_overlap.sh)                       # 2 nodes x 16 cores
+O1=$(sbatch --parsable --nodes=1 --ntasks-per-node=32 --nodelist=julia slurm/hybrid_overlap.sh)   # 1 node x 32
+echo "overlap 2-node $O2  1-node $O1"
+# after both finished
+module load matplotlib/3.7.2-gfbf-2023a
+python3 scripts/plot_overlap.py results/hybrid_overlap_$O2.csv results/hybrid_overlap_$O1.csv
+```
+
+| allocation | layouts (N = 1e6, 1e5) | N = 1e7 | checks | walltime (limit) | cost |
+|---|---|---|---|---|---|
+| 2 nodes x 16 | 1+1 x16, 2+2 x8, 4+4 x4, 16+16 x1 | 1+1 x16, 16+16 x1 | binding of every layout, `test_resample_mpi` (both modes) across the nodes | ~12 min (30) | ~7 core-h |
+| 1 node x 32 (julia) | 1x32, 2x16, 4x8, 8x4, 16x2, 32x1 | 1x32, 32x1 | same + `check_mpi.sh` for both modes | ~14 min (30) | ~7.5 core-h |
+
+Check in each log: `RESULT: PASS` for both `test_resample_mpi` lines, and in
+the 1-node log `CHECK_MPI: PASS`.
+
+| file | content |
+|---|---|
+| `results/hybrid_overlap_<id>.{out,csv}` | labels `ovl_<N>_n<nodes>`, column `comm_mode` = `blocking` / `overlap` / `overlap_noprog` |
+| `results/hybrid_overlap_<O2>_<O1>.png` | per allocation at N=1e6: run time per layout and mode (speedup over blocking on the overlap bars); time inside MPI (max over ranks) with the least-waiting rank marked |
+| `results/hybrid_overlap_<O2>_<O1>_table.md` | every size and layout: median time, speedup, whether it beats the run-to-run spread, comm max/min overall and in the weight stage, rebalance time, worst update, deadline share, n_resample and RMSE per mode (must agree within noise) |
+
+What to expect, and how to read it: the fused weight stage removes 2 of the 3
+dependent collectives per update and all 3 scan/count collectives per
+resample, so the gain is the latency of those calls, largest on 2 nodes with
+many ranks. Comm time that is waiting for the slower node (`t_comm_weight`
+max well above `t_comm_weight_min`, `t_compute_imbalance` > 1 on 2 nodes)
+cannot be hidden by any overlap and will remain. At 1 rank both modes call no
+collectives, so 1x32 should be unchanged.
+
+Local dry run:
+```bash
+NODES=2 PER_NODE=4 SIZES="20000" BIG_SIZES="" STEPS=40 REPEATS=1 bash slurm/hybrid_overlap.sh
+NODES=1 PER_NODE=4 SIZES="20000" BIG_SIZES="" STEPS=40 REPEATS=1 bash slurm/hybrid_overlap.sh
+python3 scripts/plot_overlap.py results/local_test/hybrid_overlap_*.csv
+```
+
 ### Build and check by hand
 
 ```bash
@@ -158,13 +223,17 @@ module load OpenMPI/4.1.5-GCC-12.3.0     # macOS: brew install open-mpi libomp
 make                                     # build/pf_track, pf_track_mpi, test_resample(_mpi)
 scripts/check_mpi.sh                     # PARTICLES=..., SEEDS="...", BIN=build/job_<id>, MPIRUN="srun" NP_FLAG=-n
 OMP_NUM_THREADS=16 mpirun -np 2 ./build/pf_track_mpi --particles 1000000
+OMP_NUM_THREADS=16 mpirun -np 2 ./build/pf_track_mpi --particles 1000000 --comm overlap   # --progress test|none
 ./build/pf_track_mpi --header
 ```
 `check_mpi.sh` passes when (1) the distributed resampler picks the same
-particles as the serial kernels at 1-4 ranks, (2) 1 rank x 1 thread gives the
-same n_resample, RMSE, final error, impact error and spread as `pf_track` at
-1 thread, and (3) 2/3/4 ranks agree with 1 rank within 5% RMSE and 0.25 x
-impact spread. `pf_track` itself is not run-to-run reproducible at more than
+particles as the serial kernels at 1-4 ranks, in both modes (for `overlap`
+also: merged weight sum = 1 and the overlapped moments equal the moments of
+the output), (2) with `--comm blocking`, 1 rank x 1 thread gives the same
+n_resample, RMSE, final error, impact error and spread as `pf_track` at
+1 thread (with `--comm overlap`: identical or within the tolerance of (3)), and
+(3) 2/3/4 ranks agree with 1 rank within 5% RMSE and 0.25 x impact spread, in
+both modes. `COMMS="blocking"` restricts it to one mode. `pf_track` itself is not run-to-run reproducible at more than
 one thread (OpenMP reduction order, `schedule(dynamic)` in the impact stage),
 so bit-identity is only checked at 1 thread.
 
@@ -179,9 +248,16 @@ The first 22 columns match `pf_track`. `threads` = ranks x threads_per_rank
 | `ranks`, `threads_per_rank` | layout |
 | `t_comm_max`, `t_comm_mean` | time inside MPI calls (max / mean over ranks); includes waiting for slower ranks |
 | `t_comm_weight`, `t_comm_resample`, `t_comm_impact` | same, per stage (max over ranks) |
-| `t_xchg` | `Alltoall` + `Alltoallv` rebalance only (max) |
+| `t_xchg` | rebalance wall time (max): `Alltoall` (counts) + threaded copy of the rank's own block + `Alltoallv` of the off-rank blocks. The self copy is compute, so it is in `t_xchg` but not in `t_comm_*` (in jobs 43609-43611 the self block still went through `Alltoallv`, single-threaded, and was counted as comm) |
 | `xchg_frac` | particles sent to another rank per resample / N |
 | `t_compute_imbalance` | max / mean over ranks of (t_total - t_comm) |
+| `comm_mode` | `blocking`, `overlap`, or `overlap_noprog` (`--comm overlap --progress none`) |
+| `t_comm_min`, `t_comm_weight_min` | time inside MPI calls, total and weight stage, of the rank that spent the LEAST (roughly the communication cost without waiting for slower ranks; max - min ~ waiting) |
+
+In `overlap` mode `t_comm_*` is the exposed communication (time inside the
+posts, `MPI_Testall` and waits), and `t_xchg` is the wall time from posting
+the `Ialltoallv` to its completion, including the overlapped moment sums and
+self copy.
 
 ## 4. GPU smoke test (toolchain check only)
 

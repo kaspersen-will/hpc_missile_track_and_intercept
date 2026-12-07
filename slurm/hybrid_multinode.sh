@@ -76,7 +76,7 @@ pn() { if [ "$2" -le "$TPR" ]; then echo "$(( $1 )):${1}x$2"; else echo "$1:$(( 
 SAME="1:1x$PER_NODE 1:2x$H 2:2x$H 2:4x$Q"
 WIDE=$(printf '%s\n' "2:2x$PER_NODE" "2:4x$H" "2:8x$Q" "2:$(( 2 * PER_NODE ))x1" | awk '!s[$0]++')
 STRONG=$(for c in $CS; do pn 1 $c; pn 2 $c; done | awk '!s[$0]++')
-echo "per node:    $PER_NODE cores   TPR=$TPR   repeats=$REPEATS   $COMMON_ARGS"
+echo "per node:    $PER_NODE cores   TPR=$TPR   repeats=$REPEATS   $COMMON_ARGS $MPI_ARGS"
 echo "samecores:  " $SAME
 echo "wide:       " $WIDE
 echo "strong/weak:" $STRONG
