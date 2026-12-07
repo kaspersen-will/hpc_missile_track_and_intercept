@@ -40,8 +40,8 @@
 # configurations are skipped (and logged) once BUDGET_MIN minutes are used.
 #
 # Local test of the script itself (no Slurm; mpirun on this machine):
-#     PER_NODE=4 SIZES="20000" STEPS=40 bash slurm/multitarget.sh
-#     NODES=2 PER_NODE=2 SIZES="20000" STEPS=40 PHASES=aligned bash slurm/multitarget.sh
+#     PER_NODE=4 SIZES="20000" STEPS=40 ENSEMBLE=200 bash slurm/multitarget.sh
+#     NODES=2 PER_NODE=2 SIZES="20000" STEPS=40 ENSEMBLE=200 PHASES=aligned bash slurm/multitarget.sh
 #
 # Produces:
 #     results/multitarget_<jobid>.csv          one row per run (pf_track_mt --header);
