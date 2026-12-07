@@ -1,5 +1,6 @@
 # Build all binaries into build/.
-#   make            pf_track (OpenMP), pf_track_mpi (MPI + OpenMP), tests
+#   make            pf_track (OpenMP), pf_track_mpi (MPI + OpenMP), tests,
+#                   placement_farm (sensor-placement task farm)
 #   make check-mpi  local correctness check (scripts/check_mpi.sh)
 #
 # Cluster (julia): module load OpenMPI/4.1.5-GCC-12.3.0 && make
@@ -22,7 +23,8 @@ else
   OMPLIBS  =
 endif
 
-BIN = build/pf_track build/pf_track_mpi build/test_resample build/test_resample_mpi
+BIN = build/pf_track build/pf_track_mpi build/test_resample build/test_resample_mpi \
+      build/placement_farm
 
 all: $(BIN)
 
@@ -39,6 +41,9 @@ build/pf_track_mpi: src/pf_track_mpi.c src/pf_track.c | build
 	$(MPICC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
 
 build/test_resample_mpi: src/test/test_resample_mpi.c src/pf_track_mpi.c src/pf_track.c | build
+	$(MPICC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
+
+build/placement_farm: src/placement_farm.c src/pf_track.c | build
 	$(MPICC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
 
 check-mpi: all
