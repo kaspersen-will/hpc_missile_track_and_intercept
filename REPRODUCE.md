@@ -179,7 +179,7 @@ The first 22 columns match `pf_track`. `threads` = ranks x threads_per_rank
 | `ranks`, `threads_per_rank` | layout |
 | `t_comm_max`, `t_comm_mean` | time inside MPI calls (max / mean over ranks); includes waiting for slower ranks |
 | `t_comm_weight`, `t_comm_resample`, `t_comm_impact` | same, per stage (max over ranks) |
-| `t_xchg` | `Alltoall` + `Alltoallv` rebalance only (max) |
+| `t_xchg` | rebalance wall time (max): `Alltoall` (counts) + threaded copy of the rank's own block + `Alltoallv` of the off-rank blocks. The self copy is compute, so it is in `t_xchg` but not in `t_comm_*` (in jobs 43609-43611 the self block still went through `Alltoallv`, single-threaded, and was counted as comm) |
 | `xchg_frac` | particles sent to another rank per resample / N |
 | `t_compute_imbalance` | max / mean over ranks of (t_total - t_comm) |
 
