@@ -16,11 +16,14 @@ to keep every update inside a **100 ms deadline** as particle count grows.
 | MPI (distributed particles) | next |
 | GPU (CUDA/OpenACC) experiment | toolchain verified on haskell + julia |
 | Optimisation target | resampling is serial: parallel prefix-sum resampling |
+| Library comparison | Stone Soup PF + EKF/UKF on identical inputs; CUB vs hand-written vs Thrust scan (REPRODUCE.md 6, 7) |
 
 ## Layout
 
 ```
 src/pf_track.c          tracker + impact prediction, stage timers, CSV output
+src/pf_dump.c           world (truth, measurements, radars, prior) -> CSV for library comparison
+src/bench/scan_bench.cu GPU resampling scan micro-benchmark (CUB / hand-written / Thrust)
 src/test/saxpy.cu       GPU toolchain smoke test
 slurm/                  Slurm scripts (submit from repo root)
 scripts/                plotting / analysis
