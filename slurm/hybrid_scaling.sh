@@ -85,7 +85,7 @@ layouts_for() { local s c; for c in $2; do for s in $1; do layout $s $c; done; d
 
 STRONG_L=$(layouts_for "omp hybrid mpi" "$CS")
 DEAD_L=$(layouts_for "omp hybrid" "$DEADLINE_CORES")
-echo "cores:       $CS   TPR=$TPR   repeats=$REPEATS   $COMMON_ARGS"
+echo "cores:       $CS   TPR=$TPR   repeats=$REPEATS   $COMMON_ARGS $MPI_ARGS"
 echo "strong:      N=$STRONG_SIZES   layouts:" $STRONG_L
 echo "weak:        $WEAK_PER_CORE particles/core   layouts: same"
 echo "deadline:    N=$DEADLINE_SIZES   layouts:" $DEAD_L

@@ -36,7 +36,9 @@ NNODES=${SLURM_NNODES:-1}
 # Fixed experiment parameters (status doc §3); STEPS can be lowered locally.
 STEPS=${STEPS:-200}; ENSEMBLE=${ENSEMBLE:-2000}; SEED=${SEED:-12345}
 RESAMPLE=${RESAMPLE:-parallel}
+COMM=${COMM:-blocking}            # pf_track_mpi --comm; hybrid_overlap.sh overrides per run
 COMMON_ARGS="--steps $STEPS --ensemble $ENSEMBLE --seed $SEED --resample $RESAMPLE"
+MPI_ARGS="--comm $COMM"           # pf_track_mpi only (pf_track has no --comm)
 
 export OMP_PROC_BIND=close
 export OMP_PLACES=cores
@@ -181,17 +183,18 @@ hc_size() { awk -v n="$1" 'BEGIN { e = 0; m = n; while (m >= 10 && m % 10 == 0) 
 # run_mpi <label> <nodes> <ranks> <threads> <extra args...>  -> one CSV row
 run_mpi() {
     local label=$1 nn=$2 np=$3 nt=$4; shift 4
-    launch "$nn" "$np" "$nt" "$BUILD/pf_track_mpi" --label "$label" $COMMON_ARGS "$@" >> "$CSV" \
+    launch "$nn" "$np" "$nt" "$BUILD/pf_track_mpi" --label "$label" $COMMON_ARGS $MPI_ARGS "$@" >> "$CSV" \
         || echo "RUN FAILED: $label ${nn}n ${np}x${nt} $*"
 }
 
 # run_omp <label> <threads> <extra args...>: the OpenMP-only binary (pf_track)
 # as a reference, launched as one task on <threads> cores. Its row is padded
-# with ranks=1, threads_per_rank=<threads> and empty comm columns.
+# with ranks=1, threads_per_rank=<threads> and empty comm columns (8 up to
+# t_compute_imbalance, then comm_mode, t_comm_min, t_comm_weight_min).
 run_omp() {
     local label=$1 nt=$2; shift 2
     launch 1 1 "$nt" "$BUILD/pf_track" --label "$label" $COMMON_ARGS "$@" \
-        | sed "s/\$/,1,$nt,,,,,,,,/" >> "$CSV" || echo "RUN FAILED: $label omp $nt"
+        | sed "s/\$/,1,$nt,,,,,,,,,,,/" >> "$CSV" || echo "RUN FAILED: $label omp $nt"
 }
 
 # rotate <k> <items...>: the items starting at position k mod n. Each repeat
