@@ -46,7 +46,7 @@ SIZES=${SIZES:-"1000000 100000"}          # add 10000000 for the deadline stress
 LAYOUTS=""; for r in 1 2 4 8 16 32; do [ $r -le "$CORES" ] && LAYOUTS="$LAYOUTS ${r}x$(( CORES / r ))"; done
 CSV=$OUTDIR/hybrid_layouts_${JOBID}.csv
 AFF=$OUTDIR/hybrid_layouts_${JOBID}_affinity.txt
-echo "layouts:    $LAYOUTS (+ pf_track ${CORES} threads)   sizes: $SIZES   repeats: $REPEATS   $COMMON_ARGS"
+echo "layouts:    $LAYOUTS (+ pf_track ${CORES} threads)   sizes: $SIZES   repeats: $REPEATS   $COMMON_ARGS $MPI_ARGS"
 
 # ---- placement first: every layout gets its own cores ------------------------
 hc_pick_launcher 1 2 $(( CORES / 2 ))
