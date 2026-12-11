@@ -217,4 +217,4 @@ fi
 echo
 echo "== done: $CSV =="
 echo "plot:  module load matplotlib/3.7.2-gfbf-2023a && python3 scripts/plot_gpu.py $CSV"
-echo "       (CUDA and OpenACC together: pass both CSVs, see REPRODUCE.md section 4)"
+echo "       (CUDA and OpenACC together: pass both CSVs, see REPRODUCE.md section 5)"
