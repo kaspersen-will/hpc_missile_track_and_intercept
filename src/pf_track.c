@@ -36,11 +36,19 @@
  *   gets the same random numbers whatever the thread count. Results differ
  *   between thread counts only through floating-point reduction order.
  *
+ * RADAR LAYOUT
+ *   Default: --radars R radars on a 40 km ring around the defended point
+ *   (the world of every published job). --radar-file PATH or --radars-at LIST
+ *   place the radars explicitly instead (sensor-placement study,
+ *   src/placement_farm.c); R is then the number of positions given. Without
+ *   these options the code path, world and output are unchanged.
+ *
  * Build:  gcc -O3 -march=native -fopenmp -std=c11 pf_track.c -lm -o pf_track
  * Run:    OMP_NUM_THREADS=8 ./pf_track --particles 100000 --steps 200
  *         ./pf_track --header     (prints the CSV header only)
  */
 #define _POSIX_C_SOURCE 200809L
+#include <ctype.h>
 #include <math.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -244,13 +252,61 @@ typedef struct {
     uint64_t seed;
     const char *label;
     int par_resample;                /* 0 = serial baseline, 1 = parallel */
+    const char *radar_file;          /* explicit layout (NULL = 40 km ring) */
+    const char *radars_at;
 } Opts;
 
 static void usage(const char *p) {
     fprintf(stderr,
         "usage: %s [--particles N] [--steps S] [--radars R] [--ensemble M]\n"
         "          [--impact-every K] [--seed X] [--label TEXT]\n"
-        "          [--resample serial|parallel] [--header]\n", p);
+        "          [--resample serial|parallel] [--header]\n"
+        "          [--radar-file CSV | --radars-at \"x,y[,z];x,y[,z];...\"]  (metres)\n", p);
+}
+
+/* Explicit radar positions, metres, local frame. Accepts either a file
+   (one radar per line: x,y[,z]; lines starting with '#' or a letter are
+   skipped) or a string with ';' between radars. Returns the count, or -1. */
+static int parse_radars(const char *file, const char *list, Vec3 *radar) {
+    char buf[8192];
+    size_t len = 0;
+    if (file) {
+        FILE *f = fopen(file, "r");
+        if (!f) { fprintf(stderr, "cannot open radar file %s\n", file); return -1; }
+        len = fread(buf, 1, sizeof buf - 1, f);
+        int big = !feof(f);
+        fclose(f);
+        if (big) { fprintf(stderr, "radar file %s too long\n", file); return -1; }
+    } else {
+        len = strlen(list);
+        if (len >= sizeof buf) { fprintf(stderr, "--radars-at too long\n"); return -1; }
+        memcpy(buf, list, len);
+    }
+    buf[len] = 0;
+    int n = 0;
+    for (char *save = NULL, *tok = strtok_r(buf, ";\n", &save); tok;
+         tok = strtok_r(NULL, ";\n", &save)) {
+        while (*tok == ' ' || *tok == '\t' || *tok == '\r') ++tok;
+        if (!*tok || *tok == '#' || isalpha((unsigned char)*tok)) continue;
+        double v[3] = { 0, 0, 0 };
+        int k = 0;
+        char *q = tok;
+        while (k < 3) {
+            char *e;
+            v[k] = strtod(q, &e);
+            if (e == q) break;
+            ++k;
+            while (*e == ' ' || *e == '\t' || *e == '\r') ++e;
+            if (*e != ',') { q = e; break; }
+            q = e + 1;
+        }
+        while (*q == ' ' || *q == '\t' || *q == '\r') ++q;
+        if (k < 2 || *q) { fprintf(stderr, "bad radar position '%s'\n", tok); return -1; }
+        if (n == MAX_RADARS) { fprintf(stderr, "more than %d radars\n", MAX_RADARS); return -1; }
+        radar[n++] = (Vec3){ v[0], v[1], v[2] };
+    }
+    if (n == 0) fprintf(stderr, "no radar positions given\n");
+    return n > 0 ? n : -1;
 }
 
 static const char *CSV_HEADER =
@@ -272,6 +328,8 @@ int main(int argc, char **argv) {
         else if (!strcmp(a, "--impact-every")) o.impact_every = atoi(argv[++i]);
         else if (!strcmp(a, "--seed"))         o.seed = strtoull(argv[++i], 0, 10);
         else if (!strcmp(a, "--label"))        o.label = argv[++i];
+        else if (!strcmp(a, "--radar-file"))   o.radar_file = argv[++i];
+        else if (!strcmp(a, "--radars-at"))    o.radars_at  = argv[++i];
         else if (!strcmp(a, "--resample")) {
             const char *v = argv[++i];
             if      (!strcmp(v, "serial"))   o.par_resample = 0;
@@ -279,6 +337,12 @@ int main(int argc, char **argv) {
             else { usage(argv[0]); return 1; }
         }
         else { usage(argv[0]); return 1; }
+    }
+    Vec3 radar[MAX_RADARS];
+    if (o.radar_file && o.radars_at) { usage(argv[0]); return 1; }
+    if (o.radar_file || o.radars_at) {
+        o.n_radars = parse_radars(o.radar_file, o.radars_at, radar);
+        if (o.n_radars < 0) return 1;
     }
     if (o.n_radars < 1 || o.n_radars > MAX_RADARS || o.n_particles < 2 ||
         o.steps < 1 || o.ensemble < 1 || o.impact_every < 1) {
@@ -290,9 +354,9 @@ int main(int argc, char **argv) {
 #endif
     const long N = o.n_particles;
 
-    /* Radars on a 40 km ring around the defended point (origin). */
-    Vec3 radar[MAX_RADARS];
-    for (int k = 0; k < o.n_radars; ++k) {
+    /* Radars on a 40 km ring around the defended point (origin), unless
+       placed explicitly above. */
+    for (int k = 0; !(o.radar_file || o.radars_at) && k < o.n_radars; ++k) {
         double a = 2 * M_PI * k / o.n_radars + 0.3;
         radar[k] = (Vec3){ 40e3 * cos(a), 40e3 * sin(a), 0.0 };
     }
