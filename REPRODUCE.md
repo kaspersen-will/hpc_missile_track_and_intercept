@@ -259,6 +259,127 @@ posts, `MPI_Testall` and waits), and `t_xchg` is the wall time from posting
 the `Ialltoallv` to its completion, including the overlapped moment sums and
 self copy.
 
+### Multi-target capacity: targets within the deadline vs cores (`src/pf_track_mt.c`, `slurm/multitarget.sh`)
+
+The proposal promised that the number of objects tracked within the deadline
+grows with the node count (decision O2, option B). `pf_track_mt` tracks
+`--targets K` independent ballistic objects: every radar measures every
+object, the measurements arrive labelled by object (no data association),
+and every object has its own particle filter and impact ensemble, exactly
+the filter of `pf_track_mpi` (the file `#include`s it; `pf_track` and
+`pf_track_mpi` are unchanged: same outputs, `check_mpi.sh` and
+`check_ref.sh` pass).
+
+- **Objects.** Target 0 is the usual scenario and seed. Target k >= 1 has its
+  own seed and launch state drawn from `(seed, k)`: bearing 0-360 deg, 100-140
+  km from the defended point, 60-80 km altitude, 2-3 km/s towards the
+  defended point +-10 deg, sinking at 600-1000 m/s. Draws that would reach
+  the ground within `--steps` are rejected, so all objects stay airborne for
+  the run. They do not depend on ranks, groups or threads.
+- **Decomposition.** `MPI_Comm_split` cuts the P ranks into G = P / R groups
+  of R consecutive ranks (`--ranks-per-target R`, default P). Target k goes
+  to group k mod G (round robin; when G does not divide K some groups hold
+  one target more: `targets_per_group_max/min`). Inside a group the targets
+  are updated one after another, each with the distributed filter on the
+  group's communicator (`--comm blocking|overlap` as before). R = 1 is one
+  rank per target with no MPI inside a target; R = P is one group.
+- **Deadline.** Measurements of all objects arrive together every 100 ms, so
+  a *frame* is done when the slowest group has updated all its targets.
+  After each frame one `MPI_Allreduce(MAX)` (outside the timed frame;
+  `t_frame_sync`) gives the frame latency = max over groups and starts the
+  next frame together, as the next radar frame would. `deadline_frac` = share
+  of frames within 100 ms. `--max-misses X` stops a run once more than X
+  frames missed (`steps_done` < `steps`).
+- **Impact phase.** `--impact-phase aligned` (default, as `pf_track`): every
+  target runs its ensemble every 10th update, so all ensembles land in the
+  same frame and that frame sets the capacity. `staggered`: target k runs it
+  at (t + k) % 10 == 0, spreading the ensembles over the frames (target 0
+  unchanged; no extra ensemble at the last step).
+
+**Experiment.** One script, two allocations (each the whole 32-core QOS, so
+the second waits in `QOSMaxCpuPerUserLimit`):
+```bash
+cd ~/hpc_missile_track_and_intercept && mkdir -p results
+T1=$(sbatch --parsable slurm/multitarget.sh)                                   # julia, 1 node x 32 cores
+T2=$(sbatch --parsable --nodes=2 --ntasks-per-node=16 slurm/multitarget.sh)    # julia + 2nd node, 16 + 16
+echo "multitarget 1-node $T1  2-node $T2"
+# after both finished
+module load matplotlib/3.7.2-gfbf-2023a
+python3 scripts/plot_multitarget.py results/multitarget_$T1.csv results/multitarget_$T2.csv
+```
+For every configuration the job searches K_max, the largest K with >= 99% of
+200 frames within 100 ms: targets per group k = 1 first, then the next k is
+predicted from the last passing run's p99 frame time (k x 100 ms / p99, at
+least k + 1, at most 4k) until a run fails, then bisection. K = k x G
+(identical groups: one more target on any group makes it a k + 1 group).
+Runs that can no longer reach 99% stop early (`--max-misses 2`), so a search
+is 3-4 runs. 1 rank per core (`TPR=1`, fastest layout in job 43610;
+`TPR=<t>` in `--export` changes it).
+
+| allocation | cores (nodes) | ranks per target R | N per target | phases | checks | walltime (limit) | cost |
+|---|---|---|---|---|---|---|---|
+| 1 node x 32 (julia) | 1, 2, 4, 8, 16, 32 | 1, 4, 16, all (where R <= ranks) | 1e5, 1e6 | aligned, then staggered | binding of every core count, `check_mt.sh` (both comm modes) | ~25 min (50) | ~15 core-h |
+| 2 nodes x 16 | 32 (16 + 16), 16 (8 + 8), 16 (1 node, same allocation) | same | same | same | binding of every core count | ~15 min (50) | ~9 core-h |
+
+Ranks are placed by block, so on 2 nodes a group of R <= 16 ranks stays on
+one node (no network inside a target) and R = 32 spans both. Searches are
+skipped (logged as `SKIPPED (time budget)`) once `BUDGET_MIN` (40) minutes of
+the job are used; aligned runs come first. Check in the 1-node log:
+`binding ...: OK` for every core count and `CHECK_MT: PASS`.
+
+| file | content |
+|---|---|
+| `results/multitarget_<id>.csv` | one row per run; label `mt_<N>_n<nodes>_c<cores>_r<R>_<phase>` |
+| `results/multitarget_<id>_targets.csv` | one row per target per run: RMSE, impact error / spread, per-target latency mean / p99 / max, launch altitude and speed, true impact point |
+| `results/multitarget_<id>.out` | environment, bindings, `check_mt.sh`, search log (`=> ... K_max = ...` per configuration) |
+| `results/multitarget_<T1>_<T2>_capacity.png` | K_max vs cores, one panel per N, one line per split R, aligned solid / staggered dashed, 2-node points hollow |
+| `..._frames.png` | p99 frame time vs K at 32 cores on 1 node (filled = pass, hollow = fail) |
+| `..._table.md` | K_max per configuration with its bracket (first failing K), frame mean / p99, group imbalance, comm share, per-target RMSE / impact error at K_max; best split per core count |
+
+**Local check and dry run** (no Slurm; correctness and the scripts, not performance):
+```bash
+make && scripts/check_mt.sh          # PARTICLES, STEPS, KT, COMMS, BIN, MPIRUN as check_mpi.sh
+PER_NODE=4 SIZES="20000" STEPS=40 ENSEMBLE=200 bash slurm/multitarget.sh
+NODES=2 PER_NODE=2 SIZES="20000" STEPS=40 ENSEMBLE=200 PHASES=aligned bash slurm/multitarget.sh
+python3 scripts/plot_multitarget.py results/local_test/multitarget_*.csv --out results/local_test/multitarget
+```
+`check_mt.sh` passes when (1) `--targets 1` with R = P gives the same
+n_resample, RMSE, final / impact error, spread and moved fraction as
+`pf_track_mpi` at 1x1, 2x1, 3x1, 2x2, in both comm modes (bit-identical:
+same filter, communicator of the same size); (2) K = 5 targets on 4 ranks
+as 1 group, 2 groups of 2 and 4 groups of 1 give per-target results within
+the `check_mpi.sh` tolerance of each other, and target 0 of the R = 1 run
+equals target 0 alone; (3) every target is tracked (RMSE < 150 m), round
+robin over groups is right for K not divisible by G, the CSV row matches the
+header, staggered runs, and `--max-misses` stops an overloaded run.
+
+**CSV columns of `pf_track_mt`.** The first 35 are `pf_track_mpi`'s, aggregated
+over targets: `particles` and `ensemble` per target; stage times = max over
+ranks of the rank's sum over its targets; `n_resample` = sum over targets;
+`cycle_*` / `deadline_frac` = frame latency (max over groups) over the frames
+that ran; `rmse_pos_m`, `final_pos_err_m`, `impact_err_m`,
+`impact_spread_m` = mean over targets; `t_compute_imbalance` excludes the
+frame sync. Then:
+
+| column | meaning |
+|---|---|
+| `targets`, `ranks_per_target`, `groups` | K, R, G = ranks / R |
+| `targets_per_group_max`, `targets_per_group_min` | round-robin load: differ by 1 when G does not divide K |
+| `impact_phase` | `aligned` or `staggered` |
+| `steps_done` | frames run (< `steps` when `--max-misses` stopped the run) |
+| `cycle_p99_ms` | 99th percentile frame latency (nearest rank) |
+| `cycle_group_imbalance` | mean over frames of max / mean frame time over the groups holding targets |
+| `target_lat_mean_ms`, `target_lat_max_ms` | one target's update (predict to impact) on its group, max over the group's ranks; mean / max over targets and frames |
+| `rmse_pos_max_m`, `final_pos_err_max_m`, `impact_err_max_m` | worst target |
+| `t_frame_sync` | time in the end-of-frame `Allreduce` (max over ranks; waiting for the slowest group) |
+
+`--targets-csv FILE` (header: `pf_track_mt --header-targets`) appends one
+row per target: label, target, group, targets, groups, ranks_per_target,
+threads_per_rank, particles, impact_phase, comm_mode, seed, steps_done,
+n_resample, rmse_pos_m, final_pos_err_m, impact_err_m, impact_spread_m,
+lat_mean_ms, lat_p99_ms, lat_max_ms, z0_m, speed0_ms, true_impact_x_m,
+true_impact_y_m.
+
 ## 4. GPU smoke test (toolchain check only)
 
 ```bash

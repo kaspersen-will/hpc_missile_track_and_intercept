@@ -1,6 +1,7 @@
 # Build all binaries into build/.
-#   make            pf_track (OpenMP), pf_track_mpi (MPI + OpenMP), tests
+#   make            pf_track (OpenMP), pf_track_mpi (MPI + OpenMP), pf_track_mt (multi-target), tests
 #   make check-mpi  local correctness check (scripts/check_mpi.sh)
+#   make check-mt   multi-target check (scripts/check_mt.sh)
 #
 # Cluster (julia): module load OpenMPI/4.1.5-GCC-12.3.0 && make
 # macOS (Apple clang has no bundled OpenMP): brew install open-mpi libomp && make
@@ -22,7 +23,7 @@ else
   OMPLIBS  =
 endif
 
-BIN = build/pf_track build/pf_track_mpi build/test_resample build/test_resample_mpi
+BIN = build/pf_track build/pf_track_mpi build/pf_track_mt build/test_resample build/test_resample_mpi
 
 all: $(BIN)
 
@@ -38,13 +39,19 @@ build/test_resample: src/test/test_resample.c src/pf_track.c | build
 build/pf_track_mpi: src/pf_track_mpi.c src/pf_track.c | build
 	$(MPICC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
 
+build/pf_track_mt: src/pf_track_mt.c src/pf_track_mpi.c src/pf_track.c | build
+	$(MPICC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
+
 build/test_resample_mpi: src/test/test_resample_mpi.c src/pf_track_mpi.c src/pf_track.c | build
 	$(MPICC) $(CFLAGS) $(OMPFLAGS) $< $(OMPLIBS) $(LDLIBS) -o $@
 
 check-mpi: all
 	scripts/check_mpi.sh
 
+check-mt: all
+	scripts/check_mt.sh
+
 clean:
 	rm -f $(BIN)
 
-.PHONY: all check-mpi clean
+.PHONY: all check-mpi check-mt clean

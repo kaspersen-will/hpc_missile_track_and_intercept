@@ -15,6 +15,7 @@ to keep every update inside a **100 ms deadline** as particle count grows.
 | OpenMP thread sweep (`slurm/baseline_omp.sh`) | done, job 34211 (`results/baseline_34211_*`) |
 | Optimisation: parallel prefix-sum resampling | done, job 37988: 1.35x at 32 threads, N = 1e6 (`results/opt_resample_37988_*`) |
 | Hybrid MPI + OpenMP (`src/pf_track_mpi.c`) | done, jobs 43609 / 43610 / 43611 (`results/hybrid_43609_43610_43611_*`) |
+| Multiple targets on rank groups (`src/pf_track_mt.c`, `slurm/multitarget.sh`): targets within the deadline vs cores / nodes | code, checks and job script in the repo; not run on the cluster yet |
 | GPU: CUDA and OpenACC ports | code and job scripts in the repo (`slurm/gpu_cuda.sh`, `gpu_acc.sh`); results not in `results/` yet |
 | Profiling: gprof, STREAM, per-stage bandwidth (`slurm/prof_gprof.sh`, `slurm/numa_stream.sh`) | scripts ready, not run yet |
 | Thread binding / NUMA (`slurm/numa_stream.sh`) | scripts ready, not run yet |
@@ -25,6 +26,7 @@ to keep every update inside a **100 ms deadline** as particle count grows.
 ```
 src/pf_track.c          tracker + impact prediction, stage timers, CSV output (OpenMP)
 src/pf_track_mpi.c      hybrid MPI + OpenMP version (includes pf_track.c)
+src/pf_track_mt.c       K independent targets on MPI rank groups (includes pf_track_mpi.c)
 src/pf_*.h, *.cu, *_acc.c  shared model + CPU / CUDA / OpenACC back ends
 src/test/               resampling tests, GPU toolchain smoke test
 slurm/                  Slurm scripts (submit from repo root)
