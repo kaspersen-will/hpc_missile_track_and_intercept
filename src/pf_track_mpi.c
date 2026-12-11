@@ -140,6 +140,11 @@ static int    g_stage;
 
 static MPI_Datatype T_STATE;          /* 6 contiguous doubles             */
 
+/* Communicator of the distributed filter helpers below (one target's
+   particle set). MPI_COMM_WORLD here; pf_track_mt.c points it at the
+   sub-communicator of a rank group (MPI_Comm_split). */
+static MPI_Comm g_comm = MPI_COMM_WORLD;
+
 /* ------------------------------------------------------------------ */
 /* Distributed CDF                                                     */
 /* ------------------------------------------------------------------ */
@@ -169,7 +174,7 @@ static void dist_cdf(const double *w, double *cdf, long n, int parallel,
                 part[0] = 0;
                 for (int k = 1; k <= nt; ++k) part[k] += part[k - 1];
                 double tot = part[nt];
-                COMM(MPI_Exscan(&tot, &off, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD));
+                COMM(MPI_Exscan(&tot, &off, 1, MPI_DOUBLE, MPI_SUM, g_comm));
                 if (rank == 0) off = 0;
             }
             #pragma omp barrier
@@ -183,13 +188,13 @@ static void dist_cdf(const double *w, double *cdf, long n, int parallel,
         cdf[0] = w[0];
         for (long i = 1; i < n; ++i) cdf[i] = cdf[i - 1] + w[i];
         double tot = cdf[n - 1];
-        COMM(MPI_Exscan(&tot, &off, 1, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD));
+        COMM(MPI_Exscan(&tot, &off, 1, MPI_DOUBLE, MPI_SUM, g_comm));
         if (rank == 0) off = 0;
         if (off != 0) for (long i = 0; i < n; ++i) cdf[i] += off;
     }
     if (rank == P - 1) cdf[n - 1] = 1.0;
     double hi = cdf[n - 1], lo = -INFINITY;
-    COMM(MPI_Exscan(&hi, &lo, 1, MPI_DOUBLE, MPI_MAX, MPI_COMM_WORLD));
+    COMM(MPI_Exscan(&hi, &lo, 1, MPI_DOUBLE, MPI_MAX, g_comm));
     if (rank == 0) lo = -INFINITY;
     *lower = lo;
     *upper = rank == P - 1 ? INFINITY : (hi > lo ? hi : lo);
@@ -294,7 +299,7 @@ static long dist_resample(const State *p, long n, const double *cdf,
     for (int q = 1; q < P; ++q) x->sd[q] = x->sd[q - 1] + x->sc[q - 1];
     double t0 = MPI_Wtime();
     if (P > 1)
-        COMM(MPI_Alltoall(x->sc, 1, MPI_INT, x->rc, 1, MPI_INT, MPI_COMM_WORLD));
+        COMM(MPI_Alltoall(x->sc, 1, MPI_INT, x->rc, 1, MPI_INT, g_comm));
     else
         x->rc[0] = x->sc[0];
     x->rd[0] = 0;
@@ -314,7 +319,7 @@ static long dist_resample(const State *p, long n, const double *cdf,
         int keep = x->sc[rank];
         x->sc[rank] = x->rc[rank] = 0;
         COMM(MPI_Alltoallv(out, x->sc, x->sd, T_STATE, pnew, x->rc, x->rd, T_STATE,
-                           MPI_COMM_WORLD));
+                           g_comm));
         x->sc[rank] = x->rc[rank] = keep;
     }
     g_txchg += MPI_Wtime() - t0;
@@ -459,7 +464,7 @@ static long dist_resample_overlap(const State *p, long n, const double *cdf,
         /* count arrays must stay untouched until completion */
         x->sc[rank] = x->rc[rank] = 0;
         COMM(MPI_Ialltoallv(out, x->sc, x->sd, T_STATE, pnew, x->rc, x->rd, T_STATE,
-                            MPI_COMM_WORLD, &req[0]));
+                            g_comm, &req[0]));
     }
 
     double m0_=0,m1=0,m2=0,m3=0,m4=0,m5=0, q0=0,q1=0,q2=0,q3=0,q4=0,q5=0;
@@ -484,7 +489,7 @@ static long dist_resample_overlap(const State *p, long n, const double *cdf,
     mq[0] = m0_; mq[1] = m1; mq[2] = m2; mq[3] = m3; mq[4] = m4; mq[5] = m5;
     mq[6] = q0;  mq[7] = q1; mq[8] = q2; mq[9] = q3; mq[10] = q4; mq[11] = q5;
     if (P > 1)
-        COMM(MPI_Iallreduce(MPI_IN_PLACE, mq, 12, MPI_DOUBLE, MPI_SUM, MPI_COMM_WORLD, &req[1]));
+        COMM(MPI_Iallreduce(MPI_IN_PLACE, mq, 12, MPI_DOUBLE, MPI_SUM, g_comm, &req[1]));
 
     #pragma omp parallel if (parallel)
     {
