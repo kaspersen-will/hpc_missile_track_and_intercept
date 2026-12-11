@@ -1,0 +1,98 @@
+== Reproducibility record ==
+date:        2026-12-07T19:36:58+01:00
+job:         43608  nodes=1 (julia)  ntasks=32  cpus-per-task=1
+batch host:  julia
+git commit:  6a5e1de  0 uncommitted file(s)
+compiler:    gcc (GCC) 12.3.0
+mpicc:       gcc -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/include -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,--enable-new-dtags -lmpi
+mpirun:      mpirun (Open MPI) 4.1.5
+slurm:       slurm-wlm 24.11.5
+MPI layers:  btl: ofi  btl: smcuda  btl: self  btl: tcp  btl: vader  mtl: psm2  mtl: ofi  pml: v  pml: monitoring  pml: cm  pml: ucx  pml: ob1  
+IB devices:  
+  env OMP_PLACES=cores
+  env SLURM_THREADS_PER_CORE=1
+  env OMP_PROC_BIND=close
+  env OMPI_MCA_hwloc_base_use_hwthreads_as_cpus=1
+  env UCX_TLS=tcp,sm,self
+  env OMPI_MCA_plm_slurm_args=--external-launcher
+  env SLURM_HINT=nomultithread
+  
+  Currently Loaded Modules:
+    1) GCCcore/12.3.0                     8) libevent/2.1.12-GCCcore-12.3.0
+    2) GCC/12.3.0                         9) UCX/1.14.1-GCCcore-12.3.0
+    3) numactl/2.0.16-GCCcore-12.3.0     10) libfabric/1.18.0-GCCcore-12.3.0
+    4) libxml2/2.11.4-GCCcore-12.3.0     11) PMIx/4.2.4-GCCcore-12.3.0
+    5) libpciaccess/0.17-GCCcore-12.3.0  12) UCC/1.2.0-GCCcore-12.3.0
+    6) hwloc/2.9.1-GCCcore-12.3.0        13) OpenMPI/4.1.5-GCC-12.3.0
+    7) OpenSSL/1.1
+  
+   
+  
+  Model name:                              AMD EPYC 9745 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  L3 cache:                                512 MiB (16 instances)
+  NUMA node(s):                            2
+  NUMA node0 CPU(s):                       0-127,256-383
+  NUMA node1 CPU(s):                       128-255,384-511
+per node (model | gcc -march=native resolves to):
+  julia: AMD EPYC 9745 128-Core Processor | znver4
+CFLAGS:      -O3 -march=native -fopenmp -std=c11 -Wall   (binaries in build/job_43608/)
+== launcher + binding probe (1n x 2r x 16t) ==
+    host=julia rank=0 ncpu=32 ncores=16 cores=26;34;35;36;37;38;39;40;41;42;43;44;45;46;47;48 numa=0
+    host=julia rank=1 ncpu=32 ncores=16 cores=128;129;130;131;132;133;134;135;136;137;138;139;140;141;142;143 numa=1
+  binding 1n x 2r x 16t via srun_cores: OK
+  using srun_cores
+== binding check, every layout, 1 node(s) ==
+    host=julia rank=0 ncpu=64 ncores=32 cores=26;34;35;36;37;38;39;40;41;42;43;44;45;46;47;48;128;129;130;131;132;133;134;135;136;137;138;139;140;141;142;143 numa=0;1
+  binding 1n x 1r x 32t via srun_cores: OK
+== test_resample_mpi (2 x 16) ==
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+[uniform-ish] ranks=2 threads=16 N=1000003
+  output sorted by source:   ok (0 inversions)
+  picks vs serial reference: 0 mismatches of 1000003 (0.0000%)  ok
+  ensemble-draw ownership:   0 draws not owned by exactly one rank  ok
+[peaked (ESS ~ 1%)] ranks=2 threads=16 N=1000003
+  output sorted by source:   ok (0 inversions)
+  picks vs serial reference: 0 mismatches of 1000003 (0.0000%)  ok
+  ensemble-draw ownership:   0 draws not owned by exactly one rank  ok
+RESULT: PASS
+== check_mpi.sh (N=1e5, correctness only: unbound, oversubscribed) ==
+== 1. test_resample_mpi ==
+  ranks=1 threads=2: RESULT: PASS
+  ranks=2 threads=2: RESULT: PASS
+  ranks=3 threads=2: RESULT: PASS
+  ranks=4 threads=2: RESULT: PASS
+== 2/3. end to end, N=100000 ==
+  layout                  t_total n_res     rmse    final   imp_err    spread   t_comm    xchg%
+  seed 12345 omp 1t         7.956    51    39.62    26.61     79.74    612.80
+  seed 12345 mpi 1r x 1t    8.168    51    39.62    26.61     79.74    612.80   0.1999     0.00   identical to omp: ok
+  seed 12345 mpi 2r x 1t    5.292    50    39.60    26.55     99.60    593.24   0.1651     1.01   vs 1 rank: ok
+  seed 12345 mpi 3r x 1t    9.017    51    39.45    26.48     84.91    618.04   4.2496     1.84   vs 1 rank: ok
+  seed 12345 mpi 4r x 1t    8.904    50    39.52    26.89     74.81    586.86   4.2599     2.66   vs 1 rank: ok
+  seed 12345 mpi 2r x 2t    2.635    50    39.52    26.89     74.81    586.86   0.1386     0.81   vs 1 rank: ok
+CHECK_MPI: PASS
+== timed runs, N=1e6 ==
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 1). Job step may never run.
+[pf_track] threads=32 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 1.825 s | predict 0.834 | weight 0.565 | resample 0.346 (46 x) | impact 0.070
+  cycle mean 9.07 ms, max 17.70 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 84.7 m, spread 423.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=32 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 3.016 s | predict 0.836 | weight 0.593 | resample 1.507 (46 x) | impact 0.069
+  comm 1.114 s max, 1.114 mean (weight 0.000, resample 1.112, impact 0.001; alltoallv 1.112) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 15.03 ms, max 50.12 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.5 m | impact err 68.5 m, spread 419.8 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=16 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 2.613 s | predict 0.817 | weight 0.623 | resample 1.109 (46 x) | impact 0.071
+  comm 0.873 s max, 0.812 mean (weight 0.085, resample 0.780, impact 0.007; alltoallv 0.750) | moved 0.3% of particles per resample | compute imbalance 1.034
+  cycle mean 13.11 ms, max 38.83 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 70.5 m, spread 426.4 m (true impact 34921, 705)
+== done: results/mpi_smoke_43608.csv ==
+label,threads,particles,steps,radars,ensemble,impact_every,seed,t_total,t_predict,t_weight,t_resample,t_impact,n_resample,cycle_mean_ms,cycle_max_ms,deadline_frac,rmse_pos_m,final_pos_err_m,impact_err_m,impact_spread_m,resample_mode,ranks,threads_per_rank,t_comm_max,t_comm_mean,t_comm_weight,t_comm_resample,t_comm_impact,t_xchg,xchg_frac,t_compute_imbalance
+omp_1x32,32,1000000,200,3,2000,10,12345,1.824677,0.834034,0.564965,0.345514,0.069863,46,9.072,17.699,1.0000,38.09,27.31,84.65,423.60,parallel,1,32,,,,,,,,
+mpi_1x32,32,1000000,200,3,2000,10,12345,3.016273,0.835695,0.593261,1.507294,0.069207,46,15.027,50.121,1.0000,38.01,27.46,68.49,419.76,parallel,1,32,1.113661,1.113661,0.000447,1.112086,0.001128,1.111999,0.0000,1.0000
+mpi_2x16,32,1000000,200,3,2000,10,12345,2.612644,0.817170,0.623085,1.108775,0.070906,46,13.106,38.830,1.0000,38.01,27.37,70.51,426.42,parallel,2,16,0.872510,0.811986,0.085215,0.780469,0.006827,0.749790,0.0034,1.0336

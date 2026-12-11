@@ -1,0 +1,820 @@
+== Reproducibility record ==
+date:        2026-12-08T00:38:21+01:00
+job:         43649  nodes=2 (fortran,julia)  ntasks=32  cpus-per-task=1
+batch host:  fortran
+git commit:  b936f9c  0 uncommitted file(s)
+compiler:    gcc (GCC) 12.3.0
+mpicc:       gcc -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/include -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,--enable-new-dtags -lmpi
+mpirun:      mpirun (Open MPI) 4.1.5
+slurm:       slurm-wlm 24.11.5
+MPI layers:  btl: ofi  btl: smcuda  btl: self  btl: tcp  btl: vader  mtl: psm2  mtl: ofi  pml: v  pml: monitoring  pml: cm  pml: ucx  pml: ob1  
+IB devices:  
+  env OMP_PLACES=cores
+  env SLURM_THREADS_PER_CORE=1
+  env OMP_PROC_BIND=close
+  env OMPI_MCA_hwloc_base_use_hwthreads_as_cpus=1
+  env UCX_TLS=tcp,sm,self
+  env OMPI_MCA_plm_slurm_args=--external-launcher
+  env SLURM_HINT=nomultithread
+  
+  Currently Loaded Modules:
+    1) GCCcore/12.3.0                     8) libevent/2.1.12-GCCcore-12.3.0
+    2) GCC/12.3.0                         9) UCX/1.14.1-GCCcore-12.3.0
+    3) numactl/2.0.16-GCCcore-12.3.0     10) libfabric/1.18.0-GCCcore-12.3.0
+    4) libxml2/2.11.4-GCCcore-12.3.0     11) PMIx/4.2.4-GCCcore-12.3.0
+    5) libpciaccess/0.17-GCCcore-12.3.0  12) UCC/1.2.0-GCCcore-12.3.0
+    6) hwloc/2.9.1-GCCcore-12.3.0        13) OpenMPI/4.1.5-GCC-12.3.0
+    7) OpenSSL/1.1
+  
+   
+  
+  Model name:                              AMD EPYC 9755 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  L3 cache:                                1 GiB (32 instances)
+  NUMA node(s):                            2
+  NUMA node0 CPU(s):                       0-127,256-383
+  NUMA node1 CPU(s):                       128-255,384-511
+per node (model | gcc -march=native resolves to):
+  fortran: AMD EPYC 9755 128-Core Processor | znver4
+  julia: AMD EPYC 9745 128-Core Processor | znver4
+CFLAGS:      -O3 -march=native -fopenmp -std=c11 -Wall   (binaries in build/job_43649/)
+src/test/test_resample_mpi.c: In function 'main':
+src/test/test_resample_mpi.c:106:20: warning: 'W' may be used uninitialized [-Wmaybe-uninitialized]
+  106 |             double c = exp(m - M) / W;
+      |                    ^
+src/test/test_resample_mpi.c:105:24: note: 'W' was declared here
+  105 |             double w2, W, M = ws_merge(wsall, P, &w2, mean_m, &W, upper_all);
+      |                        ^
+TPR:         4 (fastest layout in results/hybrid_layouts_43647.csv)
+per node:    16 cores   TPR=4   repeats=3   --steps 200 --ensemble 2000 --seed 12345 --resample parallel --comm blocking
+samecores:   1:1x16 1:2x8 2:2x8 2:4x4
+wide:        2:2x16 2:4x8 2:8x4 2:32x1
+strong/weak: 1:1x1 2:2x1 1:1x2 2:2x2 1:1x4 2:2x4 1:2x4 2:4x4 1:4x4 2:8x4
+== launcher + binding probe (2n x 2r x 16t) ==
+    host=fortran rank=0 ncpu=32 ncores=16 cores=43;44;45;46;47;48;49;50;51;52;53;54;55;56;57;58 numa=0
+    host=julia rank=1 ncpu=32 ncores=16 cores=0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15 numa=0
+  binding 2n x 2r x 16t via srun_cores: OK
+  using srun_cores
+== binding check, every config ==
+    host=fortran rank=0 ncpu=32 ncores=16 cores=43;44;45;46;47;48;49;50;51;52;53;54;55;56;57;58 numa=0
+  binding 1n x 1r x 16t via srun_cores: OK
+    host=julia rank=0 ncpu=16 ncores=8 cores=0;1;2;3;4;5;6;7 numa=0
+    host=julia rank=1 ncpu=16 ncores=8 cores=8;9;10;11;12;13;14;15 numa=0
+  binding 1n x 2r x 8t via srun_cores: OK
+    host=fortran rank=0 ncpu=16 ncores=8 cores=43;44;45;46;47;48;49;50 numa=0
+    host=julia rank=1 ncpu=16 ncores=8 cores=0;1;2;3;4;5;6;7 numa=0
+  binding 2n x 2r x 8t via srun_cores: OK
+    host=fortran rank=0 ncpu=8 ncores=4 cores=43;44;45;46 numa=0
+    host=fortran rank=1 ncpu=8 ncores=4 cores=47;48;49;50 numa=0
+    host=julia rank=2 ncpu=8 ncores=4 cores=0;1;2;3 numa=0
+    host=julia rank=3 ncpu=8 ncores=4 cores=4;5;6;7 numa=0
+  binding 2n x 4r x 4t via srun_cores: OK
+    host=fortran rank=0 ncpu=32 ncores=16 cores=43;44;45;46;47;48;49;50;51;52;53;54;55;56;57;58 numa=0
+    host=julia rank=1 ncpu=32 ncores=16 cores=0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15 numa=0
+  binding 2n x 2r x 16t via srun_cores: OK
+    host=fortran rank=0 ncpu=16 ncores=8 cores=43;44;45;46;47;48;49;50 numa=0
+    host=fortran rank=1 ncpu=16 ncores=8 cores=51;52;53;54;55;56;57;58 numa=0
+    host=julia rank=2 ncpu=16 ncores=8 cores=0;1;2;3;4;5;6;7 numa=0
+    host=julia rank=3 ncpu=16 ncores=8 cores=8;9;10;11;12;13;14;15 numa=0
+  binding 2n x 4r x 8t via srun_cores: OK
+    host=fortran rank=0 ncpu=8 ncores=4 cores=43;44;45;46 numa=0
+    host=fortran rank=1 ncpu=8 ncores=4 cores=47;48;49;50 numa=0
+    host=fortran rank=2 ncpu=8 ncores=4 cores=51;52;53;54 numa=0
+    host=fortran rank=3 ncpu=8 ncores=4 cores=55;56;57;58 numa=0
+    host=julia rank=4 ncpu=8 ncores=4 cores=0;1;2;3 numa=0
+    host=julia rank=5 ncpu=8 ncores=4 cores=4;5;6;7 numa=0
+    host=julia rank=6 ncpu=8 ncores=4 cores=8;9;10;11 numa=0
+    host=julia rank=7 ncpu=8 ncores=4 cores=12;13;14;15 numa=0
+  binding 2n x 8r x 4t via srun_cores: OK
+    host=fortran rank=0 ncpu=2 ncores=1 cores=43 numa=0
+    host=fortran rank=1 ncpu=2 ncores=1 cores=44 numa=0
+    host=fortran rank=2 ncpu=2 ncores=1 cores=45 numa=0
+    host=fortran rank=3 ncpu=2 ncores=1 cores=46 numa=0
+    host=fortran rank=4 ncpu=2 ncores=1 cores=47 numa=0
+    host=fortran rank=5 ncpu=2 ncores=1 cores=48 numa=0
+    host=fortran rank=6 ncpu=2 ncores=1 cores=49 numa=0
+    host=fortran rank=7 ncpu=2 ncores=1 cores=50 numa=0
+    host=fortran rank=8 ncpu=2 ncores=1 cores=51 numa=0
+    host=fortran rank=9 ncpu=2 ncores=1 cores=52 numa=0
+    host=fortran rank=10 ncpu=2 ncores=1 cores=53 numa=0
+    host=fortran rank=11 ncpu=2 ncores=1 cores=54 numa=0
+    host=fortran rank=12 ncpu=2 ncores=1 cores=55 numa=0
+    host=fortran rank=13 ncpu=2 ncores=1 cores=56 numa=0
+    host=fortran rank=14 ncpu=2 ncores=1 cores=57 numa=0
+    host=fortran rank=15 ncpu=2 ncores=1 cores=58 numa=0
+    host=julia rank=16 ncpu=2 ncores=1 cores=0 numa=0
+    host=julia rank=17 ncpu=2 ncores=1 cores=1 numa=0
+    host=julia rank=18 ncpu=2 ncores=1 cores=2 numa=0
+    host=julia rank=19 ncpu=2 ncores=1 cores=3 numa=0
+    host=julia rank=20 ncpu=2 ncores=1 cores=4 numa=0
+    host=julia rank=21 ncpu=2 ncores=1 cores=5 numa=0
+    host=julia rank=22 ncpu=2 ncores=1 cores=6 numa=0
+    host=julia rank=23 ncpu=2 ncores=1 cores=7 numa=0
+    host=julia rank=24 ncpu=2 ncores=1 cores=8 numa=0
+    host=julia rank=25 ncpu=2 ncores=1 cores=9 numa=0
+    host=julia rank=26 ncpu=2 ncores=1 cores=10 numa=0
+    host=julia rank=27 ncpu=2 ncores=1 cores=11 numa=0
+    host=julia rank=28 ncpu=2 ncores=1 cores=12 numa=0
+    host=julia rank=29 ncpu=2 ncores=1 cores=13 numa=0
+    host=julia rank=30 ncpu=2 ncores=1 cores=14 numa=0
+    host=julia rank=31 ncpu=2 ncores=1 cores=15 numa=0
+  binding 2n x 32r x 1t via srun_cores: OK
+    host=fortran rank=0 ncpu=2 ncores=1 cores=43 numa=0
+  binding 1n x 1r x 1t via srun_cores: OK
+    host=fortran rank=0 ncpu=2 ncores=1 cores=43 numa=0
+    host=julia rank=1 ncpu=2 ncores=1 cores=0 numa=0
+  binding 2n x 2r x 1t via srun_cores: OK
+    host=fortran rank=0 ncpu=4 ncores=2 cores=43;44 numa=0
+  binding 1n x 1r x 2t via srun_cores: OK
+    host=fortran rank=0 ncpu=4 ncores=2 cores=43;44 numa=0
+    host=julia rank=1 ncpu=4 ncores=2 cores=0;1 numa=0
+  binding 2n x 2r x 2t via srun_cores: OK
+    host=fortran rank=0 ncpu=8 ncores=4 cores=43;44;45;46 numa=0
+  binding 1n x 1r x 4t via srun_cores: OK
+    host=fortran rank=0 ncpu=8 ncores=4 cores=43;44;45;46 numa=0
+    host=julia rank=1 ncpu=8 ncores=4 cores=0;1;2;3 numa=0
+  binding 2n x 2r x 4t via srun_cores: OK
+    host=fortran rank=0 ncpu=8 ncores=4 cores=43;44;45;46 numa=0
+    host=fortran rank=1 ncpu=8 ncores=4 cores=47;48;49;50 numa=0
+  binding 1n x 2r x 4t via srun_cores: OK
+    host=julia rank=0 ncpu=8 ncores=4 cores=0;1;2;3 numa=0
+    host=julia rank=1 ncpu=8 ncores=4 cores=4;5;6;7 numa=0
+    host=julia rank=2 ncpu=8 ncores=4 cores=8;9;10;11 numa=0
+    host=julia rank=3 ncpu=8 ncores=4 cores=12;13;14;15 numa=0
+  binding 1n x 4r x 4t via srun_cores: OK
+== test_resample_mpi across nodes (2 x 16) ==
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+  [uniform-ish, blocking] ranks=2 threads=16 N=1000003
+  [uniform-ish, overlap] ranks=2 threads=16 N=1000003
+  [peaked (ESS ~ 1%), blocking] ranks=2 threads=16 N=1000003
+  [peaked (ESS ~ 1%), overlap] ranks=2 threads=16 N=1000003
+  RESULT: PASS
+== repeat 1/3 ==
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=8 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.999 s | predict 1.430 | weight 0.937 | resample 0.510 (46 x) | impact 0.112
+  comm 0.011 s max, 0.011 mean, 0.011 min (weight 0.008, resample 0.003, impact 0.001; rebalance 0.044) | moved 0.3% of particles per resample | compute imbalance 1.000
+  cycle mean 14.95 ms, max 27.73 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 61.4 m, spread 430.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=8 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.950 s | predict 1.633 | weight 1.670 | resample 0.769 (46 x) | impact 0.169
+  comm 1.009 s max, 0.766 mean, 0.523 min (weight 0.747, resample 0.214, impact 0.048; rebalance 0.183) | moved 0.3% of particles per resample | compute imbalance 1.076
+  cycle mean 20.11 ms, max 43.86 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 62.0 m, spread 429.0 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.411 s | predict 1.616 | weight 1.334 | resample 0.569 (46 x) | impact 0.129
+  comm 0.474 s max, 0.270 mean, 0.042 min (weight 0.415, resample 0.041, impact 0.019; rebalance 0.058) | moved 1.1% of particles per resample | compute imbalance 1.073
+  cycle mean 17.26 ms, max 35.98 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 66.1 m, spread 423.0 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=16 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.978 s | predict 1.435 | weight 0.931 | resample 0.489 (44 x) | impact 0.112
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.040) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 14.84 ms, max 27.78 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 78.5 m, spread 419.0 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=8 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.803 s | predict 0.818 | weight 0.712 | resample 0.341 (46 x) | impact 0.068
+  comm 0.322 s max, 0.186 mean, 0.041 min (weight 0.249, resample 0.060, impact 0.013; rebalance 0.064) | moved 1.0% of particles per resample | compute imbalance 1.090
+  cycle mean 9.18 ms, max 24.77 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 72.4 m, spread 427.8 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.786 s | predict 0.814 | weight 0.698 | resample 0.337 (46 x) | impact 0.068
+  comm 0.325 s max, 0.182 mean, 0.040 min (weight 0.240, resample 0.071, impact 0.013; rebalance 0.066) | moved 2.5% of particles per resample | compute imbalance 1.089
+  cycle mean 9.08 ms, max 17.01 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.6 m | impact err 64.1 m, spread 415.6 m (true impact 34921, 705)
+[pf_track_mpi] ranks=32 threads/rank=1 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.834 s | predict 0.830 | weight 0.733 | resample 0.362 (46 x) | impact 0.070
+  comm 0.382 s max, 0.235 mean, 0.063 min (weight 0.276, resample 0.090, impact 0.017; rebalance 0.076) | moved 9.2% of particles per resample | compute imbalance 1.108
+  cycle mean 9.37 ms, max 19.38 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 72.8 m, spread 438.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=16 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.815 s | predict 0.832 | weight 0.718 | resample 0.350 (46 x) | impact 0.068
+  comm 0.326 s max, 0.173 mean, 0.019 min (weight 0.254, resample 0.060, impact 0.013; rebalance 0.061) | moved 0.3% of particles per resample | compute imbalance 1.093
+  cycle mean 9.26 ms, max 17.38 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 67.7 m, spread 426.0 m (true impact 34921, 705)
+[pf_track_mpi] ranks=2 threads/rank=1 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 25.781 s | predict 12.565 | weight 9.737 | resample 3.965 (46 x) | impact 0.962
+  comm 2.567 s max, 1.298 mean, 0.029 min (weight 2.421, resample 0.040, impact 0.105; rebalance 0.094) | moved 0.3% of particles per resample | compute imbalance 1.052
+  cycle mean 129.91 ms, max 232.84 ms, 0.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 75.8 m, spread 431.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=2 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 23.304 s | predict 11.344 | weight 7.358 | resample 3.648 (46 x) | impact 0.876
+  comm 0.001 s max, 0.001 mean, 0.001 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.097) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 116.14 ms, max 211.42 ms, 66.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 75.8 m, spread 431.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=2 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 13.193 s | predict 6.430 | weight 5.118 | resample 2.043 (46 x) | impact 0.498
+  comm 1.552 s max, 0.789 mean, 0.026 min (weight 1.462, resample 0.030, impact 0.059; rebalance 0.070) | moved 0.3% of particles per resample | compute imbalance 1.061
+  cycle mean 66.55 ms, max 119.11 ms, 98.5% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact err 69.9 m, spread 429.7 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 11.789 s | predict 5.686 | weight 3.732 | resample 1.891 (46 x) | impact 0.441
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.082) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 58.75 ms, max 107.75 ms, 99.0% within 100 ms
+  pos RMSE 38.0 m, final 27.5 m | impact err 72.4 m, spread 428.5 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 6.638 s | predict 3.199 | weight 2.554 | resample 1.060 (46 x) | impact 0.251
+  comm 0.773 s max, 0.399 mean, 0.025 min (weight 0.722, resample 0.020, impact 0.031; rebalance 0.056) | moved 0.4% of particles per resample | compute imbalance 1.060
+  cycle mean 33.51 ms, max 60.57 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 73.3 m, spread 428.5 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 5.880 s | predict 2.851 | weight 1.854 | resample 0.941 (45 x) | impact 0.222
+  comm 0.016 s max, 0.012 mean, 0.008 min (weight 0.012, resample 0.004, impact 0.001; rebalance 0.052) | moved 0.4% of particles per resample | compute imbalance 1.001
+  cycle mean 29.31 ms, max 54.13 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 71.6 m, spread 425.7 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.381 s | predict 1.607 | weight 1.306 | resample 0.566 (46 x) | impact 0.128
+  comm 0.446 s max, 0.259 mean, 0.037 min (weight 0.390, resample 0.038, impact 0.018; rebalance 0.056) | moved 1.2% of particles per resample | compute imbalance 1.071
+  cycle mean 17.10 ms, max 36.36 ms, 100.0% within 100 ms
+  pos RMSE 37.9 m, final 27.2 m | impact err 66.5 m, spread 425.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.003 s | predict 1.434 | weight 0.951 | resample 0.499 (45 x) | impact 0.113
+  comm 0.066 s max, 0.037 mean, 0.014 min (weight 0.033, resample 0.031, impact 0.002; rebalance 0.048) | moved 1.0% of particles per resample | compute imbalance 1.008
+  cycle mean 14.98 ms, max 27.91 ms, 100.0% within 100 ms
+  pos RMSE 37.9 m, final 27.5 m | impact err 75.8 m, spread 425.0 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.804 s | predict 0.826 | weight 0.715 | resample 0.344 (46 x) | impact 0.069
+  comm 0.339 s max, 0.193 mean, 0.030 min (weight 0.255, resample 0.071, impact 0.014; rebalance 0.064) | moved 2.5% of particles per resample | compute imbalance 1.102
+  cycle mean 9.19 ms, max 17.16 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 80.6 m, spread 428.9 m (true impact 34921, 705)
+[pf_track_mpi] ranks=1 threads/rank=1 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 46.478 s | predict 22.752 | weight 14.644 | resample 7.215 (46 x) | impact 1.714
+  comm 0.001 s max, 0.001 mean, 0.001 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.115) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 231.62 ms, max 420.04 ms, 0.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 67.1 m, spread 429.7 m (true impact 34921, 705)
+[pf_track_mpi] ranks=2 threads/rank=1 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.499 s | predict 1.270 | weight 1.007 | resample 0.439 (50 x) | impact 0.943
+  comm 0.387 s max, 0.202 mean, 0.018 min (weight 0.279, resample 0.011, impact 0.097; rebalance 0.012) | moved 1.0% of particles per resample | compute imbalance 1.056
+  cycle mean 17.61 ms, max 68.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact err 99.6 m, spread 593.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=2 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.133 s | predict 1.139 | weight 0.729 | resample 0.391 (50 x) | impact 0.866
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.003) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 15.63 ms, max 62.13 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact err 99.6 m, spread 593.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=2 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.766 s | predict 0.634 | weight 0.504 | resample 0.224 (50 x) | impact 0.485
+  comm 0.199 s max, 0.108 mean, 0.016 min (weight 0.140, resample 0.008, impact 0.052; rebalance 0.008) | moved 0.8% of particles per resample | compute imbalance 1.055
+  cycle mean 8.90 ms, max 34.73 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.9 m | impact err 74.8 m, spread 586.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.575 s | predict 0.571 | weight 0.365 | resample 0.201 (51 x) | impact 0.433
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 7.85 ms, max 31.11 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.3 m | impact err 76.0 m, spread 604.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.903 s | predict 0.320 | weight 0.262 | resample 0.120 (51 x) | impact 0.244
+  comm 0.114 s max, 0.066 mean, 0.017 min (weight 0.078, resample 0.008, impact 0.027; rebalance 0.007) | moved 0.8% of particles per resample | compute imbalance 1.058
+  cycle mean 4.55 ms, max 17.58 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.4 m | impact err 75.1 m, spread 608.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.791 s | predict 0.287 | weight 0.186 | resample 0.100 (50 x) | impact 0.218
+  comm 0.004 s max, 0.004 mean, 0.003 min (weight 0.002, resample 0.002, impact 0.001; rebalance 0.002) | moved 0.8% of particles per resample | compute imbalance 1.000
+  cycle mean 3.95 ms, max 15.60 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.7 m | impact err 58.9 m, spread 574.8 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.475 s | predict 0.161 | weight 0.148 | resample 0.064 (50 x) | impact 0.124
+  comm 0.081 s max, 0.057 mean, 0.031 min (weight 0.056, resample 0.009, impact 0.016; rebalance 0.006) | moved 2.7% of particles per resample | compute imbalance 1.062
+  cycle mean 2.40 ms, max 10.87 ms, 100.0% within 100 ms
+  pos RMSE 39.3 m, final 26.5 m | impact err 55.4 m, spread 604.8 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.402 s | predict 0.144 | weight 0.096 | resample 0.053 (50 x) | impact 0.110
+  comm 0.007 s max, 0.006 mean, 0.004 min (weight 0.004, resample 0.002, impact 0.001; rebalance 0.002) | moved 2.7% of particles per resample | compute imbalance 1.004
+  cycle mean 2.01 ms, max 7.93 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 25.9 m | impact err 59.6 m, spread 560.4 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.260 s | predict 0.083 | weight 0.086 | resample 0.043 (51 x) | impact 0.066
+  comm 0.062 s max, 0.045 mean, 0.028 min (weight 0.040, resample 0.011, impact 0.011; rebalance 0.008) | moved 5.8% of particles per resample | compute imbalance 1.080
+  cycle mean 1.33 ms, max 4.82 ms, 100.0% within 100 ms
+  pos RMSE 39.3 m, final 26.6 m | impact err 87.4 m, spread 596.6 m (true impact 34921, 705)
+[pf_track_mpi] ranks=1 threads/rank=1 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 6.233 s | predict 2.273 | weight 1.456 | resample 0.797 (51 x) | impact 1.692
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.008) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 31.09 ms, max 122.09 ms, 93.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact err 79.7 m, spread 612.8 m (true impact 34921, 705)
+[pf_track_mpi] ranks=2 threads/rank=1 N=62500 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.539 s | predict 0.791 | weight 0.625 | resample 0.281 (51 x) | impact 0.939
+  comm 0.272 s max, 0.143 mean, 0.014 min (weight 0.171, resample 0.009, impact 0.093; rebalance 0.008) | moved 1.2% of particles per resample | compute imbalance 1.054
+  cycle mean 12.77 ms, max 60.36 ms, 100.0% within 100 ms
+  pos RMSE 40.0 m, final 26.2 m | impact err 78.7 m, spread 622.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=2 N=62500 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.287 s | predict 0.711 | weight 0.456 | resample 0.250 (51 x) | impact 0.866
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 11.41 ms, max 55.51 ms, 100.0% within 100 ms
+  pos RMSE 40.0 m, final 26.2 m | impact err 78.7 m, spread 622.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=2 N=125000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.090 s | predict 0.795 | weight 0.635 | resample 0.278 (50 x) | impact 0.484
+  comm 0.238 s max, 0.127 mean, 0.017 min (weight 0.178, resample 0.009, impact 0.051; rebalance 0.008) | moved 0.8% of particles per resample | compute imbalance 1.056
+  cycle mean 10.52 ms, max 37.82 ms, 100.0% within 100 ms
+  pos RMSE 39.1 m, final 26.6 m | impact err 62.8 m, spread 578.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=4 N=125000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.853 s | predict 0.712 | weight 0.457 | resample 0.246 (50 x) | impact 0.434
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 9.24 ms, max 34.07 ms, 100.0% within 100 ms
+  pos RMSE 39.3 m, final 26.5 m | impact err 71.5 m, spread 563.8 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=250000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.846 s | predict 0.795 | weight 0.634 | resample 0.274 (49 x) | impact 0.245
+  comm 0.214 s max, 0.116 mean, 0.017 min (weight 0.177, resample 0.010, impact 0.028; rebalance 0.009) | moved 0.5% of particles per resample | compute imbalance 1.057
+  cycle mean 9.30 ms, max 25.02 ms, 100.0% within 100 ms
+  pos RMSE 38.6 m, final 26.3 m | impact err 57.3 m, spread 522.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=250000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.652 s | predict 0.713 | weight 0.468 | resample 0.248 (50 x) | impact 0.218
+  comm 0.013 s max, 0.009 mean, 0.004 min (weight 0.011, resample 0.002, impact 0.001; rebalance 0.005) | moved 0.6% of particles per resample | compute imbalance 1.003
+  cycle mean 8.24 ms, max 22.73 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 26.3 m | impact err 64.9 m, spread 530.0 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=500000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.752 s | predict 0.803 | weight 0.662 | resample 0.275 (46 x) | impact 0.127
+  comm 0.240 s max, 0.143 mean, 0.034 min (weight 0.203, resample 0.020, impact 0.018; rebalance 0.020) | moved 1.4% of particles per resample | compute imbalance 1.068
+  cycle mean 8.85 ms, max 23.03 ms, 100.0% within 100 ms
+  pos RMSE 38.2 m, final 27.3 m | impact err 64.6 m, spread 452.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=500000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.540 s | predict 0.717 | weight 0.469 | resample 0.241 (46 x) | impact 0.111
+  comm 0.023 s max, 0.014 mean, 0.007 min (weight 0.011, resample 0.011, impact 0.001; rebalance 0.012) | moved 1.3% of particles per resample | compute imbalance 1.005
+  cycle mean 7.68 ms, max 17.06 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact err 61.8 m, spread 441.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.794 s | predict 0.820 | weight 0.708 | resample 0.343 (46 x) | impact 0.068
+  comm 0.330 s max, 0.186 mean, 0.026 min (weight 0.247, resample 0.070, impact 0.013; rebalance 0.064) | moved 2.2% of particles per resample | compute imbalance 1.099
+  cycle mean 9.14 ms, max 17.25 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 67.7 m, spread 427.8 m (true impact 34921, 705)
+[pf_track_mpi] ranks=1 threads/rank=1 N=31250 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.164 s | predict 0.712 | weight 0.455 | resample 0.304 (62 x) | impact 1.688
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 15.80 ms, max 102.78 ms, 98.5% within 100 ms
+  pos RMSE 42.0 m, final 24.2 m | impact err 26.5 m, spread 988.2 m (true impact 34921, 705)
+== repeat 2/3 ==
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=8 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.365 s | predict 1.604 | weight 1.287 | resample 0.564 (46 x) | impact 0.128
+  comm 0.424 s max, 0.222 mean, 0.019 min (weight 0.370, resample 0.036, impact 0.017; rebalance 0.053) | moved 0.4% of particles per resample | compute imbalance 1.064
+  cycle mean 17.00 ms, max 31.18 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 79.5 m, spread 426.7 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.377 s | predict 1.603 | weight 1.307 | resample 0.563 (46 x) | impact 0.128
+  comm 0.441 s max, 0.255 mean, 0.038 min (weight 0.386, resample 0.038, impact 0.018; rebalance 0.054) | moved 0.9% of particles per resample | compute imbalance 1.070
+  cycle mean 17.07 ms, max 36.13 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.2 m | impact err 62.5 m, spread 428.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=16 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.989 s | predict 1.429 | weight 0.927 | resample 0.510 (46 x) | impact 0.112
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.042) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 14.89 ms, max 27.71 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 68.9 m, spread 431.8 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=8 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.670 s | predict 1.656 | weight 1.210 | resample 0.701 (46 x) | impact 0.128
+  comm 0.075 s max, 0.041 mean, 0.007 min (weight 0.072, resample 0.005, impact 0.001; rebalance 0.081) | moved 0.4% of particles per resample | compute imbalance 1.009
+  cycle mean 18.33 ms, max 35.19 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 75.1 m, spread 428.4 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.786 s | predict 0.820 | weight 0.699 | resample 0.338 (46 x) | impact 0.068
+  comm 0.320 s max, 0.181 mean, 0.024 min (weight 0.239, resample 0.070, impact 0.013; rebalance 0.063) | moved 2.2% of particles per resample | compute imbalance 1.098
+  cycle mean 9.08 ms, max 17.11 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 72.8 m, spread 419.5 m (true impact 34921, 705)
+[pf_track_mpi] ranks=32 threads/rank=1 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.872 s | predict 0.826 | weight 0.773 | resample 0.360 (46 x) | impact 0.070
+  comm 0.420 s max, 0.272 mean, 0.058 min (weight 0.316, resample 0.088, impact 0.017; rebalance 0.075) | moved 9.2% of particles per resample | compute imbalance 1.134
+  cycle mean 9.55 ms, max 18.74 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 72.8 m, spread 438.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=16 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.805 s | predict 0.829 | weight 0.719 | resample 0.341 (45 x) | impact 0.068
+  comm 0.326 s max, 0.173 mean, 0.021 min (weight 0.255, resample 0.059, impact 0.012; rebalance 0.060) | moved 0.4% of particles per resample | compute imbalance 1.094
+  cycle mean 9.20 ms, max 17.30 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 76.7 m, spread 430.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=8 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.808 s | predict 0.817 | weight 0.718 | resample 0.340 (46 x) | impact 0.067
+  comm 0.327 s max, 0.188 mean, 0.034 min (weight 0.254, resample 0.061, impact 0.012; rebalance 0.065) | moved 1.0% of particles per resample | compute imbalance 1.095
+  cycle mean 9.18 ms, max 24.39 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.5 m | impact err 62.0 m, spread 429.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=2 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 23.301 s | predict 11.339 | weight 7.358 | resample 3.649 (46 x) | impact 0.877
+  comm 0.001 s max, 0.001 mean, 0.001 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.098) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 116.12 ms, max 211.54 ms, 67.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 75.8 m, spread 431.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=2 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 13.053 s | predict 6.335 | weight 4.987 | resample 2.027 (46 x) | impact 0.497
+  comm 1.407 s max, 0.717 mean, 0.027 min (weight 1.322, resample 0.027, impact 0.057; rebalance 0.068) | moved 0.3% of particles per resample | compute imbalance 1.056
+  cycle mean 65.82 ms, max 118.45 ms, 99.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact err 69.9 m, spread 429.7 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 11.748 s | predict 5.692 | weight 3.730 | resample 1.848 (45 x) | impact 0.441
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.081) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 58.55 ms, max 107.83 ms, 99.0% within 100 ms
+  pos RMSE 38.1 m, final 27.6 m | impact err 67.3 m, spread 430.8 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 6.657 s | predict 3.187 | weight 2.575 | resample 1.056 (46 x) | impact 0.250
+  comm 0.791 s max, 0.409 mean, 0.028 min (weight 0.740, resample 0.020, impact 0.030; rebalance 0.057) | moved 0.4% of particles per resample | compute imbalance 1.061
+  cycle mean 33.59 ms, max 60.70 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 64.8 m, spread 434.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 5.877 s | predict 2.849 | weight 1.847 | resample 0.943 (45 x) | impact 0.222
+  comm 0.011 s max, 0.010 mean, 0.009 min (weight 0.007, resample 0.004, impact 0.001; rebalance 0.053) | moved 0.4% of particles per resample | compute imbalance 1.000
+  cycle mean 29.30 ms, max 54.19 ms, 100.0% within 100 ms
+  pos RMSE 37.9 m, final 27.3 m | impact err 73.7 m, spread 425.4 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.386 s | predict 1.606 | weight 1.312 | resample 0.565 (46 x) | impact 0.128
+  comm 0.452 s max, 0.260 mean, 0.034 min (weight 0.396, resample 0.038, impact 0.018; rebalance 0.054) | moved 1.0% of particles per resample | compute imbalance 1.072
+  cycle mean 17.12 ms, max 35.62 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 59.9 m, spread 425.7 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.996 s | predict 1.434 | weight 0.932 | resample 0.512 (46 x) | impact 0.113
+  comm 0.045 s max, 0.023 mean, 0.012 min (weight 0.011, resample 0.033, impact 0.002; rebalance 0.051) | moved 1.0% of particles per resample | compute imbalance 1.004
+  cycle mean 14.94 ms, max 27.81 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 70.7 m, spread 424.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.799 s | predict 0.825 | weight 0.711 | resample 0.345 (46 x) | impact 0.069
+  comm 0.331 s max, 0.188 mean, 0.028 min (weight 0.249, resample 0.071, impact 0.014; rebalance 0.065) | moved 2.3% of particles per resample | compute imbalance 1.100
+  cycle mean 9.18 ms, max 17.32 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.2 m | impact err 72.4 m, spread 422.1 m (true impact 34921, 705)
+[pf_track_mpi] ranks=1 threads/rank=1 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 46.443 s | predict 22.716 | weight 14.669 | resample 7.189 (46 x) | impact 1.714
+  comm 0.001 s max, 0.001 mean, 0.001 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.119) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 231.44 ms, max 422.21 ms, 0.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 67.1 m, spread 429.7 m (true impact 34921, 705)
+[pf_track_mpi] ranks=2 threads/rank=1 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 25.925 s | predict 12.624 | weight 9.900 | resample 3.985 (46 x) | impact 0.966
+  comm 2.736 s max, 1.383 mean, 0.031 min (weight 2.584, resample 0.043, impact 0.108; rebalance 0.096) | moved 0.3% of particles per resample | compute imbalance 1.055
+  cycle mean 130.71 ms, max 233.29 ms, 0.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 75.8 m, spread 431.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=2 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.132 s | predict 1.138 | weight 0.729 | resample 0.391 (50 x) | impact 0.866
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.003) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 15.62 ms, max 62.09 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact err 99.6 m, spread 593.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=2 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.765 s | predict 0.633 | weight 0.503 | resample 0.223 (50 x) | impact 0.482
+  comm 0.196 s max, 0.106 mean, 0.017 min (weight 0.139, resample 0.008, impact 0.049; rebalance 0.008) | moved 0.8% of particles per resample | compute imbalance 1.054
+  cycle mean 8.89 ms, max 34.65 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.9 m | impact err 74.8 m, spread 586.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.574 s | predict 0.570 | weight 0.366 | resample 0.201 (51 x) | impact 0.433
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 7.85 ms, max 31.07 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.4 m | impact err 78.4 m, spread 619.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.900 s | predict 0.319 | weight 0.260 | resample 0.119 (51 x) | impact 0.243
+  comm 0.110 s max, 0.063 mean, 0.016 min (weight 0.076, resample 0.008, impact 0.026; rebalance 0.006) | moved 1.0% of particles per resample | compute imbalance 1.056
+  cycle mean 4.53 ms, max 17.50 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.4 m | impact err 54.4 m, spread 608.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.792 s | predict 0.287 | weight 0.185 | resample 0.101 (50 x) | impact 0.218
+  comm 0.005 s max, 0.004 mean, 0.002 min (weight 0.003, resample 0.002, impact 0.001; rebalance 0.002) | moved 0.8% of particles per resample | compute imbalance 1.002
+  cycle mean 3.95 ms, max 15.62 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.8 m | impact err 63.9 m, spread 554.0 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.473 s | predict 0.160 | weight 0.146 | resample 0.064 (50 x) | impact 0.124
+  comm 0.078 s max, 0.055 mean, 0.031 min (weight 0.054, resample 0.009, impact 0.015; rebalance 0.006) | moved 2.5% of particles per resample | compute imbalance 1.059
+  cycle mean 2.39 ms, max 11.12 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.6 m | impact err 67.8 m, spread 579.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.402 s | predict 0.144 | weight 0.096 | resample 0.053 (50 x) | impact 0.110
+  comm 0.007 s max, 0.006 mean, 0.004 min (weight 0.004, resample 0.003, impact 0.001; rebalance 0.002) | moved 3.2% of particles per resample | compute imbalance 1.005
+  cycle mean 2.01 ms, max 7.94 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact err 73.0 m, spread 579.7 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.256 s | predict 0.082 | weight 0.083 | resample 0.041 (50 x) | impact 0.066
+  comm 0.058 s max, 0.042 mean, 0.027 min (weight 0.037, resample 0.010, impact 0.011; rebalance 0.007) | moved 5.9% of particles per resample | compute imbalance 1.074
+  cycle mean 1.31 ms, max 4.81 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.0 m | impact err 54.0 m, spread 600.3 m (true impact 34921, 705)
+[pf_track_mpi] ranks=1 threads/rank=1 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 6.234 s | predict 2.272 | weight 1.459 | resample 0.794 (51 x) | impact 1.692
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.007) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 31.09 ms, max 122.09 ms, 93.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact err 79.7 m, spread 612.8 m (true impact 34921, 705)
+[pf_track_mpi] ranks=2 threads/rank=1 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.442 s | predict 1.249 | weight 0.955 | resample 0.433 (50 x) | impact 0.938
+  comm 0.330 s max, 0.174 mean, 0.017 min (weight 0.227, resample 0.011, impact 0.092; rebalance 0.011) | moved 1.0% of particles per resample | compute imbalance 1.048
+  cycle mean 17.30 ms, max 67.52 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact err 99.6 m, spread 593.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=2 N=62500 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.284 s | predict 0.709 | weight 0.456 | resample 0.249 (51 x) | impact 0.865
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 11.39 ms, max 55.51 ms, 100.0% within 100 ms
+  pos RMSE 40.0 m, final 26.2 m | impact err 78.7 m, spread 622.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=2 N=125000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.079 s | predict 0.790 | weight 0.629 | resample 0.277 (50 x) | impact 0.483
+  comm 0.231 s max, 0.124 mean, 0.017 min (weight 0.173, resample 0.009, impact 0.050; rebalance 0.008) | moved 0.8% of particles per resample | compute imbalance 1.055
+  cycle mean 10.46 ms, max 37.15 ms, 100.0% within 100 ms
+  pos RMSE 39.1 m, final 26.6 m | impact err 62.8 m, spread 578.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=4 N=125000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.853 s | predict 0.713 | weight 0.456 | resample 0.246 (50 x) | impact 0.433
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 9.24 ms, max 33.35 ms, 100.0% within 100 ms
+  pos RMSE 39.0 m, final 26.6 m | impact err 68.4 m, spread 580.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=250000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.832 s | predict 0.794 | weight 0.630 | resample 0.262 (47 x) | impact 0.244
+  comm 0.209 s max, 0.113 mean, 0.018 min (weight 0.173, resample 0.009, impact 0.027; rebalance 0.009) | moved 0.5% of particles per resample | compute imbalance 1.056
+  cycle mean 9.22 ms, max 25.36 ms, 100.0% within 100 ms
+  pos RMSE 38.6 m, final 26.7 m | impact err 58.5 m, spread 495.5 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=250000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.638 s | predict 0.715 | weight 0.463 | resample 0.239 (48 x) | impact 0.218
+  comm 0.007 s max, 0.006 mean, 0.004 min (weight 0.005, resample 0.002, impact 0.001; rebalance 0.005) | moved 0.5% of particles per resample | compute imbalance 1.001
+  cycle mean 8.17 ms, max 22.71 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 26.6 m | impact err 53.7 m, spread 500.5 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=500000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.770 s | predict 0.808 | weight 0.670 | resample 0.282 (47 x) | impact 0.128
+  comm 0.254 s max, 0.150 mean, 0.033 min (weight 0.214, resample 0.021, impact 0.019; rebalance 0.019) | moved 1.3% of particles per resample | compute imbalance 1.072
+  cycle mean 8.94 ms, max 23.61 ms, 100.0% within 100 ms
+  pos RMSE 38.2 m, final 27.3 m | impact err 68.2 m, spread 474.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=500000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.543 s | predict 0.721 | weight 0.471 | resample 0.241 (46 x) | impact 0.111
+  comm 0.024 s max, 0.015 mean, 0.006 min (weight 0.011, resample 0.011, impact 0.001; rebalance 0.012) | moved 1.3% of particles per resample | compute imbalance 1.006
+  cycle mean 7.70 ms, max 17.03 ms, 100.0% within 100 ms
+  pos RMSE 38.2 m, final 27.3 m | impact err 66.8 m, spread 448.4 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.800 s | predict 0.824 | weight 0.710 | resample 0.343 (46 x) | impact 0.068
+  comm 0.326 s max, 0.186 mean, 0.029 min (weight 0.250, resample 0.070, impact 0.013; rebalance 0.064) | moved 2.5% of particles per resample | compute imbalance 1.097
+  cycle mean 9.16 ms, max 17.16 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact err 74.9 m, spread 427.8 m (true impact 34921, 705)
+[pf_track_mpi] ranks=1 threads/rank=1 N=31250 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.163 s | predict 0.712 | weight 0.455 | resample 0.303 (62 x) | impact 1.689
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 15.79 ms, max 102.75 ms, 98.5% within 100 ms
+  pos RMSE 42.0 m, final 24.2 m | impact err 26.5 m, spread 988.2 m (true impact 34921, 705)
+[pf_track_mpi] ranks=2 threads/rank=1 N=62500 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.551 s | predict 0.795 | weight 0.634 | resample 0.283 (51 x) | impact 0.942
+  comm 0.284 s max, 0.150 mean, 0.017 min (weight 0.179, resample 0.009, impact 0.096; rebalance 0.008) | moved 1.2% of particles per resample | compute imbalance 1.056
+  cycle mean 12.84 ms, max 60.63 ms, 100.0% within 100 ms
+  pos RMSE 40.0 m, final 26.2 m | impact err 78.7 m, spread 622.3 m (true impact 34921, 705)
+== repeat 3/3 ==
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.374 s | predict 1.603 | weight 1.301 | resample 0.562 (46 x) | impact 0.130
+  comm 0.443 s max, 0.254 mean, 0.038 min (weight 0.386, resample 0.039, impact 0.020; rebalance 0.054) | moved 1.1% of particles per resample | compute imbalance 1.069
+  cycle mean 17.05 ms, max 35.70 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 67.9 m, spread 430.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=16 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.992 s | predict 1.433 | weight 0.925 | resample 0.511 (46 x) | impact 0.112
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.042) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 14.91 ms, max 27.79 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 66.5 m, spread 422.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=8 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.685 s | predict 1.656 | weight 1.222 | resample 0.702 (46 x) | impact 0.128
+  comm 0.076 s max, 0.042 mean, 0.008 min (weight 0.074, resample 0.005, impact 0.001; rebalance 0.081) | moved 0.3% of particles per resample | compute imbalance 1.009
+  cycle mean 18.40 ms, max 35.07 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 65.2 m, spread 416.5 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=8 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.385 s | predict 1.611 | weight 1.303 | resample 0.567 (46 x) | impact 0.127
+  comm 0.439 s max, 0.231 mean, 0.022 min (weight 0.384, resample 0.038, impact 0.017; rebalance 0.055) | moved 0.4% of particles per resample | compute imbalance 1.066
+  cycle mean 17.09 ms, max 31.22 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 73.0 m, spread 421.6 m (true impact 34921, 705)
+[pf_track_mpi] ranks=32 threads/rank=1 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.849 s | predict 0.830 | weight 0.748 | resample 0.365 (46 x) | impact 0.071
+  comm 0.398 s max, 0.245 mean, 0.070 min (weight 0.292, resample 0.090, impact 0.018; rebalance 0.076) | moved 9.2% of particles per resample | compute imbalance 1.109
+  cycle mean 9.46 ms, max 27.57 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 72.8 m, spread 438.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=16 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.815 s | predict 0.830 | weight 0.718 | resample 0.353 (46 x) | impact 0.068
+  comm 0.328 s max, 0.174 mean, 0.019 min (weight 0.255, resample 0.061, impact 0.012; rebalance 0.062) | moved 0.4% of particles per resample | compute imbalance 1.094
+  cycle mean 9.26 ms, max 17.66 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact err 72.2 m, spread 424.4 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=8 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.800 s | predict 0.821 | weight 0.716 | resample 0.332 (45 x) | impact 0.068
+  comm 0.326 s max, 0.188 mean, 0.037 min (weight 0.256, resample 0.058, impact 0.012; rebalance 0.061) | moved 1.0% of particles per resample | compute imbalance 1.094
+  cycle mean 9.15 ms, max 24.61 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 80.6 m, spread 422.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.793 s | predict 0.821 | weight 0.705 | resample 0.339 (46 x) | impact 0.068
+  comm 0.328 s max, 0.186 mean, 0.030 min (weight 0.244, resample 0.071, impact 0.013; rebalance 0.066) | moved 2.5% of particles per resample | compute imbalance 1.097
+  cycle mean 9.12 ms, max 17.20 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact err 72.4 m, spread 422.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=2 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 13.145 s | predict 6.367 | weight 5.075 | resample 2.043 (46 x) | impact 0.498
+  comm 1.494 s max, 0.761 mean, 0.029 min (weight 1.405, resample 0.029, impact 0.060; rebalance 0.070) | moved 0.3% of particles per resample | compute imbalance 1.059
+  cycle mean 66.32 ms, max 118.66 ms, 98.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact err 69.9 m, spread 429.7 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 11.800 s | predict 5.689 | weight 3.737 | resample 1.894 (46 x) | impact 0.441
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.083) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 58.81 ms, max 108.10 ms, 99.0% within 100 ms
+  pos RMSE 37.9 m, final 27.5 m | impact err 70.5 m, spread 425.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 6.634 s | predict 3.194 | weight 2.558 | resample 1.059 (46 x) | impact 0.251
+  comm 0.767 s max, 0.399 mean, 0.030 min (weight 0.716, resample 0.020, impact 0.031; rebalance 0.056) | moved 0.3% of particles per resample | compute imbalance 1.059
+  cycle mean 33.49 ms, max 60.50 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 70.6 m, spread 434.6 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 5.916 s | predict 2.864 | weight 1.873 | resample 0.961 (46 x) | impact 0.222
+  comm 0.036 s max, 0.024 mean, 0.012 min (weight 0.033, resample 0.005, impact 0.001; rebalance 0.054) | moved 0.3% of particles per resample | compute imbalance 1.002
+  cycle mean 29.50 ms, max 54.26 ms, 100.0% within 100 ms
+  pos RMSE 37.9 m, final 27.3 m | impact err 76.6 m, spread 429.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.380 s | predict 1.607 | weight 1.307 | resample 0.562 (46 x) | impact 0.129
+  comm 0.446 s max, 0.256 mean, 0.035 min (weight 0.389, resample 0.038, impact 0.019; rebalance 0.054) | moved 1.1% of particles per resample | compute imbalance 1.071
+  cycle mean 17.08 ms, max 35.01 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 80.0 m, spread 423.0 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.021 s | predict 1.435 | weight 0.962 | resample 0.512 (46 x) | impact 0.114
+  comm 0.081 s max, 0.044 mean, 0.016 min (weight 0.045, resample 0.033, impact 0.003; rebalance 0.050) | moved 1.0% of particles per resample | compute imbalance 1.009
+  cycle mean 15.08 ms, max 27.96 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 64.9 m, spread 420.0 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.791 s | predict 0.819 | weight 0.702 | resample 0.341 (46 x) | impact 0.068
+  comm 0.327 s max, 0.184 mean, 0.025 min (weight 0.242, resample 0.072, impact 0.013; rebalance 0.064) | moved 2.4% of particles per resample | compute imbalance 1.099
+  cycle mean 9.11 ms, max 17.14 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 66.8 m, spread 421.1 m (true impact 34921, 705)
+[pf_track_mpi] ranks=1 threads/rank=1 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 46.411 s | predict 22.698 | weight 14.644 | resample 7.201 (46 x) | impact 1.714
+  comm 0.001 s max, 0.001 mean, 0.001 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.118) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 231.28 ms, max 418.66 ms, 0.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 67.1 m, spread 429.7 m (true impact 34921, 705)
+[pf_track_mpi] ranks=2 threads/rank=1 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 25.500 s | predict 12.445 | weight 9.452 | resample 3.944 (46 x) | impact 0.961
+  comm 2.294 s max, 1.163 mean, 0.031 min (weight 2.139, resample 0.051, impact 0.104; rebalance 0.106) | moved 0.3% of particles per resample | compute imbalance 1.046
+  cycle mean 128.34 ms, max 229.87 ms, 0.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 75.8 m, spread 431.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=2 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 23.332 s | predict 11.357 | weight 7.362 | resample 3.660 (46 x) | impact 0.876
+  comm 0.001 s max, 0.001 mean, 0.001 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.097) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 116.28 ms, max 212.00 ms, 66.5% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 75.8 m, spread 431.1 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=2 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.753 s | predict 0.631 | weight 0.498 | resample 0.221 (50 x) | impact 0.480
+  comm 0.189 s max, 0.103 mean, 0.016 min (weight 0.134, resample 0.008, impact 0.047; rebalance 0.008) | moved 0.8% of particles per resample | compute imbalance 1.052
+  cycle mean 8.82 ms, max 34.47 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.9 m | impact err 74.8 m, spread 586.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.574 s | predict 0.571 | weight 0.365 | resample 0.201 (51 x) | impact 0.433
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 7.85 ms, max 31.07 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.6 m | impact err 93.1 m, spread 593.5 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.888 s | predict 0.316 | weight 0.252 | resample 0.116 (50 x) | impact 0.241
+  comm 0.102 s max, 0.059 mean, 0.017 min (weight 0.069, resample 0.008, impact 0.024; rebalance 0.006) | moved 0.8% of particles per resample | compute imbalance 1.051
+  cycle mean 4.47 ms, max 17.33 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.9 m | impact err 80.6 m, spread 583.7 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.788 s | predict 0.286 | weight 0.185 | resample 0.098 (49 x) | impact 0.218
+  comm 0.004 s max, 0.003 mean, 0.003 min (weight 0.002, resample 0.001, impact 0.001; rebalance 0.002) | moved 0.9% of particles per resample | compute imbalance 1.001
+  cycle mean 3.93 ms, max 15.68 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.4 m | impact err 50.4 m, spread 584.9 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.471 s | predict 0.158 | weight 0.144 | resample 0.065 (51 x) | impact 0.123
+  comm 0.075 s max, 0.054 mean, 0.031 min (weight 0.052, resample 0.009, impact 0.014; rebalance 0.006) | moved 2.8% of particles per resample | compute imbalance 1.056
+  cycle mean 2.38 ms, max 10.80 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.0 m | impact err 56.2 m, spread 589.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.402 s | predict 0.144 | weight 0.095 | resample 0.053 (50 x) | impact 0.110
+  comm 0.007 s max, 0.005 mean, 0.004 min (weight 0.003, resample 0.002, impact 0.001; rebalance 0.002) | moved 2.9% of particles per resample | compute imbalance 1.003
+  cycle mean 2.01 ms, max 7.90 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.5 m | impact err 62.1 m, spread 583.8 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.258 s | predict 0.082 | weight 0.083 | resample 0.043 (51 x) | impact 0.065
+  comm 0.058 s max, 0.043 mean, 0.027 min (weight 0.037, resample 0.011, impact 0.011; rebalance 0.007) | moved 5.7% of particles per resample | compute imbalance 1.075
+  cycle mean 1.32 ms, max 4.80 ms, 100.0% within 100 ms
+  pos RMSE 39.9 m, final 26.5 m | impact err 69.2 m, spread 601.0 m (true impact 34921, 705)
+[pf_track_mpi] ranks=1 threads/rank=1 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 6.226 s | predict 2.266 | weight 1.458 | resample 0.795 (51 x) | impact 1.691
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.007) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 31.05 ms, max 121.99 ms, 93.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact err 79.7 m, spread 612.8 m (true impact 34921, 705)
+[pf_track_mpi] ranks=2 threads/rank=1 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.435 s | predict 1.248 | weight 0.952 | resample 0.433 (50 x) | impact 0.935
+  comm 0.324 s max, 0.170 mean, 0.016 min (weight 0.224, resample 0.011, impact 0.089; rebalance 0.011) | moved 1.0% of particles per resample | compute imbalance 1.047
+  cycle mean 17.27 ms, max 67.31 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact err 99.6 m, spread 593.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=2 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.133 s | predict 1.138 | weight 0.729 | resample 0.392 (50 x) | impact 0.866
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.004) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 15.63 ms, max 62.16 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact err 99.6 m, spread 593.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=2 N=125000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.069 s | predict 0.787 | weight 0.617 | resample 0.275 (50 x) | impact 0.481
+  comm 0.218 s max, 0.118 mean, 0.018 min (weight 0.161, resample 0.009, impact 0.048; rebalance 0.008) | moved 0.8% of particles per resample | compute imbalance 1.051
+  cycle mean 10.40 ms, max 37.01 ms, 100.0% within 100 ms
+  pos RMSE 39.1 m, final 26.6 m | impact err 62.8 m, spread 578.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=4 N=125000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.855 s | predict 0.713 | weight 0.456 | resample 0.246 (50 x) | impact 0.434
+  comm 0.001 s max, 0.001 mean, 0.001 min (weight 0.000, resample 0.000, impact 0.001; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 9.25 ms, max 33.98 ms, 100.0% within 100 ms
+  pos RMSE 39.1 m, final 25.9 m | impact err 59.1 m, spread 576.4 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=250000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.851 s | predict 0.795 | weight 0.630 | resample 0.278 (50 x) | impact 0.245
+  comm 0.207 s max, 0.112 mean, 0.016 min (weight 0.170, resample 0.010, impact 0.027; rebalance 0.009) | moved 0.5% of particles per resample | compute imbalance 1.055
+  cycle mean 9.32 ms, max 25.80 ms, 100.0% within 100 ms
+  pos RMSE 38.9 m, final 26.4 m | impact err 62.1 m, spread 530.5 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=2 threads/rank=4 N=250000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.649 s | predict 0.715 | weight 0.462 | resample 0.249 (50 x) | impact 0.218
+  comm 0.005 s max, 0.004 mean, 0.004 min (weight 0.002, resample 0.002, impact 0.001; rebalance 0.005) | moved 0.6% of particles per resample | compute imbalance 1.000
+  cycle mean 8.22 ms, max 22.75 ms, 100.0% within 100 ms
+  pos RMSE 39.0 m, final 26.6 m | impact err 51.6 m, spread 522.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=500000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.754 s | predict 0.801 | weight 0.661 | resample 0.273 (46 x) | impact 0.127
+  comm 0.242 s max, 0.143 mean, 0.042 min (weight 0.204, resample 0.021, impact 0.018; rebalance 0.020) | moved 1.4% of particles per resample | compute imbalance 1.063
+  cycle mean 8.85 ms, max 23.06 ms, 100.0% within 100 ms
+  pos RMSE 38.2 m, final 27.3 m | impact err 76.5 m, spread 444.0 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=4 threads/rank=4 N=500000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.538 s | predict 0.717 | weight 0.467 | resample 0.240 (46 x) | impact 0.111
+  comm 0.021 s max, 0.012 mean, 0.009 min (weight 0.009, resample 0.011, impact 0.001; rebalance 0.012) | moved 1.3% of particles per resample | compute imbalance 1.003
+  cycle mean 7.67 ms, max 17.04 ms, 100.0% within 100 ms
+  pos RMSE 38.2 m, final 27.2 m | impact err 74.8 m, spread 441.2 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[pf_track_mpi] ranks=8 threads/rank=4 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 1.800 s | predict 0.827 | weight 0.705 | resample 0.348 (46 x) | impact 0.069
+  comm 0.332 s max, 0.188 mean, 0.034 min (weight 0.245, resample 0.075, impact 0.014; rebalance 0.069) | moved 2.6% of particles per resample | compute imbalance 1.095
+  cycle mean 9.18 ms, max 17.53 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.3 m | impact err 66.9 m, spread 430.3 m (true impact 34921, 705)
+[pf_track_mpi] ranks=1 threads/rank=1 N=31250 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 3.163 s | predict 0.711 | weight 0.455 | resample 0.304 (62 x) | impact 1.688
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 15.79 ms, max 102.91 ms, 98.5% within 100 ms
+  pos RMSE 42.0 m, final 24.2 m | impact err 26.5 m, spread 988.2 m (true impact 34921, 705)
+[pf_track_mpi] ranks=2 threads/rank=1 N=62500 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.524 s | predict 0.784 | weight 0.609 | resample 0.281 (51 x) | impact 0.939
+  comm 0.256 s max, 0.136 mean, 0.017 min (weight 0.153, resample 0.009, impact 0.093; rebalance 0.008) | moved 1.2% of particles per resample | compute imbalance 1.050
+  cycle mean 12.70 ms, max 60.19 ms, 100.0% within 100 ms
+  pos RMSE 40.0 m, final 26.2 m | impact err 78.7 m, spread 622.3 m (true impact 34921, 705)
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[pf_track_mpi] ranks=1 threads/rank=2 N=62500 steps=200 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 2.287 s | predict 0.712 | weight 0.455 | resample 0.250 (51 x) | impact 0.866
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.002) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 11.41 ms, max 55.58 ms, 100.0% within 100 ms
+  pos RMSE 40.0 m, final 26.2 m | impact err 78.7 m, spread 622.3 m (true impact 34921, 705)
+== done: results/hybrid_multinode_43649.csv (114 runs) ==

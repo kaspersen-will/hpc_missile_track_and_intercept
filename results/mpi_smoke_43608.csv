@@ -1,0 +1,4 @@
+label,threads,particles,steps,radars,ensemble,impact_every,seed,t_total,t_predict,t_weight,t_resample,t_impact,n_resample,cycle_mean_ms,cycle_max_ms,deadline_frac,rmse_pos_m,final_pos_err_m,impact_err_m,impact_spread_m,resample_mode,ranks,threads_per_rank,t_comm_max,t_comm_mean,t_comm_weight,t_comm_resample,t_comm_impact,t_xchg,xchg_frac,t_compute_imbalance
+omp_1x32,32,1000000,200,3,2000,10,12345,1.824677,0.834034,0.564965,0.345514,0.069863,46,9.072,17.699,1.0000,38.09,27.31,84.65,423.60,parallel,1,32,,,,,,,,
+mpi_1x32,32,1000000,200,3,2000,10,12345,3.016273,0.835695,0.593261,1.507294,0.069207,46,15.027,50.121,1.0000,38.01,27.46,68.49,419.76,parallel,1,32,1.113661,1.113661,0.000447,1.112086,0.001128,1.111999,0.0000,1.0000
+mpi_2x16,32,1000000,200,3,2000,10,12345,2.612644,0.817170,0.623085,1.108775,0.070906,46,13.106,38.830,1.0000,38.01,27.37,70.51,426.42,parallel,2,16,0.872510,0.811986,0.085215,0.780469,0.006827,0.749790,0.0034,1.0336
