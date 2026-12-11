@@ -522,6 +522,134 @@ SIZES="20000" STEPS=40 bash slurm/prof_gprof.sh
 SEEDS="1 2 3" SIZES="20000" STEPS=40 THREADS=4 bash slurm/accuracy_seeds.sh
 ```
 
+## 7. Debris footprint stage (T5): CPU (OpenMP) and CUDA
+
+A ground-hazard analysis. At a break-up trigger chosen by the user, the
+tracked object splits into fragments, and the stage predicts where the
+debris lands. The trigger is an altitude (`--breakup-alt H`, m) or a dynamic
+pressure (`--breakup-q Q`, Pa); the code does not model what causes the
+break-up. Outputs: the footprint, the probability of debris in given ground
+zones, and the spread of arrival times. Only fragment propagation and the
+ground footprint are modelled.
+
+The stage runs **inside the update, right after the impact stage**, at the
+same cadence (every 10th update + the last one). For each of M_d ensemble
+members:
+1. Pick the member's particle with the same draw as the impact stage, and
+   integrate it with RK4 (nominal β) until the first full step past the
+   trigger. The break-up is late by at most one 0.1 s step. A member already
+   past the trigger breaks up immediately; one that lands first counts as
+   intact.
+2. Split it into K fragments. Each fragment gets β = BETA x median x
+   exp(σ g), log-normal, plus an isotropic Δv ~ N(0, dv²) per axis, and is
+   integrated to the ground with the same RK4 and interpolation as the
+   impact stage.
+
+The cost is O(M_d) parent legs plus O(M_d K) fragment legs, and the M_d K
+fragments are the parallel loop.
+
+It is built on the shared driver (`pf_driver.h`). `src/pf_track.c`,
+`src/pf_track_mpi.c` and `src/pf_track_cuda.cu` are unchanged:
+
+| file | role |
+|---|---|
+| `src/pf_debris.h` | model and per-member / per-fragment bodies (`PF_HD`, shared by CPU and GPU), CLI, statistics, CSV columns |
+| `src/pf_physics.inc` | `pf_deriv_b` / `pf_rk4_b` (β as an argument, same expressions), `pf_qdyn`; existing functions untouched |
+| `src/pf_debris_cpu.h` | OpenMP: parallel for over members, then one flat `parallel for schedule(dynamic,64)` over M_d x K with reductions |
+| `src/pf_track_cuda_debris.cu` | `#include`s `pf_track_cuda.cu` (main renamed) + 1 thread / member, 1 thread / fragment kernels, two-pass reductions, 248 B D2H per evaluation |
+| `src/test/test_debris.c`, `scripts/check_debris.sh` | unit tests and the local check |
+
+**Options** (`pf_track_ref`, `pf_track_cuda_debris`; the stage is off unless `--fragments K > 0`):
+
+| option | default | meaning |
+|---|---|---|
+| `--fragments K` | 0 (off) | fragments per member |
+| `--debris-members M_d` | `--ensemble` | members of the debris ensemble |
+| `--breakup-alt H` / `--breakup-q Q` | alt 20000 | trigger: z <= H (m) or ½ρv² >= Q (Pa) |
+| `--frag-beta-median F`, `--frag-beta-sigma S` | 0.5, 0.5 | β_k = BETA · F · exp(S g) |
+| `--frag-dv V` | 20 | isotropic velocity kick, m/s per axis |
+| `--zone cx,cy,r` | none | ground zone (circle, m), repeatable, up to 8 |
+| `--debris-out FILE` | | fragment impacts of the last evaluation (written after the clocks stop) |
+| `--debris-verify` | | with K = 1, no spread, F = 1: check the debris sums == impact sums exactly |
+
+**CSV.** With `--fragments K > 0`, 30 columns follow the 35 driver columns.
+`--header` prints them only when given together with `--fragments`. Plain
+`--header` and every row with the stage off are unchanged:
+`fragments,debris_members,breakup_mode,breakup_value,frag_beta_median,frag_beta_sigma,frag_dv,`
+`t_debris` (s, host wall time of the stage, which blocks until its results are on the host),
+`t_debris_dev` (GPU: device time between cudaEvents; CPU: = t_debris), `n_debris` (evaluations),
+`debris_ms_max` (slowest evaluation), then the footprint of the **last** evaluation:
+`deb_hits,deb_intact_frac,deb_mean_x,deb_mean_y,deb_ell_a95_m,deb_ell_b95_m,deb_ell_angle_deg,`
+`deb_ell_area_km2` (95% ellipse from the covariance, χ²₂ = 5.991), `deb_xmin..deb_ymax`
+(bounding box), `toa_mean_s,toa_sd_s,toa_min_s,toa_max_s` (arrival time from the last update),
+`zones` (`cx:cy:r;...`), `p_zone_frag` (fraction of all fragments in each zone, `;`-separated),
+`p_zone_any` (fraction of members with at least one fragment in the zone, i.e. P(any debris)).
+The stage's time is part of `cycle_*_ms` / `deadline_frac` / `t_total`.
+
+**Validation** (`scripts/check_debris.sh`, also gate 1 of both jobs):
+- Unit tests, FP64 and FP32:
+  - K = 1 with no spread lands bit for bit where the impact member lands, for an immediate, a mid-flight and a never-reached trigger (altitude and q).
+  - Drag-free (β = ∞) against the closed-form parabola, within the linear-interpolation bound g h²/(8|v_z|).
+  - Drag-free with Δv: sd of the landing points and arrival times against the first-order analytic spread, within 3%.
+  - Break-up happens on the first step past the trigger.
+  - Ellipse of a known Gaussian cloud.
+- `--debris-verify` at 1 thread (seeds x resample modes x both triggers, FP64 and FP32).
+- With the stage on, the tracker's columns are identical to the stage-off run.
+- Header and field counts.
+- Lock-step `--selftest` with the two debris rows:
+  - `debris (footprint, toa)`: hits exact, means / ellipse axes / arrival times to 1e-9 (FP64) or 1e-4 (FP32), relative.
+  - `debris (zone counts)`: may differ by at most 1e-4 of the fragments.
+- With the stage off, the rows are identical to `main`. This was checked locally against a build of `main` (3 seeds x 2 resample modes, FP64 and FP32), and `scripts/check_ref.sh` still passes.
+
+**Jobs** (submit from the repo root):
+```bash
+cd ~/hpc_missile_track_and_intercept
+mkdir -p results
+sbatch slurm/debris_cpu.sh                              # julia, 32 cores: gates + CPU sweeps
+sbatch --nodelist=haskell slurm/debris_gpu.sh           # RTX 6000 Ada (sm_89)
+sbatch --nodelist=julia   slurm/debris_gpu.sh           # Blackwell (sm_120)
+# afterwards (login node)
+module load matplotlib/3.7.2-gfbf-2023a
+python3 scripts/plot_debris.py --cpu results/debris_cpu_<job>.csv \
+    --off results/debris_cpu_off_<job>.csv --map results/debris_map_<job>.csv \
+    --gpu results/debris_gpu_haskell_<job>.csv results/debris_gpu_julia_<job>.csv \
+    --out results/debris > results/debris_table.md
+```
+
+Fixed parameters for both jobs:
+- N = 1e5 particles, 200 updates, impact ensemble 2000, seed 12345 → 20 debris evaluations per run
+- β median 0.5, σ 0.5, dv 20 m/s, break-up at 20 km
+- zones `35000,700,1000` (around the intact impact point), `30000,1000,2000`, `25000,0,2000` (up-range)
+
+| script | allocation | walltime (limit) | what it runs (labels) |
+|---|---|---|---|
+| `debris_cpu.sh` | julia, 32 cores, 8 GB | ~15 min (45) | `thr_T` T = 1..32 (K = 32, M_d = 2000); `k_K` K = 1..256; `m_M` M_d = 250..16000 (K = 32); `alt_H` / `q_Q` other triggers; `conv_K_M` (one evaluation, K 1..256 x M_d 250..16000); `map` (K = 64, M_d = 4000, `--debris-out`); stage-off rows in `debris_cpu_off_<job>.csv`. 3 repeats, interleaved |
+| `debris_gpu.sh` | 1 GPU + 8 cores, 32 GB | ~10-20 min (45) | build `pf_track_cuda_debris` (+ FP32), `check_debris.sh` with gcc, GPU-vs-CPU selftest (stops on FP64 failure); `k_K` K = 1..1024, `m_M` M_d = 250..64000, `big_K_M` up to 4.1M fragments, FP64 and `_fp32`, 3 repeats |
+
+**Figures** (`--out PREFIX`):
+- `_threads`: CPU time per evaluation and speedup / efficiency against threads.
+- `_cost`: time per evaluation and worst update against M_d x K, for CPU 32 cores and each GPU, with the 100 ms line and the stage-off worst update.
+- `_convergence`: |statistic − reference| against M_d x K, with a 1/√ guide. P(any debris) depends on K itself, so it is compared within the same K.
+- `_map`: density grid, 95% ellipse, convex hull of all fragments and of the 95% closest, the zones with P(any debris), the true intact impact point, and an arrival-time histogram.
+
+The table states, for each configuration, whether the worst update stays within 100 ms, plus the GPU speedup over the CPU and FP32 vs FP64.
+
+**MPI mapping (not implemented, `pf_track_mpi.c` is another thread's):**
+- Split the members over ranks, exactly as the impact ensemble is split now.
+- Each rank runs both phases for its members.
+- One `MPI_Reduce` of a fixed vector: 17 sums + 6 extremes (as maxima) + 8 zone "any" counts.
+
+Communication is independent of K, and the "any" flags are per member, so they reduce as counts. The OpenACC back end has no debris stage and rejects `--fragments` with a message.
+
+**Local dry run** (no `SLURM_JOB_ID`: small sizes, `results/local_test/`; without
+`nvcc` the GPU script uses the CPU binary as a stand-in, which tests the
+pipeline, not the GPU):
+```bash
+scripts/check_debris.sh
+bash slurm/debris_cpu.sh
+bash slurm/debris_gpu.sh
+```
+
 ## Single run by hand (compute node only)
 
 ```bash
