@@ -769,6 +769,160 @@ pipeline, not the GPU):
 scripts/check_debris.sh
 bash slurm/debris_cpu.sh
 bash slurm/debris_gpu.sh
+
+## 8. Sensor placement: Monte Carlo task farm (`src/placement_farm.c`)
+
+Where should the radars stand so that the tracker is most accurate? Each
+candidate layout is scored by complete tracker runs (1e5 particles, 200
+updates, 2000-member impact ensemble, the project's standard run) over K
+seeds. The objective is the position RMSE (mean ± 95% CI over seeds); the
+impact-footprint spread and impact error come second. This is the most
+cluster-heavy experiment of the project (~7,800 tracker runs) and its
+throughput numbers feed the EuroHPC core-hour estimate.
+
+**Radar positions are configurable** in `pf_track`: `--radar-file CSV` (one
+`x,y[,z]` per line, metres; `#` and header lines skipped) or
+`--radars-at "x,y,z;x,y,z;..."`. The radar count is then the number of
+positions. Without these options the code path is the old one: the default
+world and every CSV column except the timings are unchanged (checked against
+commit `e7c9c11`, see the checks below), and `pf_track_mpi`, which
+`#include`s `pf_track.c`, is untouched (`check_mpi.sh` and `check_ref.sh` pass).
+
+**Candidates** (`scripts/placement_layouts.py`, frame: defended point at the
+origin, `u` along the target's ground track, `v` to its left):
+
+| group | what | count |
+|---|---|---|
+| `grid` | 3 radars evenly on a ring of radius ρ centred at (u, v), rotated by φ: u = -140…40 km (step 20), v = 0/30/60 km, ρ = 5/10/20/30/40/60/80 km, φ = 0/60° | 420 |
+| `ref` | the default 40 km rings with 3 / 6 / 12 radars (`ref3` = the default world, bit for bit) | 3 |
+| `random_sbest` | 4000 random 3-radar layouts (u -150…50, v -60…60 km) are scored by the surrogate; the 32 best | 32 |
+| `random_ctrl` | 32 of the remaining random layouts drawn at random (control group) | 32 |
+
+The tracked part of the flight is u ≈ -120…-70 km at 70→52 km altitude; the
+impact is at u ≈ +35 km.
+
+**Surrogate** (`placement_farm --surrogate`): the posterior Cramér-Rao bound
+along the true trajectory, with the tracker's own motion model (Jacobian of
+one RK4 step), process noise, prior and measurement noise; the bound on the
+footprint is the final covariance pushed through the Jacobian of the impact
+point. ~0.2 ms per layout, so 4000 candidates cost under a second. It ignores
+the filter's regularisation jitter and finite N, so the PF sits above it; the
+question is whether it *ranks* layouts like the PF (Spearman / Kendall, and
+how many of the PF's top 10 survive pruning to the surrogate's best q%).
+Sanity check: for the default rings it gives 37.9 / 27.7 / 20.4 m for 3 / 6 /
+12 radars, against the PF's 39.5 / 27.1 / 22.0 m in job 34211.
+
+**Seeds**: the same seeds for every layout (common random numbers), so two
+layouts are compared on the same prior offset and process-noise draws; the
+tables report paired differences (vs `ref3` and vs the best layout). Tasks are
+handed out seed-major, so a job that hits its time limit still has every
+layout with fewer seeds.
+
+**Farm** (`src/placement_farm.c`): `pf_track.c` is `#include`d with `main`
+renamed, and each task calls it in-process with `--radars-at` (stdout captured),
+so a farm row is exactly the row `pf_track` prints (checked). Dynamic load
+balancing by a master that hands out one task index per request
+(`MPI_Send`/`MPI_Iprobe`; every rank has the task list). The master is a
+thread of rank 0 that sleeps 200 µs between polls (`MPI_THREAD_SERIALIZED`),
+so rank 0 also runs tasks and no core is reserved for it; `--master-works 0`
+gives a dedicated master rank instead. Each rank runs one tracker at a time
+with `OMP_NUM_THREADS` = threads per run. Throughput is measured by the farm
+itself: makespan from the first task start to the last result, runs/hour,
+busy fraction = Σ run time / (workers × makespan), core-seconds per run.
+
+### Submission order
+
+The QOS allows 32 physical cores in total, so these run one after another
+(extra jobs wait with `QOSMaxCpuPerUserLimit`). From `~/hpc_missile_track_and_intercept`:
+
+```bash
+mkdir -p results
+C=$(sbatch --parsable slurm/placement_scaling.sh)
+S=$(sbatch --parsable --dependency=afterok:$C --export=ALL,SCALING_CSV=results/placement_scaling_$C.csv slurm/placement_sweep.sh)
+R=$(sbatch --parsable --dependency=afterok:$S --export=ALL,SWEEP=$S slurm/placement_refine.sh)
+M=$(sbatch --parsable slurm/placement_multinode.sh)
+echo "scaling $C  sweep $S  refine $R  multinode $M"
+# after all four finished (login node)
+module load matplotlib/3.7.2-gfbf-2023a
+python3 scripts/plot_placement.py --sweep results/placement_sweep_$S.csv --refine results/placement_refine_$R.csv \
+    --scaling results/placement_scaling_$C.csv --multinode results/placement_multinode_$M.csv \
+    > results/placement_${S}_table.md
+```
+The sweep takes the threads per run with the highest runs/hour at 32 cores
+from the scaling CSV (`TPR=<t>` in `--export` overrides; without either it
+uses 1). The sweep does not need the scaling job to succeed: if `C` fails,
+submit it alone with `sbatch slurm/placement_sweep.sh`.
+
+| # | script | allocation | expected time (limit) | cost | what |
+|---|---|---|---|---|---|
+| 1 | `placement_scaling.sh` | julia, 32 cores | ~25 min (45) | ~13 core-h | throughput vs cores, 1/2/4/8 threads per run, 4 runs per core, 2 repeats; N = 1e6 cost probe |
+| 2 | `placement_sweep.sh` | julia, 32 cores | ~25 min (45) | ~13 core-h | surrogate for 4000 random layouts; PF on 487 layouts × seeds 1-12 = 5844 runs |
+| 3 | `placement_refine.sh` | julia, 32 cores | ~10 min (30) | ~6 core-h | best 16 by RMSE + 4 by footprint + `ref3`, seeds 13-100 (1848 runs); best 4 + `ref3` at N = 1e6, seeds 1-12 |
+| 4 | `placement_multinode.sh` | 2 nodes × 16 cores | ~20 min (45) | ~11 core-h | same throughput series on 2 nodes (and the 1-node reference inside the same allocation), 1 and 4 threads per run |
+
+Times are estimates from job 34211 (6.9 s per 1e5 run at 1 thread on julia);
+the jobs have not been run yet. Each job builds on the node
+(`build/job_<id>/`, `-march=native`), runs `scripts/check_placement.sh`
+before any timing, picks the launcher by measured core binding
+(`slurm/hybrid_common.sh`) and logs node, commit, compiler, MPI, modules and CPU.
+
+**Correctness gate** (`scripts/check_placement.sh`, also runnable by hand):
+1. `pf_track` vs `pf_track` built from `e7c9c11`: same `--header` and same CSV
+   row (all non-timing columns) at 1 thread, both `--resample` modes, 3/6/12 radars;
+2. `ref3` given explicitly (`--radars-at`, `--radar-file`) reproduces the default row;
+3. farm rows = standalone `pf_track` rows for the same layout and seed, from
+   rank 0's in-process worker, remote ranks, and with a dedicated master rank;
+4. the bound falls with radar count. Last line `CHECK_PLACEMENT: PASS`.
+
+**Output files** (`results/`):
+
+| file | content |
+|---|---|
+| `placement_sweep_<S>.csv` | one row per (layout, seed): `task, layout_id, seed, rank, host, t_start, t_end, run_s, rc`, then the 22 `pf_track` columns |
+| `placement_sweep_<S>_layouts.csv`, `_sur.csv` | the 487 PF layouts; the same with `crlb_rmse_m, crlb_final_m, crlb_impact_m, gdop_mid_m` |
+| `placement_sweep_<S>_random_sur.csv` | all 4000 random candidates with the bound |
+| `placement_sweep_<S>_summary.csv`, `placement_refine_<R>_summary.csv` | throughput of the production runs |
+| `placement_refine_<R>.csv`, `_1e6.csv`, `_layouts.csv` | second round (seeds 13-100), N = 1e6 check |
+| `placement_scaling_<C>.csv`, `placement_multinode_<M>.csv` | one row per configuration and repeat: nodes, ranks, threads per run, cores, runs, makespan, runs/hour, busy, core-s per run |
+| `..._tasks.csv` | every task of the scaling runs (per-run times, host; load balance) |
+| `placement_<S>_table.md` | best layouts (mean ± CI, paired Δ vs `ref3` and vs #1), best with all radars within 60 km of the defended point, footprint ranking, surrogate-vs-PF agreement and pruning recall, random pruned vs control, 1e5 vs 1e6, throughput, core-hour extrapolation |
+| `placement_<S>_landscape_{rmse,impact,crlb}.png` | RMSE / footprint spread / bound over (u, ρ), one panel per (φ, v) |
+| `placement_<S>_map.png` | ground track, impact, default / best / best-in-home-zone radars |
+| `placement_<S>_surrogate.png` | bound vs PF per layout (RMSE and footprint) with rank correlations |
+| `placement_<S>_random.png` | PF RMSE: grid vs surrogate-best random vs random control |
+| `placement_<S>_scaling.png` | runs/hour and efficiency vs cores, per threads/run, 1 vs 2 nodes |
+
+**EuroHPC extrapolation** (last table of `_table.md`): core-hours =
+runs × measured core-seconds per run (1e5 from the sweep's own summary, 1e6
+from the cost probe) × (1 + 0.062 (R − 3)) for R radars (weight-stage cost,
+job 34211) / farm busy fraction (2-node measurement). Scenarios: this study;
+the same grid with 100 seeds at 1e6; and a realistic search of 3-8 radars ×
+2000 surrogate-pruned layouts × 50 seeds × 20 threat trajectories at 1e6
+(and at 1e5, if the 1e6 table shows the ranking holds). The farm's limit at
+scale is the single master: one ~0.3 kB message per run of several seconds,
+i.e. ~10³ messages/s at 10⁴ ranks, which one thread handles; this is an
+estimate, not measured beyond 32 ranks. Past that, use several masters or
+hand out tasks in chunks.
+
+**Local dry run** (no Slurm, `results/local_test/`, tests scripts and plots, not performance):
+```bash
+make build/pf_track build/placement_farm && scripts/check_placement.sh
+CORES=4 TPRS="1 2" RUNS_PER_CORE=1 PARTICLES=5000 ENSEMBLE=300 COST=0 bash slurm/placement_scaling.sh
+CORES=8 NSEEDS=3 PARTICLES=5000 ENSEMBLE=300 GRID_ARGS="--u=-120,-80,-40,0,40 --v=0,40 --rho=5,20,60" \
+    NRANDOM=400 KSEL=4 bash slurm/placement_sweep.sh
+SWEEP=<local id> CORES=8 SEED_HI=15 PARTICLES=5000 ENSEMBLE=300 N1E6=20000 bash slurm/placement_refine.sh
+python3 scripts/plot_placement.py --sweep results/local_test/placement_sweep_<id>.csv \
+    --refine results/local_test/placement_refine_<id>.csv --scaling results/local_test/placement_scaling_<id>.csv
+```
+(negative values in `GRID_ARGS` need the `--u=...` form.)
+
+**By hand:**
+```bash
+./build/pf_track --radars-at "-110000,5000,0;-100000,15000,0;-95000,-5000,0" --particles 100000
+python3 scripts/placement_layouts.py grid > lay.csv
+mpirun -np 1 ./build/placement_farm --layouts lay.csv --surrogate sur.csv --surrogate-only
+OMP_NUM_THREADS=1 mpirun -np 8 ./build/placement_farm --layouts lay.csv --seeds 1-4 \
+    --pf-args "--particles 100000 --ensemble 2000" --out res.csv --summary sum.csv
 ```
 
 ## Single run by hand (compute node only)
@@ -780,5 +934,6 @@ OMP_NUM_THREADS=8 ./build/pf_track --particles 100000 --steps 200
 ```
 MPI: `OMP_NUM_THREADS=16 mpirun -np 2 ./build/pf_track_mpi ...` takes the same options.
 Options: `--particles --steps --radars --ensemble --impact-every --seed --label --resample serial|parallel`
-(default `parallel`; `serial` reproduces the job 34211 baseline).
+(default `parallel`; `serial` reproduces the job 34211 baseline), `--radar-file CSV` / `--radars-at "x,y,z;..."`
+(explicit radar positions in metres, section 8; `pf_track` only).
 `pf_track_ref` / `pf_track_cuda` / `pf_track_acc` take the same options plus `--transfer resident|step` and `--selftest UPDATES`.
