@@ -45,7 +45,10 @@ if [ ! -x "$B/pf_track_acc_host" ] || [ ! -x "$B/pf_track_acc_host_fp32" ]; then
     else
         CC=${CC:-gcc}; OMPC="-fopenmp"; OMPL=""
     fi
-    F="-O3 -std=c11 -Wall -Wno-unknown-pragmas"
+    F="-O3 -std=c11 -Wall"
+    case "$($CC --version 2>&1 | head -1)" in   # gcc/clang only; nvc rejects it
+        *gcc*|*GCC*|*clang*) F="$F -Wno-unknown-pragmas" ;;
+    esac
     echo "building the OpenACC back end as plain C (pragmas ignored): $CC $F"
     $CC $F $OMPC src/pf_track_acc.c $OMPL -lm -o "$B/pf_track_acc_host"
     $CC $F $OMPC -DPF_FP32 src/pf_track_acc.c $OMPL -lm -o "$B/pf_track_acc_host_fp32"
