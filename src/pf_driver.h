@@ -19,6 +19,14 @@
  *   cycle_p50_ms, cycle_p99_ms   per-update latency percentiles
  *   impact_x, impact_y           predicted mean impact point (m)
  *
+ * With --fragments K > 0 (debris footprint stage, src/pf_debris.h) the
+ * columns of PF_DEBRIS_CSV_HEADER follow; `--header` then has to be given
+ * together with --fragments to print them. With the stage off (default)
+ * the CLI, the rows and the header are exactly those without the stage.
+ * The stage runs inside the update, right after the impact stage, so its
+ * time is in cycle_*_ms / deadline_frac and t_total (and in t_debris);
+ * --debris-out files are written after the clocks have stopped.
+ *
  * Stage columns t_predict ... t_impact: CPU = wall time per stage (as in
  * pf_track). GPU = device time between cudaEvents around each stage's
  * kernels; copies are in h2d_s / d2h_s, and the host's share (launch
@@ -30,6 +38,7 @@
 #define PF_DRIVER_H
 
 #include "pf_backend.h"
+#include "pf_debris.h"
 
 typedef struct {
     long n_particles;
@@ -40,6 +49,9 @@ typedef struct {
     int par_resample;            /* CPU back end only                 */
     int transfer_step;           /* GPU back ends only                */
     int selftest;                /* >0: lock-step self-test, this many updates */
+    PfDebrisCfg debris;          /* debris stage; debris.K = 0: off      */
+    const char *debris_out;      /* fragment impacts of the last evaluation */
+    int debris_verify;           /* compare debris sums with impact sums */
 } PfOpts;
 
 static void pf_usage(const char *p) {
@@ -47,7 +59,7 @@ static void pf_usage(const char *p) {
         "usage: %s [--particles N] [--steps S] [--radars R] [--ensemble M]\n"
         "          [--impact-every K] [--seed X] [--label TEXT]\n"
         "          [--resample serial|parallel] [--transfer resident|step]\n"
-        "          [--selftest UPDATES] [--header]\n", p);
+        "          [--selftest UPDATES] [--header]\n%s", p, PF_DEBRIS_USAGE);
 }
 
 static const char *PF_CSV_HEADER =
@@ -63,9 +75,14 @@ static int pf_parse(int argc, char **argv, PfOpts *o) {
     o->n_particles = 100000; o->steps = 200; o->n_radars = 3; o->impact_every = 10;
     o->ensemble = 2000; o->seed = 12345; o->label = "run";
     o->par_resample = 1; o->transfer_step = 0; o->selftest = 0;
+    pf_debris_defaults(&o->debris); o->debris_out = NULL; o->debris_verify = 0;
+    int header = 0;
     for (int i = 1; i < argc; ++i) {
         const char *a = argv[i];
-        if (!strcmp(a, "--header")) { puts(PF_CSV_HEADER); return 2; }
+        if (!strcmp(a, "--header")) { header = 1; continue; }
+        int dr = pf_debris_parse_arg(argc, argv, &i, &o->debris, &o->debris_out, &o->debris_verify);
+        if (dr < 0) { pf_usage(argv[0]); return 1; }
+        if (dr > 0) continue;
         if (i + 1 >= argc) { pf_usage(argv[0]); return 1; }
         if      (!strcmp(a, "--particles"))    o->n_particles  = atol(argv[++i]);
         else if (!strcmp(a, "--steps"))        o->steps        = atoi(argv[++i]);
@@ -90,8 +107,21 @@ static int pf_parse(int argc, char **argv, PfOpts *o) {
         else { pf_usage(argv[0]); return 1; }
     }
     if (o->n_radars < 1 || o->n_radars > MAX_RADARS || o->n_particles < 2 ||
-        o->steps < 1 || o->ensemble < 1 || o->impact_every < 1 || o->selftest < 0) {
+        o->steps < 1 || o->ensemble < 1 || o->impact_every < 1 || o->selftest < 0 ||
+        !pf_debris_valid(&o->debris)) {
         pf_usage(argv[0]); return 1;
+    }
+    if (o->debris.members == 0) o->debris.members = o->ensemble;
+    if (o->debris_verify && o->debris.K > 0 &&
+        (o->debris.K != 1 || o->debris.members != o->ensemble || o->debris.dv != 0 ||
+         o->debris.beta_sigma != 0 || o->debris.beta_median != 1)) {
+        fprintf(stderr, "--debris-verify needs --fragments 1 --frag-dv 0 --frag-beta-sigma 0 "
+                        "--frag-beta-median 1 and --debris-members = --ensemble\n");
+        return 1;
+    }
+    if (header) {
+        printf("%s%s\n", PF_CSV_HEADER, o->debris.K > 0 ? PF_DEBRIS_CSV_HEADER : "");
+        return 2;
     }
     return 0;
 }
@@ -205,10 +235,24 @@ static int pf_run(const PfOpts *o, PfBackend *be) {
     pf_config_from(o, &W, &cfg);
     const long N = o->n_particles;
 
+    const int deb_on = o->debris.K > 0;
+    const PfDebrisOps *dops = be->debris;
+    if (deb_on && !dops) {
+        fprintf(stderr, "back end %s has no debris stage (--fragments)\n", be->name);
+        pf_world_free(&W); return 1;
+    }
     double s0 = pf_wtime();
     if (be->setup(be->ctx, &cfg)) { pf_world_free(&W); return 1; }
+    if (deb_on && dops->setup(be->ctx, dops->dctx, &cfg, &o->debris, o->debris_out != NULL)) {
+        be->teardown(be->ctx); pf_world_free(&W); return 1;
+    }
     double t_setup = pf_wtime() - s0;
     be->reset_times(be->ctx);
+    PfDebrisOut dout;
+    pf_debris_out_init(&dout);
+    double t_deb = 0, t_deb_dev = 0, deb_ms_max = 0;
+    int n_deb = 0;
+    long ver_n = 0, ver_bad = 0;
 
     double *cyc_ms = (double *)malloc(sizeof(double) * o->steps);
     double cyc_sum = 0, cyc_max = 0, se_sum = 0, final_err = 0;
@@ -241,6 +285,20 @@ static int pf_run(const PfOpts *o, PfBackend *be) {
                 double vy = io.syy / io.hit - last_iy * last_iy;
                 last_spread = sqrt((vx > 0 ? vx : 0) + (vy > 0 ? vy : 0));
             }
+            if (deb_on) {
+                double d0 = pf_wtime();
+                dops->run(be->ctx, dops->dctx, t, resampled,
+                          o->debris_out != NULL && t == o->steps, &dout);
+                double dt = pf_wtime() - d0;
+                t_deb += dt; t_deb_dev += dout.dev_s; ++n_deb;
+                if (1e3 * dt > deb_ms_max) deb_ms_max = 1e3 * dt;
+                if (o->debris_verify) {      /* exact: K = 1, no spread */
+                    ++ver_n;
+                    if (!(dout.sum[DS_HIT] == io.hit && dout.sum[DS_SX] == io.sx &&
+                          dout.sum[DS_SY] == io.sy && dout.sum[DS_SXX] == io.sxx &&
+                          dout.sum[DS_SYY] == io.syy)) ++ver_bad;
+                }
+            }
         }
         be->end_step(be->ctx);
         double cyc = 1e3 * (pf_wtime() - c0);
@@ -267,7 +325,7 @@ static int pf_run(const PfOpts *o, PfBackend *be) {
         printf("%s,%d,%ld,%d,%d,%ld,%d,%llu,"
                "%.6f,%.6f,%.6f,%.6f,%.6f,%d,"
                "%.3f,%.3f,%.4f,%.2f,%.2f,%.2f,%.2f,%s,"
-               "%s,%s,%s,%s,%.6f,%.6f,%.6f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f\n",
+               "%s,%s,%s,%s,%.6f,%.6f,%.6f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f",
                o->label, be->host_threads(be->ctx), N, o->steps, o->n_radars, o->ensemble,
                o->impact_every, (unsigned long long)o->seed,
                t_total, tm.stage[ST_PREDICT], tm.stage[ST_WEIGHT], tm.stage[ST_RESAMPLE],
@@ -278,6 +336,23 @@ static int pf_run(const PfOpts *o, PfBackend *be) {
                be->name, dev, PF_PREC, o->transfer_step ? "step" : "resident",
                t_setup, tm.h2d, tm.d2h, tm.h2d_bytes / 1e6, tm.d2h_bytes / 1e6,
                p50, p99, last_ix, last_iy);
+        PfDebrisStats ds;
+        if (deb_on) {
+            const PfDebrisCfg *dc = &o->debris;
+            pf_debris_stats(&dout, dc->members, dc->K, dc->n_zones, &ds);
+            char zs[512], zf[512], za[512];
+            pf_debris_zone_field(zs, sizeof zs, dc, NULL);
+            pf_debris_zone_field(zf, sizeof zf, dc, ds.p_frag);
+            pf_debris_zone_field(za, sizeof za, dc, ds.p_any);
+            printf(",%d,%ld,%s,%.6g,%.6g,%.6g,%.6g,%.6f,%.6f,%d,%.3f,%.0f,%.4f,%.2f,%.2f,"
+                   "%.2f,%.2f,%.2f,%.4f,%.1f,%.1f,%.1f,%.1f,%.3f,%.3f,%.3f,%.3f,%s,%s,%s",
+                   dc->K, dc->members, dc->mode == PFD_Q ? "q" : "alt", dc->trigger,
+                   dc->beta_median, dc->beta_sigma, dc->dv, t_deb, t_deb_dev, n_deb, deb_ms_max,
+                   ds.hits, ds.intact_frac, ds.mx, ds.my, ds.a95, ds.b95, ds.angle_deg,
+                   ds.area_km2, ds.xmin, ds.xmax, ds.ymin, ds.ymax, ds.toa_mean, ds.toa_sd,
+                   ds.toa_min, ds.toa_max, zs, zf, za);
+        }
+        printf("\n");
         fflush(stdout);
         fprintf(stderr,
             "[%s %s %s] N=%ld steps=%d radars=%d ensemble=%ld transfer=%s resample=%s\n"
@@ -293,7 +368,51 @@ static int pf_run(const PfOpts *o, PfBackend *be) {
             cyc_sum / o->steps, p50, p99, cyc_max, 100.0 * n_ok / o->steps, DEADLINE_MS,
             sqrt(se_sum / o->steps), final_err, last_ix, last_iy, imp_err, last_spread,
             W.tix, W.tiy);
+        if (deb_on) {
+            const PfDebrisCfg *dc = &o->debris;
+            fprintf(stderr,
+                "  debris: K=%d x M=%ld fragments, break-up at %s %.6g | %d evaluations, %.3f s "
+                "(device %.3f s), max %.2f ms\n"
+                "  footprint: mean (%.1f, %.1f), 95%% ellipse %.0f x %.0f m at %.1f deg "
+                "(%.3f km^2), intact %.1f%% | arrival in %.2f s (sd %.2f, %.2f..%.2f)\n",
+                dc->K, dc->members, dc->mode == PFD_Q ? "q" : "alt", dc->trigger, n_deb, t_deb,
+                t_deb_dev, deb_ms_max, ds.mx, ds.my, ds.a95, ds.b95, ds.angle_deg, ds.area_km2,
+                100 * ds.intact_frac, ds.toa_mean, ds.toa_sd, ds.toa_min, ds.toa_max);
+            for (int z = 0; z < dc->n_zones; ++z)
+                fprintf(stderr, "  zone %d (%.0f, %.0f, r %.0f m): fragments %.4f%%, "
+                        "P(any debris) %.4f\n", z, dc->zx[z], dc->zy[z], dc->zr[z],
+                        100 * ds.p_frag[z], ds.p_any[z]);
+            if (o->debris_verify) {
+                fprintf(stderr, "DEBRIS_VERIFY: %s (%ld of %ld evaluations with sums "
+                        "different from the impact stage)\n", ver_bad ? "FAIL" : "PASS",
+                        ver_bad, ver_n);
+                if (ver_bad) rc = 4;
+            }
+            if (o->debris_out) {
+                const long MK = dc->members * dc->K;
+                double *pts = (double *)malloc(sizeof(double) * 4 * MK);
+                FILE *fo = pts ? fopen(o->debris_out, "w") : NULL;
+                if (!fo) {
+                    fprintf(stderr, "cannot write %s\n", o->debris_out);
+                    rc = 1;
+                } else {
+                    dops->points(be->ctx, dops->dctx, pts);
+                    fprintf(fo, "# debris fragments, last evaluation (update %d); trigger %s %.6g; "
+                            "true impact %.2f %.2f\n", o->steps,
+                            dc->mode == PFD_Q ? "q" : "alt", dc->trigger, W.tix, W.tiy);
+                    fprintf(fo, "member,k,x,y,toa_s,beta\n");
+                    for (long j = 0; j < MK; ++j) {
+                        if (pts[4 * j] != pts[4 * j]) continue;      /* lost (NaN) */
+                        fprintf(fo, "%ld,%ld,%.3f,%.3f,%.4f,%.2f\n", j / dc->K, j % dc->K,
+                                pts[4 * j], pts[4 * j + 1], pts[4 * j + 2], pts[4 * j + 3]);
+                    }
+                    fclose(fo);
+                }
+                free(pts);
+            }
+        }
     }
+    if (deb_on) dops->teardown(dops->dctx);
     be->teardown(be->ctx);
     free(cyc_ms);
     pf_world_free(&W);
@@ -366,15 +485,28 @@ static int pf_selftest(const PfOpts *o, PfBackend *ref, PfBackend *tst) {
     pf_config_from(&so, &W, &cfg);
     const long N = o->n_particles;
     if (ref->setup(ref->ctx, &cfg) || tst->setup(tst->ctx, &cfg)) { pf_world_free(&W); return 1; }
+    const int deb_on = o->debris.K > 0;
+    if (deb_on) {
+        if (!ref->debris || !tst->debris) {
+            fprintf(stderr, "selftest: a back end has no debris stage (--fragments)\n");
+            return 1;
+        }
+        if (ref->debris->setup(ref->ctx, ref->debris->dctx, &cfg, &o->debris, 0) ||
+            tst->debris->setup(tst->ctx, tst->debris->dctx, &cfg, &o->debris, 0))
+            return 1;
+    }
 
     State *pa = (State *)malloc(sizeof(State) * N), *pb = (State *)malloc(sizeof(State) * N);
     double *wa = (double *)malloc(sizeof(double) * N), *wb = (double *)malloc(sizeof(double) * N);
     if (!pa || !pb || !wa || !wb) { fprintf(stderr, "out of memory\n"); return 1; }
 
-    enum { C_INIT, C_PRED, C_WEIGHT_W, C_WEIGHT_OUT, C_RES_P, C_RES_W, C_IMPACT, C_N };
+    enum { C_INIT, C_PRED, C_WEIGHT_W, C_WEIGHT_OUT, C_RES_P, C_RES_W, C_IMPACT,
+           C_DEBRIS, C_DEBRIS_Z, C_N };
     const char *cname[C_N] = { "init (state)", "predict (state)", "weight (w)",
                                "weight (ESS, mean)", "resample+roughen (state)",
-                               "resample (w)", "impact (mean point, hits)" };
+                               "resample (w)", "impact (mean point, hits)",
+                               "debris (footprint, toa)", "debris (zone counts)" };
+    const int c_shown = deb_on ? C_N : C_DEBRIS;   /* stage off: table as before */
     PfDiff D[C_N];
     memset(D, 0, sizeof D);
     int n_res = 0, n_imp = 0;
@@ -422,6 +554,34 @@ static int pf_selftest(const PfOpts *o, PfBackend *ref, PfBackend *tst) {
             pf_diff_scalar(ib.sy / hb, ia.sy / ha, 1.0, tol_imp, &D[C_IMPACT]);
             pf_diff_scalar(ib.hit, ia.hit, 1.0, 0.0, &D[C_IMPACT]);
             ++n_imp;
+            if (deb_on) {
+                PfDebrisOut da, db;
+                PfDebrisStats sa, sb;
+                const PfDebrisCfg *dc = &o->debris;
+                ref->debris->run(ref->ctx, ref->debris->dctx, t, resampled, 0, &da);
+                tst->debris->run(tst->ctx, tst->debris->dctx, t, resampled, 0, &db);
+                pf_debris_stats(&da, dc->members, dc->K, dc->n_zones, &sa);
+                pf_debris_stats(&db, dc->members, dc->K, dc->n_zones, &sb);
+                pf_diff_scalar(sb.hits, sa.hits, 1.0, 0.0, &D[C_DEBRIS]);
+                pf_diff_scalar(sb.mx, sa.mx, 1.0, tol_imp, &D[C_DEBRIS]);
+                pf_diff_scalar(sb.my, sa.my, 1.0, tol_imp, &D[C_DEBRIS]);
+                pf_diff_scalar(sb.a95, sa.a95, 1.0, tol_imp, &D[C_DEBRIS]);
+                pf_diff_scalar(sb.b95, sa.b95, 1.0, tol_imp, &D[C_DEBRIS]);
+                pf_diff_scalar(sb.toa_mean, sa.toa_mean, 1.0, tol_imp, &D[C_DEBRIS]);
+                pf_diff_scalar(sb.toa_sd, sa.toa_sd, 1.0, tol_imp, &D[C_DEBRIS]);
+                pf_diff_scalar(sb.intact_frac, sa.intact_frac, 1.0, tol_imp, &D[C_DEBRIS]);
+                /* zone counts (absolute): a fragment within rounding of a zone
+                   edge may land on the other side; allow 1e-4 of the fragments */
+                const double zlim = max_mismatch_frac * (double)dc->members * dc->K;
+                for (int z = 0; z < dc->n_zones; ++z) {
+                    double e1 = fabs(db.sum[DS_ZF + z] - da.sum[DS_ZF + z]);
+                    double e2 = fabs(db.zany[z] - da.zany[z]);
+                    double e = e1 > e2 ? e1 : e2;
+                    if (!(e <= zlim)) D[C_DEBRIS_Z].n_bad++;
+                    if (e > D[C_DEBRIS_Z].max_err || e != e) D[C_DEBRIS_Z].max_err = e;
+                    D[C_DEBRIS_Z].n_cmp++;
+                }
+            }
         }
         ref->end_step(ref->ctx); tst->end_step(tst->ctx);
     }
@@ -432,7 +592,7 @@ static int pf_selftest(const PfOpts *o, PfBackend *ref, PfBackend *tst) {
            "impact %.0e (rel)\n", tol_state, tol_rough, tol_w, tol_imp);
     printf("  %-28s %12s %14s\n", "stage", "max error", "out of tol");
     int fail = 0;
-    for (int k = 0; k < C_N; ++k) {
+    for (int k = 0; k < c_shown; ++k) {
         int allow = 0;
         long lim = 0;
         if (k == C_RES_P) { lim = (long)(max_mismatch_frac * D[k].n_cmp); allow = 1; }
@@ -444,7 +604,12 @@ static int pf_selftest(const PfOpts *o, PfBackend *ref, PfBackend *tst) {
     }
     printf("  (resample+roughen allows up to %.0e x N particles with a different parent:\n"
            "   the two CDFs are summed in a different order)\n", max_mismatch_frac);
+    if (deb_on)
+        printf("  (debris: K=%d x M=%ld fragments; zone counts may differ by up to %.0e of them,\n"
+               "   max error = largest count difference)\n", o->debris.K, o->debris.members,
+               max_mismatch_frac);
     puts(fail ? "SELFTEST: FAIL" : "SELFTEST: PASS");
+    if (deb_on) { ref->debris->teardown(ref->debris->dctx); tst->debris->teardown(tst->debris->dctx); }
     ref->teardown(ref->ctx); tst->teardown(tst->ctx);
     free(pa); free(pb); free(wa); free(wb);
     pf_world_free(&W);

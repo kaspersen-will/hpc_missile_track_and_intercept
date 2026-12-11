@@ -71,6 +71,8 @@ typedef struct {
     double setup_h2d_bytes;     /* one-off upload in setup (measurements)  */
 } PfTimes;
 
+struct PfDebrisOps;             /* defined in pf_debris.h                  */
+
 typedef struct PfBackend {
     const char *name;
     void *ctx;
@@ -90,6 +92,10 @@ typedef struct PfBackend {
     int  (*host_threads)(void *ctx);
     const char *(*resample_mode)(void *ctx);
     void (*teardown)(void *ctx);
+    /* Optional debris footprint stage (src/pf_debris.h); NULL = not
+       supported. Zeroed by every back end's memset, so a back end that
+       does not attach it is unchanged. */
+    const struct PfDebrisOps *debris;
 } PfBackend;
 
 #endif /* PF_BACKEND_H */
