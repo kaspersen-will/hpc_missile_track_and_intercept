@@ -127,7 +127,7 @@ PY=$(command -v python3 || true)
 # ---- 1. correctness, before any timing ---------------------------------------
 echo
 echo "== 1a. CPU side: shared code reproduces pf_track =="
-scripts/check_ref.sh "$BUILD"
+CC=gcc scripts/check_ref.sh "$BUILD"   # nvhpc exports CC=nvc; the CPU reference builds use gcc
 
 echo
 echo "== 1b. GPU ($MODEL) vs CPU back end, every stage, same inputs (FP64) =="
