@@ -1,0 +1,201 @@
+# layout 1x32
+srun: Job step's --cpus-per-task value exceeds that of job (32 > 1). Job step may never run.
+host=julia pid=1076058 thread=0/32 cpus=0,256
+host=julia pid=1076058 thread=1/32 cpus=1,257
+host=julia pid=1076058 thread=2/32 cpus=2,258
+host=julia pid=1076058 thread=3/32 cpus=3,259
+host=julia pid=1076058 thread=4/32 cpus=4,260
+host=julia pid=1076058 thread=5/32 cpus=5,261
+host=julia pid=1076058 thread=6/32 cpus=6,262
+host=julia pid=1076058 thread=7/32 cpus=7,263
+host=julia pid=1076058 thread=8/32 cpus=8,264
+host=julia pid=1076058 thread=9/32 cpus=9,265
+host=julia pid=1076058 thread=10/32 cpus=10,266
+host=julia pid=1076058 thread=11/32 cpus=11,267
+host=julia pid=1076058 thread=12/32 cpus=12,268
+host=julia pid=1076058 thread=13/32 cpus=13,269
+host=julia pid=1076058 thread=14/32 cpus=14,270
+host=julia pid=1076058 thread=15/32 cpus=15,271
+host=julia pid=1076058 thread=16/32 cpus=128,384
+host=julia pid=1076058 thread=17/32 cpus=129,385
+host=julia pid=1076058 thread=18/32 cpus=130,386
+host=julia pid=1076058 thread=19/32 cpus=131,387
+host=julia pid=1076058 thread=20/32 cpus=132,388
+host=julia pid=1076058 thread=21/32 cpus=133,389
+host=julia pid=1076058 thread=22/32 cpus=134,390
+host=julia pid=1076058 thread=23/32 cpus=135,391
+host=julia pid=1076058 thread=24/32 cpus=136,392
+host=julia pid=1076058 thread=25/32 cpus=137,393
+host=julia pid=1076058 thread=26/32 cpus=138,394
+host=julia pid=1076058 thread=27/32 cpus=139,395
+host=julia pid=1076058 thread=28/32 cpus=140,396
+host=julia pid=1076058 thread=29/32 cpus=141,397
+host=julia pid=1076058 thread=30/32 cpus=142,398
+host=julia pid=1076058 thread=31/32 cpus=143,399
+[pf_track_mpi] ranks=1 threads/rank=32 N=20000 steps=2 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.007 s | predict 0.000 | weight 0.000 | resample 0.001 (2 x) | impact 0.004
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.000) | moved 0.0% of particles per resample | compute imbalance 1.000
+  cycle mean 2.77 ms, max 4.68 ms, 100.0% within 100 ms
+  pos RMSE 102.2 m, final 91.0 m | impact err 1075.8 m, spread 4336.1 m (true impact 34921, 705)
+# layout 2x16
+srun: Job step's --cpus-per-task value exceeds that of job (16 > 1). Job step may never run.
+host=julia pid=1076124 thread=0/16 cpus=0,256
+host=julia pid=1076124 thread=1/16 cpus=1,257
+host=julia pid=1076124 thread=2/16 cpus=2,258
+host=julia pid=1076124 thread=3/16 cpus=3,259
+host=julia pid=1076124 thread=4/16 cpus=4,260
+host=julia pid=1076124 thread=5/16 cpus=5,261
+host=julia pid=1076124 thread=6/16 cpus=6,262
+host=julia pid=1076124 thread=7/16 cpus=7,263
+host=julia pid=1076124 thread=8/16 cpus=8,264
+host=julia pid=1076124 thread=9/16 cpus=9,265
+host=julia pid=1076124 thread=10/16 cpus=10,266
+host=julia pid=1076124 thread=11/16 cpus=11,267
+host=julia pid=1076124 thread=12/16 cpus=12,268
+host=julia pid=1076124 thread=13/16 cpus=13,269
+host=julia pid=1076124 thread=14/16 cpus=14,270
+host=julia pid=1076124 thread=15/16 cpus=15,271
+host=julia pid=1076125 thread=0/16 cpus=128,384
+host=julia pid=1076125 thread=1/16 cpus=129,385
+host=julia pid=1076125 thread=2/16 cpus=130,386
+host=julia pid=1076125 thread=3/16 cpus=131,387
+host=julia pid=1076125 thread=4/16 cpus=132,388
+host=julia pid=1076125 thread=5/16 cpus=133,389
+host=julia pid=1076125 thread=6/16 cpus=134,390
+host=julia pid=1076125 thread=7/16 cpus=135,391
+host=julia pid=1076125 thread=8/16 cpus=136,392
+host=julia pid=1076125 thread=9/16 cpus=137,393
+host=julia pid=1076125 thread=10/16 cpus=138,394
+host=julia pid=1076125 thread=11/16 cpus=139,395
+host=julia pid=1076125 thread=12/16 cpus=140,396
+host=julia pid=1076125 thread=13/16 cpus=141,397
+host=julia pid=1076125 thread=14/16 cpus=142,398
+host=julia pid=1076125 thread=15/16 cpus=143,399
+[pf_track_mpi] ranks=2 threads/rank=16 N=20000 steps=2 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.005 s | predict 0.000 | weight 0.000 | resample 0.001 (2 x) | impact 0.004
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.000) | moved 4.6% of particles per resample | compute imbalance 1.023
+  cycle mean 2.31 ms, max 4.03 ms, 100.0% within 100 ms
+  pos RMSE 102.2 m, final 91.0 m | impact err 1075.8 m, spread 4336.1 m (true impact 34921, 705)
+# layout 4x8
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+host=julia pid=1076205 thread=0/8 cpus=0,256
+host=julia pid=1076205 thread=1/8 cpus=1,257
+host=julia pid=1076205 thread=2/8 cpus=2,258
+host=julia pid=1076205 thread=3/8 cpus=3,259
+host=julia pid=1076205 thread=4/8 cpus=4,260
+host=julia pid=1076205 thread=5/8 cpus=5,261
+host=julia pid=1076205 thread=6/8 cpus=6,262
+host=julia pid=1076205 thread=7/8 cpus=7,263
+host=julia pid=1076206 thread=0/8 cpus=128,384
+host=julia pid=1076206 thread=1/8 cpus=129,385
+host=julia pid=1076206 thread=2/8 cpus=130,386
+host=julia pid=1076206 thread=3/8 cpus=131,387
+host=julia pid=1076206 thread=4/8 cpus=132,388
+host=julia pid=1076206 thread=5/8 cpus=133,389
+host=julia pid=1076206 thread=6/8 cpus=134,390
+host=julia pid=1076206 thread=7/8 cpus=135,391
+host=julia pid=1076207 thread=0/8 cpus=8,264
+host=julia pid=1076207 thread=1/8 cpus=9,265
+host=julia pid=1076207 thread=2/8 cpus=10,266
+host=julia pid=1076207 thread=3/8 cpus=11,267
+host=julia pid=1076207 thread=4/8 cpus=12,268
+host=julia pid=1076207 thread=5/8 cpus=13,269
+host=julia pid=1076207 thread=6/8 cpus=14,270
+host=julia pid=1076207 thread=7/8 cpus=15,271
+host=julia pid=1076208 thread=0/8 cpus=136,392
+host=julia pid=1076208 thread=1/8 cpus=137,393
+host=julia pid=1076208 thread=2/8 cpus=138,394
+host=julia pid=1076208 thread=3/8 cpus=139,395
+host=julia pid=1076208 thread=4/8 cpus=140,396
+host=julia pid=1076208 thread=5/8 cpus=141,397
+host=julia pid=1076208 thread=6/8 cpus=142,398
+host=julia pid=1076208 thread=7/8 cpus=143,399
+[pf_track_mpi] ranks=4 threads/rank=8 N=20000 steps=2 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.005 s | predict 0.000 | weight 0.000 | resample 0.001 (2 x) | impact 0.004
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.000) | moved 13.4% of particles per resample | compute imbalance 1.014
+  cycle mean 2.26 ms, max 3.98 ms, 100.0% within 100 ms
+  pos RMSE 102.2 m, final 91.0 m | impact err 1075.8 m, spread 4336.1 m (true impact 34921, 705)
+# layout 8x4
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+host=julia pid=1076282 thread=0/4 cpus=0,256
+host=julia pid=1076282 thread=1/4 cpus=1,257
+host=julia pid=1076282 thread=2/4 cpus=2,258
+host=julia pid=1076282 thread=3/4 cpus=3,259
+host=julia pid=1076283 thread=0/4 cpus=128,384
+host=julia pid=1076283 thread=1/4 cpus=129,385
+host=julia pid=1076283 thread=2/4 cpus=130,386
+host=julia pid=1076283 thread=3/4 cpus=131,387
+host=julia pid=1076284 thread=0/4 cpus=4,260
+host=julia pid=1076284 thread=1/4 cpus=5,261
+host=julia pid=1076284 thread=2/4 cpus=6,262
+host=julia pid=1076284 thread=3/4 cpus=7,263
+host=julia pid=1076285 thread=0/4 cpus=132,388
+host=julia pid=1076285 thread=1/4 cpus=133,389
+host=julia pid=1076285 thread=2/4 cpus=134,390
+host=julia pid=1076285 thread=3/4 cpus=135,391
+host=julia pid=1076286 thread=0/4 cpus=8,264
+host=julia pid=1076286 thread=1/4 cpus=9,265
+host=julia pid=1076286 thread=2/4 cpus=10,266
+host=julia pid=1076286 thread=3/4 cpus=11,267
+host=julia pid=1076287 thread=0/4 cpus=136,392
+host=julia pid=1076287 thread=1/4 cpus=137,393
+host=julia pid=1076287 thread=2/4 cpus=138,394
+host=julia pid=1076287 thread=3/4 cpus=139,395
+host=julia pid=1076288 thread=0/4 cpus=12,268
+host=julia pid=1076288 thread=1/4 cpus=13,269
+host=julia pid=1076288 thread=2/4 cpus=14,270
+host=julia pid=1076288 thread=3/4 cpus=15,271
+host=julia pid=1076289 thread=0/4 cpus=140,396
+host=julia pid=1076289 thread=1/4 cpus=141,397
+host=julia pid=1076289 thread=2/4 cpus=142,398
+host=julia pid=1076289 thread=3/4 cpus=143,399
+[pf_track_mpi] ranks=8 threads/rank=4 N=20000 steps=2 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.005 s | predict 0.000 | weight 0.000 | resample 0.001 (2 x) | impact 0.004
+  comm 0.000 s max, 0.000 mean, 0.000 min (weight 0.000, resample 0.000, impact 0.000; rebalance 0.000) | moved 30.5% of particles per resample | compute imbalance 1.008
+  cycle mean 2.28 ms, max 3.98 ms, 100.0% within 100 ms
+  pos RMSE 102.2 m, final 91.0 m | impact err 1075.8 m, spread 4336.1 m (true impact 34921, 705)
+# layout 16x2
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+host=julia pid=1076395 thread=0/2 cpus=0,256
+host=julia pid=1076395 thread=1/2 cpus=1,257
+host=julia pid=1076397 thread=0/2 cpus=2,258
+host=julia pid=1076397 thread=1/2 cpus=3,259
+host=julia pid=1076399 thread=0/2 cpus=4,260
+host=julia pid=1076399 thread=1/2 cpus=5,261
+host=julia pid=1076401 thread=0/2 cpus=6,262
+host=julia pid=1076401 thread=1/2 cpus=7,263
+host=julia pid=1076403 thread=0/2 cpus=8,264
+host=julia pid=1076403 thread=1/2 cpus=9,265
+host=julia pid=1076404 thread=0/2 cpus=136,392
+host=julia pid=1076404 thread=1/2 cpus=137,393
+host=julia pid=1076405 thread=0/2 cpus=10,266
+host=julia pid=1076405 thread=1/2 cpus=11,267
+host=julia pid=1076406 thread=0/2 cpus=138,394
+host=julia pid=1076406 thread=1/2 cpus=139,395
+host=julia pid=1076407 thread=0/2 cpus=12,268
+host=julia pid=1076407 thread=1/2 cpus=13,269
+host=julia pid=1076409 thread=0/2 cpus=14,270
+host=julia pid=1076409 thread=1/2 cpus=15,271
+host=julia pid=1076396 thread=0/2 cpus=128,384
+host=julia pid=1076396 thread=1/2 cpus=129,385
+host=julia pid=1076398 thread=0/2 cpus=130,386
+host=julia pid=1076398 thread=1/2 cpus=131,387
+host=julia pid=1076400 thread=0/2 cpus=132,388
+host=julia pid=1076400 thread=1/2 cpus=133,389
+host=julia pid=1076402 thread=0/2 cpus=134,390
+host=julia pid=1076402 thread=1/2 cpus=135,391
+host=julia pid=1076408 thread=0/2 cpus=140,396
+host=julia pid=1076408 thread=1/2 cpus=141,397
+host=julia pid=1076410 thread=0/2 cpus=142,398
+host=julia pid=1076410 thread=1/2 cpus=143,399
+[pf_track_mpi] ranks=16 threads/rank=2 N=20000 steps=2 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.005 s | predict 0.000 | weight 0.000 | resample 0.001 (2 x) | impact 0.004
+  comm 0.001 s max, 0.001 mean, 0.001 min (weight 0.000, resample 0.001, impact 0.000; rebalance 0.000) | moved 58.3% of particles per resample | compute imbalance 1.011
+  cycle mean 2.45 ms, max 4.13 ms, 100.0% within 100 ms
+  pos RMSE 102.2 m, final 91.0 m | impact err 1075.8 m, spread 4336.1 m (true impact 34921, 705)
+# layout 32x1
+[pf_track_mpi] ranks=32 threads/rank=1 N=20000 steps=2 radars=3 ensemble=2000 resample=parallel comm=blocking
+  total 0.005 s | predict 0.000 | weight 0.000 | resample 0.001 (2 x) | impact 0.004
+  comm 0.001 s max, 0.001 mean, 0.001 min (weight 0.000, resample 0.001, impact 0.000; rebalance 0.001) | moved 81.4% of particles per resample | compute imbalance 1.020
+  cycle mean 2.69 ms, max 4.32 ms, 100.0% within 100 ms
+  pos RMSE 102.2 m, final 91.0 m | impact err 1075.8 m, spread 4336.1 m (true impact 34921, 705)

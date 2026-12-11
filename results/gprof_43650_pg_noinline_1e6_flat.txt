@@ -1,0 +1,35 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls   s/call   s/call  name    
+ 25.43     11.79    11.79                             __ieee754_atan2_fma
+ 16.70     19.53     7.74                             __cos_fma
+ 11.83     25.01     5.48 904833772     0.00     0.00  deriv
+  8.38     28.89     3.89                             __ieee754_exp_fma
+  7.05     32.16     3.27 226208443     0.00     0.00  rk4
+  4.88     34.42     2.26        1     2.26    16.48  main
+  4.45     36.48     2.06 2505165599     0.00     0.00  mix64
+  3.79     38.23     1.76                             __ieee754_log_fma
+  3.70     39.95     1.72                             expf64
+  2.76     41.23     1.28                             __init_misc
+  1.88     42.10     0.87 600000600     0.00     0.00  measure
+  1.39     42.74     0.65 1764043658     0.00     0.00  u01
+  1.38     43.38     0.64 882001806     0.00     0.00  gauss
+  1.12     43.90     0.52       46     0.01     0.01  resample_systematic
+  1.01     44.37     0.47                             _init
+  0.94     44.81     0.44                             atan2
+  0.67     45.12     0.31 247040647     0.00     0.00  rng_key
+  0.67     45.43     0.31                             __profile_frequency
+  0.54     45.68     0.25                             log
+  0.52     45.92     0.24 600000000     0.00     0.00  wrap_pi
+  0.32     46.07     0.15    40001     0.00     0.00  propagate_to_ground
+  0.16     46.14     0.08                             __sincos_ifunc
+  0.14     46.21     0.07                             __ieee754_pow_fma
+  0.14     46.27     0.07                             frame_dummy
+  0.09     46.31     0.04       64     0.00     0.00  build_cdf
+  0.03     46.33     0.02                             usage
+  0.01     46.33     0.01                             mmap
+  0.01     46.34     0.01                             munmap
+  0.01     46.34     0.01                             sqrt
+  0.00     46.34     0.00      822     0.00     0.00  wtime

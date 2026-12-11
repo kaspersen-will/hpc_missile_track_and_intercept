@@ -1,0 +1,20 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls   s/call   s/call  name    
+ 37.99     19.60    19.60        1    19.60    21.30  main
+ 23.28     31.61    12.01                             __ieee754_atan2_fma
+ 19.69     41.77    10.16                             __cos_fma
+  7.13     45.45     3.68                             __ieee754_log_fma
+  3.25     47.13     1.68                             expf64
+  3.04     48.70     1.57                             __ieee754_exp_fma
+  2.98     50.24     1.54    40001     0.00     0.00  propagate_to_ground
+  1.12     50.82     0.58                             atan2
+  0.62     51.14     0.32                             log
+  0.31     51.30     0.16 47040047     0.00     0.00  rng_key
+  0.25     51.43     0.13                             _init
+  0.17     51.52     0.09                             __sin_fma
+  0.13     51.58     0.07                             sqrt
+  0.02     51.59     0.01                             __math_check_oflow
+  0.02     51.60     0.01                             __profile_frequency
