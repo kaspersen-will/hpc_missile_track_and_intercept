@@ -925,6 +925,140 @@ OMP_NUM_THREADS=1 mpirun -np 8 ./build/placement_farm --layouts lay.csv --seeds 
     --pf-args "--particles 100000 --ensemble 2000" --out res.csv --summary sum.csv
 ```
 
+## 9. Library comparison I: Stone Soup (particle filter, EKF, UKF) on identical inputs
+
+Purpose: check our tracker against an established tracking library (Stone
+Soup 1.9.1, Dstl) on **exactly the same inputs**, compare accuracy and time
+per update at matched particle counts, and compare with Kalman filters
+(EKF / UKF) to answer *why a particle filter at all*.
+
+| file | role |
+|---|---|
+| `src/pf_dump.c` | writes the world of one seed to CSV: truth, radar positions + noise, every measurement, process noise, prior mean/sd, true impact point. Uses `pf_world_build` / `pf_config_from` from `pf_driver.h` (the code `scripts/check_ref.sh` shows reproduces `pf_track` bit for bit); `pf_track` itself is untouched |
+| `scripts/ss_compare.py` | Stone Soup filters on a dumped world; custom `BallisticDragRK4` transition model (one RK4 step of gravity + exponential drag per update, discrete white-noise acceleration as in `pf_predict_particle`), `StackedRadars` (Stone Soup's `CartesianToElevationBearingRange` per radar, translation offset = radar position, one 9-D detection per update), `RougheningRegulariser` (our roughening) |
+| `scripts/setup_stonesoup.sh` | records `module spider Python` and every install attempt; venv with `--system-site-packages` on top of the matplotlib/SciPy module, `pip install stonesoup`, then `--no-deps` and `--user` fallbacks |
+| `slurm/stonesoup_compare.sh` | dumps worlds, runs `pf_track` (1 and 32 threads) and Stone Soup on them |
+| `scripts/plot_stonesoup.py` | tables (Markdown) + `_accuracy.png`, `_time.png`, `_stress.png` |
+
+Stone Soup filters (`--filters`): `pf_rough` = SIR, ESS < N/2 -> systematic
+resampling, then our roughening (same algorithm as `pf_track`); `pf_mcmc` =
+same with Stone Soup's stock `MCMCRegulariser` (Metropolis-Hastings move);
+`pf_none` = no regularisation; `ekf`, `ukf` = extended / unscented Kalman
+filter with the same two models.
+
+**Cluster.** Install once on the login node (compute nodes may have no
+internet), then submit:
+
+```bash
+mkdir -p results
+bash scripts/setup_stonesoup.sh results/stonesoup_setup_login.log | tail -2   # STONESOUP_PYTHON=... on success
+sbatch slurm/stonesoup_compare.sh       # CPU node, 32 cores, ~40-60 min; reuses $HOME/venvs/stonesoup
+module load matplotlib/3.7.2-gfbf-2023a
+python3 scripts/plot_stonesoup.py --c results/ss_c_<job>.csv --ss results/ss_stonesoup_<job>.csv \
+    --out results/stonesoup_<job> > results/stonesoup_<job>_table.md
+```
+The job repeats the setup (and logs `module spider Python` and the install
+outcome to `results/stonesoup_setup_<job>.log`; grep `STONESOUP_INSTALL`). If
+Stone Soup is not importable it still runs the C part and says so.
+
+**Laptop fallback** (if the cluster install is impossible; say so in the report):
+```bash
+# cluster: C rows only
+sbatch --export=ALL,PHASES="c" slurm/stonesoup_compare.sh
+# laptop (macOS: brew install libomp; any Python >= 3.10): everything, same seeds
+python3 -m venv ~/venvs/stonesoup && ~/venvs/stonesoup/bin/pip install stonesoup==1.9.1 matplotlib
+STONESOUP_PYTHON=~/venvs/stonesoup/bin/python bash slurm/stonesoup_compare.sh   # -> results/local_test/
+python3 scripts/plot_stonesoup.py --c results/local_test/ss_c_local-*.csv \
+    --ss results/local_test/ss_stonesoup_local-*.csv --out results/local_test/stonesoup
+```
+Accuracy rows from the laptop and the cluster are comparable (same worlds up
+to libm last-bit differences: the start-up check prints them). For the
+**speed** comparison use the C and Stone Soup rows from the same machine
+(the laptop run includes its own `pf_track` rows); `--c` accepts several files.
+
+Knobs: `SEEDS` (default `1 2 3 4 5`), `RADAR_SETS` (`3 1`; 1 radar = weak
+geometry), `SIZES` (`1000 10000 100000 1000000`), `SS_FILTERS`, `MCMC_MAX` /
+`NONE_MAX` (100000), `STRESS_SCALES` (`1 5 20`) and `STRESS_N` (100000),
+`C_THREADS` (`1 32`), `PHASES` (`setup c ss`).
+
+**Same inputs, checked.** `ss_compare.py` stops before any filtering unless
+(1) the dumped measurements minus Stone Soup's measurement model evaluated on
+the dumped truth look like the radar noise (mean ~0, sd ~1 in units of
+sigma, per radar and component; a convention error gives offsets of radians
+or kilometres) and Stone Soup's h(x) equals `pf_measure_d` on the truth to
+1e-15 rad / 1e-11 m, and (2) its NumPy RK4 reproduces the dumped truth and
+the true impact point (diff 0 / 1e-11 m locally). Conventions: both use x east,
+y north, z up; azimuth = atan2(dy, dx) (from +x, counter-clockwise);
+elevation = asin(dz / r) in Stone Soup, atan2(dz, hypot(dx, dy)) in ours
+(identical). Stone Soup orders a measurement as (elevation, bearing, range).
+
+**What is and is not identical.** Inputs, models, noise levels, prior,
+ESS threshold, resampling scheme (systematic) and roughening bandwidth are
+the same. Random numbers are not (Stone Soup uses NumPy generators), so
+`pf_rough` vs `pf_track` agreement is statistical: compare means over seeds
+(table "Paired, same seed and N"). Stone Soup's `SystematicResampler` sorts
+the weights first (O(N log N)); its posterior mean is taken after resampling
+(ours before). Timing = predict + weight/update + resample per update for both
+(`pf_track`: `(t_predict + t_weight + t_resample) / steps`; the impact
+ensemble is excluded on both sides). Stone Soup runs in one process with
+BLAS pinned to one thread, so the like-for-like row is `pf_track 1t`.
+
+**Expected output files**
+
+| file | content |
+|---|---|
+| `results/stonesoup_<job>.out` | log: environment, convention/physics checks, one line per Stone Soup run |
+| `results/stonesoup_setup_<job>.log` | `module spider Python` output, modules tried, every pip command and its exit code |
+| `results/ss_world_<job>/r<R>/seed<S>_*.csv` | the exact inputs (truth, meas, radars, params) |
+| `results/ss_c_<job>.csv` | `pf_track` rows (its usual 22 columns), labels `c_t1`, `c_t32` |
+| `results/ss_stonesoup_<job>.csv` | Stone Soup rows: filter, N, seed, RMSE, final error, impact error/spread, final claimed position sd, resamples, time per update (mean/p50/p99/max); labels `ss_r<R>` and `stress_r3` |
+| `results/stonesoup_<job>_{accuracy,time,stress}.png`, `_table.md` | figures and tables |
+
+## 10. Library comparison II: CUB vs hand-written scans vs Thrust (GPU resampling)
+
+Micro-benchmark of the resampling CDF (inclusive prefix sum of N FP64
+weights, `cdf[N-1] = 1`) plus the systematic selection (parent of output
+`i` = first `j` with `cdf[j] >= u0 + i/N`), N = 1e4 ... 1e8, cudaEvent timing,
+median of 20 reps after 3 warm-ups. Source: `src/bench/scan_bench.cu`.
+
+| variant | scan | selection |
+|---|---|---|
+| `cub` | `cub::DeviceScan::InclusiveSum` (single pass, decoupled look-back) | one thread per output, binary search = `pf_track_cuda.cu` |
+| `cub_walk` | same | one thread per 32 outputs: one binary search, then the serial walk (our CPU parallel resampler) |
+| `acc3` | the OpenACC back end's 3-level blocked scan, ported kernel for kernel (chunks of 128, groups of 128, one device thread over the group sums) | as `cub` |
+| `blocked` | standard reduce-then-scan: 2048-element tiles, coalesced loads via shared memory, warp-shuffle block scans (3 kernels, reads w twice) | as `cub` |
+| `thrust` | `thrust::inclusive_scan` (default allocator: temp storage allocated per call, timed) | `thrust::upper_bound` over a transform iterator |
+
+Correctness, every variant and N, before its row counts: the CDF is compared
+with a Kahan-compensated CPU running sum (`cdf_err`), the parents with the
+serial walk on that CDF; a differing parent is accepted only if the reference
+CDF puts `u_i` within `2 cdf_err` of that boundary (`unexplained` must be 0),
+and no zero-weight particle (1% of them, `--zero-frac`) may be picked. Any
+failure makes the row `FAIL` and the job exit non-zero. The CPU's plain
+running sum (`pf_track --resample serial`) is measured against the same
+reference (`cpu_cdf_err`) for context.
+
+```bash
+mkdir -p results
+sbatch --nodelist=haskell slurm/scan_bench.sh     # RTX 6000 Ada, sm_89, ~5-10 min
+sbatch --nodelist=julia   slurm/scan_bench.sh     # Blackwell, sm_120
+module load matplotlib/3.7.2-gfbf-2023a
+python3 scripts/plot_scan_bench.py results/scan_bench_haskell_<job>.csv results/scan_bench_julia_<job>.csv \
+    --out results/scan_bench > results/scan_bench_table.md
+```
+By hand on a GPU node: `module load nvhpc/25.7 && nvcc -O3 -std=c++17 -arch=native
+src/bench/scan_bench.cu -o build/scan_bench && ./build/scan_bench --sizes "1e6 1e8"`.
+Knobs: `SIZES`, `REPS`, `WARMUP`, `ZERO_FRAC`, `VARIANTS`, `NSYS_N` (default
+`1e7`; one `nsys profile --stats=true` run for kernel names and device times,
+since ncu counters are locked), `CUDA_ARCH`.
+
+Outputs: `results/scan_bench_<job>.out` (environment as in section 5, one line
+per variant and N, `SCAN_BENCH:` verdict, nsys stats),
+`results/scan_bench_<node>_<job>.csv`, `results/scan_bench.png` (scan time,
+scan + selection time, scan GB/s vs N per GPU) and `results/scan_bench_table.md`.
+`scan_gbs` = 16 B x N / scan time (read w + write cdf), the minimum traffic of
+a single-pass scan; compare it with the GPU's memory bandwidth in the log.
+
 ## Single run by hand (compute node only)
 
 ```bash
