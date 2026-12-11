@@ -38,7 +38,6 @@
 #ifndef PF_DEBRIS_H
 #define PF_DEBRIS_H
 
-#include <ctype.h>
 #include "pf_backend.h"
 
 #define S_DEBRIS       8        /* RNG stream (after the pf_model.h enum)  */
