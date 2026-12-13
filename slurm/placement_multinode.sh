@@ -33,5 +33,11 @@
 
 set -euo pipefail
 cd "${SLURM_SUBMIT_DIR:-$(dirname "$0")/..}"
+# Multi-node: UCX segfaults across nodes on this cluster (jobs 45287, 45288).
+# Admin-tested workaround: Open MPI's ob1 PML over shared memory + TCP.
+if [ "${SLURM_JOB_NUM_NODES:-1}" -gt 1 ]; then
+    export OMPI_MCA_pml=ob1
+    export OMPI_MCA_btl=self,vader,tcp
+fi
 export NAME=placement_multinode COST=0 TPRS=${TPRS:-"1 4"}
 exec bash slurm/placement_scaling.sh
