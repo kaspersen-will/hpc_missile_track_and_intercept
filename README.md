@@ -44,4 +44,4 @@ scripts/                plotting / analysis / checks
 results/                CSV, job logs, plots, tables
 ```
 
-See [REPRODUCE.md](REPRODUCE.md) for exact commands. Report and slides: `docs/` (rebuild with `typst compile --root . docs/report.typ docs/GroupXX_Part2_Final_Report.pdf`).
+See [REPRODUCE.md](REPRODUCE.md) for exact commands. Report and slides: `docs/` (rebuild with `typst compile --root . docs/report.typ docs/Group03_Part2_Final_Report.pdf`).

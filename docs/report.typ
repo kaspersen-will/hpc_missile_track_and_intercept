@@ -1,5 +1,5 @@
 // Final report, HPC group project. Build from the repository root:
-//     typst compile --root . docs/report.typ docs/GroupXX_Part2_Final_Report.pdf
+//     typst compile --root . docs/report.typ docs/Group03_Part2_Final_Report.pdf
 #set document(title: "Real-time multi-radar tracking and impact prediction")
 #set page(paper: "a4", margin: (x: 1.9cm, y: 1.8cm), numbering: "1")
 #set text(size: 10pt, lang: "en")
@@ -23,7 +23,7 @@
   #text(size: 11pt)[A particle filter on CPUs, MPI and GPUs under a 100 ms deadline] \
   #v(0.35em)
   William Kaspersen · Georgy Lifshitz · Xander Chen · Elshan Ragimov \
-  #text(size: 9pt)[Group XX · HPC Group Project, Part 2 · repository: `github.com/kaspersen-will/hpc_missile_track_and_intercept` (tag `submission`)]
+  #text(size: 9pt)[Group 03 · HPC Group Project, Part 2 · repository: `github.com/kaspersen-will/hpc_missile_track_and_intercept` (tag `submission`)]
 ]
 
 = Problem and motivation
