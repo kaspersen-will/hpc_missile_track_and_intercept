@@ -1,0 +1,67 @@
+== Reproducibility record ==
+date:        2026-12-13T17:14:58+01:00
+job:         45327  nodes=2 (fortran,julia)  ntasks=32  cpus-per-task=1
+batch host:  fortran
+git commit:  b8dc1ff  0 uncommitted file(s)
+compiler:    gcc (GCC) 12.3.0
+mpicc:       gcc -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/include -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,--enable-new-dtags -lmpi
+mpirun:      mpirun (Open MPI) 4.1.5
+slurm:       slurm-wlm 24.11.5
+MPI layers:  btl: ofi  btl: smcuda  btl: self  btl: tcp  btl: vader  mtl: psm2  mtl: ofi  pml: v  pml: monitoring  pml: cm  pml: ucx  pml: ob1  
+IB devices:  
+  env OMPI_MCA_btl=self,vader,tcp
+  env OMP_PLACES=cores
+  env OMPI_MCA_pml=ob1
+  env SLURM_THREADS_PER_CORE=1
+  env OMP_PROC_BIND=close
+  env OMPI_MCA_hwloc_base_use_hwthreads_as_cpus=1
+  env UCX_TLS=tcp,sm,self
+  env OMPI_MCA_plm_slurm_args=--external-launcher
+  env SLURM_HINT=nomultithread
+  
+  Currently Loaded Modules:
+    1) GCCcore/12.3.0                     8) libevent/2.1.12-GCCcore-12.3.0
+    2) GCC/12.3.0                         9) UCX/1.14.1-GCCcore-12.3.0
+    3) numactl/2.0.16-GCCcore-12.3.0     10) libfabric/1.18.0-GCCcore-12.3.0
+    4) libxml2/2.11.4-GCCcore-12.3.0     11) PMIx/4.2.4-GCCcore-12.3.0
+    5) libpciaccess/0.17-GCCcore-12.3.0  12) UCC/1.2.0-GCCcore-12.3.0
+    6) hwloc/2.9.1-GCCcore-12.3.0        13) OpenMPI/4.1.5-GCC-12.3.0
+    7) OpenSSL/1.1
+  
+   
+  
+  Model name:                              AMD EPYC 9755 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  L3 cache:                                1 GiB (32 instances)
+  NUMA node(s):                            2
+  NUMA node0 CPU(s):                       0-127,256-383
+  NUMA node1 CPU(s):                       128-255,384-511
+per node (model | gcc -march=native resolves to):
+  fortran: AMD EPYC 9755 128-Core Processor | znver4
+  julia: AMD EPYC 9745 128-Core Processor | znver4
+CFLAGS:      -O3 -march=native -fopenmp -std=c11 -Wall   (binaries in build/job_45327/)
+src/placement_farm.c: In function 'main':
+src/placement_farm.c:508:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  508 |         if (!rank) farm_usage(); MPI_Abort(MPI_COMM_WORLD, 1);
+      |         ^~
+src/placement_farm.c:508:34: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  508 |         if (!rank) farm_usage(); MPI_Abort(MPI_COMM_WORLD, 1);
+      |                                  ^~~~~~~~~
+== correctness: scripts/check_placement.sh ==
+== 1. default pf_track unchanged vs e7c9c11 (1 thread) ==
+  ok    --header
+  ok    resample=serial radars=3
+  ok    resample=serial radars=6
+  ok    resample=serial radars=12
+  ok    resample=parallel radars=3
+  ok    resample=parallel radars=6
+  ok    resample=parallel radars=12
+== 2. explicit ref3 layout == default ==
+  ok    --radars-at ref3
+  ok    --radar-file ref3
+== 3. farm rows == standalone pf_track rows ==
+  [farm] surrogate: 4 layouts in 0.00 s -> /var/tmp/check_placement.ANMiwW/sur.csv
+  [farm] check: 4 layouts x 2 seeds = 8 tasks (running 8), 3 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+  [farm] check: 8 runs (0 failed) in 1.72 s: 16754 runs/h, 5584.6 runs/h/core, busy 88.9%, mean run 0.573 s, tasks per worker 2..3

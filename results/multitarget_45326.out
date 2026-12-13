@@ -1,0 +1,1766 @@
+== Reproducibility record ==
+date:        2026-12-13T17:02:57+01:00
+job:         45326  nodes=2 (fortran,julia)  ntasks=32  cpus-per-task=1
+batch host:  fortran
+git commit:  b8dc1ff  0 uncommitted file(s)
+compiler:    gcc (GCC) 12.3.0
+mpicc:       gcc -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/include -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,--enable-new-dtags -lmpi
+mpirun:      mpirun (Open MPI) 4.1.5
+slurm:       slurm-wlm 24.11.5
+MPI layers:  btl: ofi  btl: smcuda  btl: self  btl: tcp  btl: vader  mtl: psm2  mtl: ofi  pml: v  pml: monitoring  pml: cm  pml: ucx  pml: ob1  
+IB devices:  
+  env OMPI_MCA_btl=self,vader,tcp
+  env OMP_PLACES=cores
+  env OMPI_MCA_pml=ob1
+  env SLURM_THREADS_PER_CORE=1
+  env OMP_PROC_BIND=close
+  env OMPI_MCA_hwloc_base_use_hwthreads_as_cpus=1
+  env UCX_TLS=tcp,sm,self
+  env OMPI_MCA_plm_slurm_args=--external-launcher
+  env SLURM_HINT=nomultithread
+  
+  Currently Loaded Modules:
+    1) GCCcore/12.3.0                     8) libevent/2.1.12-GCCcore-12.3.0
+    2) GCC/12.3.0                         9) UCX/1.14.1-GCCcore-12.3.0
+    3) numactl/2.0.16-GCCcore-12.3.0     10) libfabric/1.18.0-GCCcore-12.3.0
+    4) libxml2/2.11.4-GCCcore-12.3.0     11) PMIx/4.2.4-GCCcore-12.3.0
+    5) libpciaccess/0.17-GCCcore-12.3.0  12) UCC/1.2.0-GCCcore-12.3.0
+    6) hwloc/2.9.1-GCCcore-12.3.0        13) OpenMPI/4.1.5-GCC-12.3.0
+    7) OpenSSL/1.1
+  
+   
+  
+  Model name:                              AMD EPYC 9755 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  L3 cache:                                1 GiB (32 instances)
+  NUMA node(s):                            2
+  NUMA node0 CPU(s):                       0-127,256-383
+  NUMA node1 CPU(s):                       128-255,384-511
+per node (model | gcc -march=native resolves to):
+  fortran: AMD EPYC 9755 128-Core Processor | znver4
+  julia: AMD EPYC 9745 128-Core Processor | znver4
+CFLAGS:      -O3 -march=native -fopenmp -std=c11 -Wall   (binaries in build/job_45326/)
+src/test/test_resample_mpi.c: In function 'main':
+src/test/test_resample_mpi.c:106:20: warning: 'W' may be used uninitialized [-Wmaybe-uninitialized]
+  106 |             double c = exp(m - M) / W;
+      |                    ^
+src/test/test_resample_mpi.c:105:24: note: 'W' was declared here
+  105 |             double w2, W, M = ws_merge(wsall, P, &w2, mean_m, &W, upper_all);
+      |                        ^
+src/pf_track_mt.c: In function 'mt_update':
+src/pf_track_mt.c:399:21: warning: 'mean[2]' may be used uninitialized [-Wmaybe-uninitialized]
+  399 |                 (mz - tr[2]) * (mz - tr[2]);
+      |                 ~~~~^~~~~~~~
+src/pf_track_mt.c:256:16: note: 'mean[2]' was declared here
+  256 |         double mean[3], W = 1;
+      |                ^~~~
+src/pf_track_mt.c:398:21: warning: 'mean[0]' may be used uninitialized [-Wmaybe-uninitialized]
+  398 |     double e2 = (mx - tr[0]) * (mx - tr[0]) + (my - tr[1]) * (my - tr[1]) +
+      |                 ~~~~^~~~~~~~
+src/pf_track_mt.c:256:16: note: 'mean[0]' was declared here
+  256 |         double mean[3], W = 1;
+      |                ^~~~
+src/pf_track_mt.c:398:51: warning: 'mean[1]' may be used uninitialized [-Wmaybe-uninitialized]
+  398 |     double e2 = (mx - tr[0]) * (mx - tr[0]) + (my - tr[1]) * (my - tr[1]) +
+      |                                               ~~~~^~~~~~~~
+src/pf_track_mt.c:256:16: note: 'mean[1]' was declared here
+  256 |         double mean[3], W = 1;
+      |                ^~~~
+nodes:       2 x 16 cores   threads/rank=1   --steps 200 --ensemble 2000 --seed 12345 --resample parallel --comm blocking
+configs:     2:32 2:16 1:16   (nodes:cores)
+sizes:       100000 1000000   phases: aligned staggered   ranks/target: 1 4 16 all
+deadline:    >= 99% of 200 frames within 100 ms (stop after 2 + 1 misses)
+budget:      40 min for the whole job; KCAP=512  MEM_CAP=36 GB
+== launcher + binding probe (2n x 32r x 1t) ==
+    host=fortran rank=0 ncpu=2 ncores=1 cores=59 numa=0
+    host=fortran rank=1 ncpu=2 ncores=1 cores=60 numa=0
+    host=fortran rank=2 ncpu=2 ncores=1 cores=61 numa=0
+    host=fortran rank=3 ncpu=2 ncores=1 cores=63 numa=0
+    host=fortran rank=4 ncpu=2 ncores=1 cores=64 numa=0
+    host=fortran rank=5 ncpu=2 ncores=1 cores=65 numa=0
+    host=fortran rank=6 ncpu=2 ncores=1 cores=66 numa=0
+    host=fortran rank=7 ncpu=2 ncores=1 cores=67 numa=0
+    host=fortran rank=8 ncpu=2 ncores=1 cores=68 numa=0
+    host=fortran rank=9 ncpu=2 ncores=1 cores=69 numa=0
+    host=fortran rank=10 ncpu=2 ncores=1 cores=70 numa=0
+    host=fortran rank=11 ncpu=2 ncores=1 cores=71 numa=0
+    host=fortran rank=12 ncpu=2 ncores=1 cores=72 numa=0
+    host=fortran rank=13 ncpu=2 ncores=1 cores=73 numa=0
+    host=fortran rank=14 ncpu=2 ncores=1 cores=74 numa=0
+    host=fortran rank=15 ncpu=2 ncores=1 cores=75 numa=0
+    host=julia rank=16 ncpu=2 ncores=1 cores=0 numa=0
+    host=julia rank=17 ncpu=2 ncores=1 cores=1 numa=0
+    host=julia rank=18 ncpu=2 ncores=1 cores=2 numa=0
+    host=julia rank=19 ncpu=2 ncores=1 cores=3 numa=0
+    host=julia rank=20 ncpu=2 ncores=1 cores=4 numa=0
+    host=julia rank=21 ncpu=2 ncores=1 cores=5 numa=0
+    host=julia rank=22 ncpu=2 ncores=1 cores=6 numa=0
+    host=julia rank=23 ncpu=2 ncores=1 cores=7 numa=0
+    host=julia rank=24 ncpu=2 ncores=1 cores=8 numa=0
+    host=julia rank=25 ncpu=2 ncores=1 cores=9 numa=0
+    host=julia rank=26 ncpu=2 ncores=1 cores=10 numa=0
+    host=julia rank=27 ncpu=2 ncores=1 cores=11 numa=0
+    host=julia rank=28 ncpu=2 ncores=1 cores=12 numa=0
+    host=julia rank=29 ncpu=2 ncores=1 cores=13 numa=0
+    host=julia rank=30 ncpu=2 ncores=1 cores=14 numa=0
+    host=julia rank=31 ncpu=2 ncores=1 cores=15 numa=0
+  binding 2n x 32r x 1t via srun_cores: OK
+  using srun_cores
+== binding check, every core configuration ==
+    host=fortran rank=0 ncpu=2 ncores=1 cores=59 numa=0
+    host=fortran rank=1 ncpu=2 ncores=1 cores=60 numa=0
+    host=fortran rank=2 ncpu=2 ncores=1 cores=61 numa=0
+    host=fortran rank=3 ncpu=2 ncores=1 cores=63 numa=0
+    host=fortran rank=4 ncpu=2 ncores=1 cores=64 numa=0
+    host=fortran rank=5 ncpu=2 ncores=1 cores=65 numa=0
+    host=fortran rank=6 ncpu=2 ncores=1 cores=66 numa=0
+    host=fortran rank=7 ncpu=2 ncores=1 cores=67 numa=0
+    host=fortran rank=8 ncpu=2 ncores=1 cores=68 numa=0
+    host=fortran rank=9 ncpu=2 ncores=1 cores=69 numa=0
+    host=fortran rank=10 ncpu=2 ncores=1 cores=70 numa=0
+    host=fortran rank=11 ncpu=2 ncores=1 cores=71 numa=0
+    host=fortran rank=12 ncpu=2 ncores=1 cores=72 numa=0
+    host=fortran rank=13 ncpu=2 ncores=1 cores=73 numa=0
+    host=fortran rank=14 ncpu=2 ncores=1 cores=74 numa=0
+    host=fortran rank=15 ncpu=2 ncores=1 cores=75 numa=0
+    host=julia rank=16 ncpu=2 ncores=1 cores=0 numa=0
+    host=julia rank=17 ncpu=2 ncores=1 cores=1 numa=0
+    host=julia rank=18 ncpu=2 ncores=1 cores=2 numa=0
+    host=julia rank=19 ncpu=2 ncores=1 cores=3 numa=0
+    host=julia rank=20 ncpu=2 ncores=1 cores=4 numa=0
+    host=julia rank=21 ncpu=2 ncores=1 cores=5 numa=0
+    host=julia rank=22 ncpu=2 ncores=1 cores=6 numa=0
+    host=julia rank=23 ncpu=2 ncores=1 cores=7 numa=0
+    host=julia rank=24 ncpu=2 ncores=1 cores=8 numa=0
+    host=julia rank=25 ncpu=2 ncores=1 cores=9 numa=0
+    host=julia rank=26 ncpu=2 ncores=1 cores=10 numa=0
+    host=julia rank=27 ncpu=2 ncores=1 cores=11 numa=0
+    host=julia rank=28 ncpu=2 ncores=1 cores=12 numa=0
+    host=julia rank=29 ncpu=2 ncores=1 cores=13 numa=0
+    host=julia rank=30 ncpu=2 ncores=1 cores=14 numa=0
+    host=julia rank=31 ncpu=2 ncores=1 cores=15 numa=0
+  binding 2n x 32r x 1t via srun_cores: OK
+    host=fortran rank=0 ncpu=2 ncores=1 cores=59 numa=0
+    host=fortran rank=1 ncpu=2 ncores=1 cores=60 numa=0
+    host=fortran rank=2 ncpu=2 ncores=1 cores=61 numa=0
+    host=fortran rank=3 ncpu=2 ncores=1 cores=63 numa=0
+    host=fortran rank=4 ncpu=2 ncores=1 cores=64 numa=0
+    host=fortran rank=5 ncpu=2 ncores=1 cores=65 numa=0
+    host=fortran rank=6 ncpu=2 ncores=1 cores=66 numa=0
+    host=fortran rank=7 ncpu=2 ncores=1 cores=67 numa=0
+    host=julia rank=8 ncpu=2 ncores=1 cores=0 numa=0
+    host=julia rank=9 ncpu=2 ncores=1 cores=1 numa=0
+    host=julia rank=10 ncpu=2 ncores=1 cores=2 numa=0
+    host=julia rank=11 ncpu=2 ncores=1 cores=3 numa=0
+    host=julia rank=12 ncpu=2 ncores=1 cores=4 numa=0
+    host=julia rank=13 ncpu=2 ncores=1 cores=5 numa=0
+    host=julia rank=14 ncpu=2 ncores=1 cores=6 numa=0
+    host=julia rank=15 ncpu=2 ncores=1 cores=7 numa=0
+  binding 2n x 16r x 1t via srun_cores: OK
+    host=fortran rank=0 ncpu=2 ncores=1 cores=59 numa=0
+    host=fortran rank=1 ncpu=2 ncores=1 cores=60 numa=0
+    host=fortran rank=2 ncpu=2 ncores=1 cores=61 numa=0
+    host=fortran rank=3 ncpu=2 ncores=1 cores=63 numa=0
+    host=fortran rank=4 ncpu=2 ncores=1 cores=64 numa=0
+    host=fortran rank=5 ncpu=2 ncores=1 cores=65 numa=0
+    host=fortran rank=6 ncpu=2 ncores=1 cores=66 numa=0
+    host=fortran rank=7 ncpu=2 ncores=1 cores=67 numa=0
+    host=fortran rank=8 ncpu=2 ncores=1 cores=68 numa=0
+    host=fortran rank=9 ncpu=2 ncores=1 cores=69 numa=0
+    host=fortran rank=10 ncpu=2 ncores=1 cores=70 numa=0
+    host=fortran rank=11 ncpu=2 ncores=1 cores=71 numa=0
+    host=fortran rank=12 ncpu=2 ncores=1 cores=72 numa=0
+    host=fortran rank=13 ncpu=2 ncores=1 cores=73 numa=0
+    host=fortran rank=14 ncpu=2 ncores=1 cores=74 numa=0
+    host=fortran rank=15 ncpu=2 ncores=1 cores=75 numa=0
+  binding 1n x 16r x 1t via srun_cores: OK
+== warm-up (untimed) ==
+== phase aligned, N = 1e5 per target ==
+  -- mt_1e5_n2_c32_r1_aligned: 32 ranks x 1 threads, 32 group(s) of 1 rank(s)
+[pf_track_mt] targets=32 ranks=32 ranks/target=1 groups=32 (targets/group 1..1) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 1.651 s | predict 0.398 | weight 0.284 | resample 0.313 (444 x) | impact 0.380 | frame sync 0.628
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.022) | compute imbalance 1.138
+  frame mean 54.37 ms, p99 172.25 ms, max 172.25 ms, 90.0% within 100 ms | group imbalance 1.436
+  per target: pos RMSE mean 63.6 max 93.8 m | impact err mean 2523.5 max 7232.6 m
+  target   0 group   0: RMSE    59.3 m, impact err   394.8 m (spread 3944.6), latency mean 34.95 / max 117.03 ms, start alt 70000 m
+  target   1 group   1: RMSE    55.8 m, impact err   262.5 m (spread 4808.5), latency mean 36.34 / max 131.97 ms, start alt 66514 m
+  target   2 group   2: RMSE    81.4 m, impact err  6846.3 m (spread 4408.9), latency mean 36.37 / max 143.56 ms, start alt 74159 m
+  target   3 group   3: RMSE    67.4 m, impact err  1401.5 m (spread 3590.5), latency mean 33.61 / max 120.04 ms, start alt 64696 m
+  (targets 4..31: see --targets-csv)
+    K=32   frames  30/200  within  90.0%  p99   172.25 ms  FAIL
+  => mt_1e5_n2_c32_r1_aligned: K_max = 0 (0 per group x 32 groups; first fail at 32), 1 runs
+  -- mt_1e5_n2_c32_r4_aligned: 32 ranks x 1 threads, 8 group(s) of 4 rank(s)
+[pf_track_mt] targets=8 ranks=32 ranks/target=4 groups=8 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 2.406 s | predict 0.668 | weight 0.442 | resample 0.293 (433 x) | impact 0.589 | frame sync 0.885
+  comm 0.031 s max, 0.010 mean (weight 0.026, resample 0.005, impact 0.002; rebalance 0.017) | compute imbalance 1.145
+  frame mean 11.98 ms, p99 38.72 ms, max 42.96 ms, 100.0% within 100 ms | group imbalance 1.467
+  per target: pos RMSE mean 40.5 max 45.5 m | impact err mean 210.6 max 308.2 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.79 / max 30.54 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   306.6 m (spread  665.8), latency mean 8.01 / max 33.17 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   179.3 m (spread  657.2), latency mean 8.18 / max 35.85 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   266.3 m (spread  516.7), latency mean 7.60 / max 30.47 ms, start alt 64696 m
+  target   4 group   4: RMSE    37.9 m, impact err   285.4 m (spread  795.7), latency mean 9.69 / max 42.96 ms, start alt 79807 m
+  target   5 group   5: RMSE    43.9 m, impact err    17.4 m (spread  640.9), latency mean 9.04 / max 36.17 ms, start alt 63086 m
+  target   6 group   6: RMSE    45.5 m, impact err   308.2 m (spread  490.2), latency mean 8.72 / max 30.89 ms, start alt 62709 m
+  target   7 group   7: RMSE    35.3 m, impact err   246.5 m (spread  461.7), latency mean 8.81 / max 32.53 ms, start alt 74853 m
+    K=8    frames 200/200  within 100.0%  p99    38.72 ms  pass
+[pf_track_mt] targets=16 ranks=32 ranks/target=4 groups=8 (targets/group 2..2) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 4.464 s | predict 1.337 | weight 0.903 | resample 0.556 (868 x) | impact 1.090 | frame sync 1.344
+  comm 0.079 s max, 0.026 mean (weight 0.068, resample 0.009, impact 0.004; rebalance 0.033) | compute imbalance 1.118
+  frame mean 22.25 ms, p99 76.57 ms, max 81.23 ms, 100.0% within 100 ms | group imbalance 1.350
+  per target: pos RMSE mean 39.8 max 53.1 m | impact err mean 205.3 max 353.5 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.84 / max 30.68 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   306.6 m (spread  665.8), latency mean 8.14 / max 33.59 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   179.3 m (spread  657.2), latency mean 8.23 / max 36.57 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   266.3 m (spread  516.7), latency mean 7.63 / max 30.31 ms, start alt 64696 m
+  target   4 group   4: RMSE    37.9 m, impact err   285.4 m (spread  795.7), latency mean 9.82 / max 43.32 ms, start alt 79807 m
+  target   5 group   5: RMSE    43.9 m, impact err    17.4 m (spread  640.9), latency mean 9.13 / max 36.39 ms, start alt 63086 m
+  target   6 group   6: RMSE    45.5 m, impact err   308.2 m (spread  490.2), latency mean 8.85 / max 31.03 ms, start alt 62709 m
+  target   7 group   7: RMSE    35.3 m, impact err   246.5 m (spread  461.7), latency mean 8.90 / max 32.66 ms, start alt 74853 m
+  target   8 group   0: RMSE    40.6 m, impact err   324.5 m (spread  650.8), latency mean 7.83 / max 30.73 ms, start alt 74550 m
+  target   9 group   1: RMSE    27.7 m, impact err    69.6 m (spread  525.1), latency mean 7.88 / max 31.21 ms, start alt 74253 m
+  target  10 group   2: RMSE    48.5 m, impact err   353.5 m (spread  596.9), latency mean 7.90 / max 33.25 ms, start alt 72676 m
+  target  11 group   3: RMSE    35.6 m, impact err   230.7 m (spread  496.8), latency mean 7.95 / max 32.50 ms, start alt 67409 m
+  target  12 group   4: RMSE    45.3 m, impact err   176.5 m (spread  788.0), latency mean 9.23 / max 38.49 ms, start alt 74045 m
+  target  13 group   5: RMSE    30.3 m, impact err   228.6 m (spread  544.6), latency mean 8.95 / max 36.33 ms, start alt 61955 m
+  target  14 group   6: RMSE    32.5 m, impact err    99.5 m (spread  380.8), latency mean 8.58 / max 32.60 ms, start alt 62980 m
+  target  15 group   7: RMSE    53.1 m, impact err   116.8 m (spread  585.5), latency mean 9.13 / max 38.85 ms, start alt 66322 m
+    K=16   frames 200/200  within 100.0%  p99    76.57 ms  pass
+[pf_track_mt] targets=24 ranks=32 ranks/target=4 groups=8 (targets/group 3..3) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 1.088 s | predict 0.303 | weight 0.210 | resample 0.207 (333 x) | impact 0.272 | frame sync 0.292
+  comm 0.027 s max, 0.009 mean (weight 0.021, resample 0.005, impact 0.003; rebalance 0.014) | compute imbalance 1.124
+  frame mean 35.76 ms, p99 115.88 ms, max 115.88 ms, 90.0% within 100 ms | group imbalance 1.251
+  per target: pos RMSE mean 64.0 max 94.0 m | impact err mean 2213.6 max 6704.0 m
+  target   0 group   0: RMSE    59.1 m, impact err   450.6 m (spread 3960.9), latency mean 8.77 / max 29.20 ms, start alt 70000 m
+  target   1 group   1: RMSE    55.6 m, impact err   553.5 m (spread 4915.5), latency mean 9.29 / max 33.32 ms, start alt 66514 m
+  target   2 group   2: RMSE    81.4 m, impact err  6704.0 m (spread 4380.9), latency mean 9.34 / max 36.12 ms, start alt 74159 m
+  target   3 group   3: RMSE    67.4 m, impact err  1268.8 m (spread 3478.6), latency mean 8.51 / max 30.16 ms, start alt 64696 m
+  (targets 4..23: see --targets-csv)
+    K=24   frames  30/200  within  90.0%  p99   115.88 ms  FAIL
+  => mt_1e5_n2_c32_r4_aligned: K_max = 16 (2 per group x 8 groups; first fail at 24), 3 runs
+  -- mt_1e5_n2_c32_r16_aligned: 32 ranks x 1 threads, 2 group(s) of 16 rank(s)
+[pf_track_mt] targets=2 ranks=32 ranks/target=16 groups=2 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 0.503 s | predict 0.164 | weight 0.112 | resample 0.072 (107 x) | impact 0.123 | frame sync 0.096
+  comm 0.017 s max, 0.012 mean (weight 0.012, resample 0.003, impact 0.003; rebalance 0.003) | compute imbalance 1.090
+  frame mean 2.50 ms, p99 9.21 ms, max 9.55 ms, 100.0% within 100 ms | group imbalance 1.145
+  per target: pos RMSE mean 40.3 max 40.9 m | impact err mean 173.7 max 280.4 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.03 / max 7.83 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.9 m, impact err   280.4 m (spread  687.7), latency mean 2.35 / max 9.55 ms, start alt 66514 m
+    K=2    frames 200/200  within 100.0%  p99     9.21 ms  pass
+[pf_track_mt] targets=8 ranks=32 ranks/target=16 groups=2 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 1.896 s | predict 0.653 | weight 0.456 | resample 0.283 (434 x) | impact 0.458 | frame sync 0.238
+  comm 0.071 s max, 0.056 mean (weight 0.049, resample 0.016, impact 0.011; rebalance 0.022) | compute imbalance 1.064
+  frame mean 9.43 ms, p99 33.69 ms, max 35.68 ms, 100.0% within 100 ms | group imbalance 1.094
+  per target: pos RMSE mean 40.5 max 45.3 m | impact err mean 197.7 max 280.4 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.04 / max 8.03 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.9 m, impact err   280.4 m (spread  687.7), latency mean 2.37 / max 9.64 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   152.2 m (spread  635.5), latency mean 2.11 / max 9.14 ms, start alt 74159 m
+  target   3 group   1: RMSE    40.1 m, impact err   257.6 m (spread  519.9), latency mean 2.25 / max 8.78 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.8 m, impact err   258.8 m (spread  793.4), latency mean 2.17 / max 9.66 ms, start alt 79807 m
+  target   5 group   1: RMSE    43.8 m, impact err    42.8 m (spread  614.3), latency mean 2.33 / max 9.74 ms, start alt 63086 m
+  target   6 group   0: RMSE    45.3 m, impact err   256.2 m (spread  486.1), latency mean 1.97 / max 7.16 ms, start alt 62709 m
+  target   7 group   1: RMSE    35.6 m, impact err   266.6 m (spread  507.0), latency mean 2.28 / max 8.61 ms, start alt 74853 m
+    K=8    frames 200/200  within 100.0%  p99    33.69 ms  pass
+[pf_track_mt] targets=22 ranks=32 ranks/target=16 groups=2 (targets/group 11..11) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 5.260 s | predict 1.825 | weight 1.255 | resample 0.836 (1216 x) | impact 1.333 | frame sync 0.784
+  comm 0.164 s max, 0.135 mean (weight 0.098, resample 0.047, impact 0.032; rebalance 0.081) | compute imbalance 1.088
+  frame mean 26.21 ms, p99 97.07 ms, max 101.28 ms, 99.5% within 100 ms | group imbalance 1.086
+  per target: pos RMSE mean 40.6 max 52.9 m | impact err mean 239.9 max 710.5 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.02 / max 7.94 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.9 m, impact err   280.4 m (spread  687.7), latency mean 2.40 / max 9.72 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   152.2 m (spread  635.5), latency mean 2.10 / max 9.34 ms, start alt 74159 m
+  target   3 group   1: RMSE    40.1 m, impact err   257.6 m (spread  519.9), latency mean 2.27 / max 8.83 ms, start alt 64696 m
+  (targets 4..21: see --targets-csv)
+    K=22   frames 200/200  within  99.5%  p99    97.07 ms  pass
+[pf_track_mt] targets=24 ranks=32 ranks/target=16 groups=2 (targets/group 12..12) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 0.989 s | predict 0.296 | weight 0.211 | resample 0.221 (333 x) | impact 0.246 | frame sync 0.136
+  comm 0.043 s max, 0.037 mean (weight 0.021, resample 0.020, impact 0.006; rebalance 0.028) | compute imbalance 1.076
+  frame mean 32.49 ms, p99 110.04 ms, max 110.04 ms, 90.0% within 100 ms | group imbalance 1.077
+  per target: pos RMSE mean 64.1 max 94.1 m | impact err mean 2232.1 max 6796.5 m
+  target   0 group   0: RMSE    59.4 m, impact err   251.3 m (spread 3997.6), latency mean 2.31 / max 7.64 ms, start alt 70000 m
+  target   1 group   1: RMSE    56.0 m, impact err   336.0 m (spread 4686.7), latency mean 2.77 / max 9.62 ms, start alt 66514 m
+  target   2 group   0: RMSE    81.4 m, impact err  6796.5 m (spread 4452.1), latency mean 2.44 / max 10.02 ms, start alt 74159 m
+  target   3 group   1: RMSE    67.4 m, impact err  1342.8 m (spread 3442.1), latency mean 2.50 / max 8.75 ms, start alt 64696 m
+  (targets 4..23: see --targets-csv)
+    K=24   frames  30/200  within  90.0%  p99   110.04 ms  FAIL
+  => mt_1e5_n2_c32_r16_aligned: K_max = 22 (11 per group x 2 groups; first fail at 24), 4 runs
+  -- mt_1e5_n2_c32_r32_aligned: 32 ranks x 1 threads, 1 group(s) of 32 rank(s)
+[pf_track_mt] targets=1 ranks=32 ranks/target=32 groups=1 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 0.292 s | predict 0.083 | weight 0.095 | resample 0.055 (50 x) | impact 0.066 | frame sync 0.014
+  comm 0.084 s max, 0.067 mean (weight 0.049, resample 0.023, impact 0.013; rebalance 0.018) | compute imbalance 1.086
+  frame mean 1.43 ms, p99 4.71 ms, max 6.13 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.7 max 39.7 m | impact err mean 67.4 max 67.4 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.43 / max 6.13 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99     4.71 ms  pass
+[pf_track_mt] targets=4 ranks=32 ranks/target=32 groups=1 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 1.131 s | predict 0.328 | weight 0.382 | resample 0.218 (213 x) | impact 0.264 | frame sync 0.013
+  comm 0.334 s max, 0.270 mean (weight 0.199, resample 0.090, impact 0.052; rebalance 0.067) | compute imbalance 1.086
+  frame mean 5.63 ms, p99 19.12 ms, max 20.60 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.5 max 41.1 m | impact err mean 187.6 max 277.5 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.44 / max 7.04 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.5 m (spread  656.1), latency mean 1.44 / max 5.36 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.1 m, impact err   146.0 m (spread  798.0), latency mean 1.48 / max 5.80 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   259.5 m (spread  535.5), latency mean 1.38 / max 4.99 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    19.11 ms  pass
+[pf_track_mt] targets=16 ranks=32 ranks/target=32 groups=1 (targets/group 16..16) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 4.421 s | predict 1.317 | weight 1.491 | resample 0.871 (869 x) | impact 1.025 | frame sync 0.012
+  comm 1.300 s max, 1.027 mean (weight 0.764, resample 0.341, impact 0.206; rebalance 0.262) | compute imbalance 1.080
+  frame mean 22.05 ms, p99 76.55 ms, max 78.20 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.9 max 53.2 m | impact err mean 210.6 max 412.4 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.45 / max 8.84 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.5 m (spread  656.1), latency mean 1.43 / max 5.36 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.1 m, impact err   146.0 m (spread  798.0), latency mean 1.47 / max 5.74 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   259.5 m (spread  535.5), latency mean 1.37 / max 4.94 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.9 m, impact err   293.6 m (spread  809.7), latency mean 1.47 / max 6.18 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.5 m, impact err    57.0 m (spread  627.3), latency mean 1.42 / max 5.50 ms, start alt 63086 m
+  target   6 group   0: RMSE    45.4 m, impact err   295.4 m (spread  471.5), latency mean 1.38 / max 4.79 ms, start alt 62709 m
+  target   7 group   0: RMSE    35.3 m, impact err   242.2 m (spread  486.5), latency mean 1.39 / max 5.09 ms, start alt 74853 m
+  target   8 group   0: RMSE    40.8 m, impact err   317.5 m (spread  623.3), latency mean 1.39 / max 5.07 ms, start alt 74550 m
+  target   9 group   0: RMSE    27.6 m, impact err    89.6 m (spread  511.1), latency mean 1.39 / max 5.17 ms, start alt 74253 m
+  target  10 group   0: RMSE    49.1 m, impact err   412.4 m (spread  632.0), latency mean 1.40 / max 5.54 ms, start alt 72676 m
+  target  11 group   0: RMSE    35.9 m, impact err   259.3 m (spread  508.3), latency mean 1.42 / max 5.36 ms, start alt 67409 m
+  target  12 group   0: RMSE    45.3 m, impact err   167.4 m (spread  799.2), latency mean 1.43 / max 5.64 ms, start alt 74045 m
+  target  13 group   0: RMSE    30.5 m, impact err   238.2 m (spread  587.4), latency mean 1.41 / max 5.32 ms, start alt 61955 m
+  target  14 group   0: RMSE    32.4 m, impact err   103.2 m (spread  368.7), latency mean 1.35 / max 4.83 ms, start alt 62980 m
+  target  15 group   0: RMSE    53.2 m, impact err   143.6 m (spread  576.1), latency mean 1.44 / max 5.83 ms, start alt 66322 m
+    K=16   frames 200/200  within 100.0%  p99    76.55 ms  pass
+[pf_track_mt] targets=20 ranks=32 ranks/target=32 groups=1 (targets/group 20..20) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 5.566 s | predict 1.636 | weight 1.872 | resample 1.104 (1110 x) | impact 1.281 | frame sync 0.012
+  comm 1.654 s max, 1.314 mean (weight 0.963, resample 0.445, impact 0.256; rebalance 0.343) | compute imbalance 1.075
+  frame mean 27.76 ms, p99 94.87 ms, max 97.07 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.4 max 53.2 m | impact err mean 245.1 max 728.5 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.45 / max 10.06 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.5 m (spread  656.1), latency mean 1.44 / max 5.32 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.1 m, impact err   146.0 m (spread  798.0), latency mean 1.47 / max 5.82 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   259.5 m (spread  535.5), latency mean 1.36 / max 5.00 ms, start alt 64696 m
+  (targets 4..19: see --targets-csv)
+    K=20   frames 200/200  within 100.0%  p99    94.87 ms  pass
+[pf_track_mt] targets=21 ranks=32 ranks/target=32 groups=1 (targets/group 21..21) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 5.775 s | predict 1.716 | weight 1.908 | resample 1.128 (1165 x) | impact 1.351 | frame sync 0.012
+  comm 1.662 s max, 1.321 mean (weight 0.953, resample 0.454, impact 0.269; rebalance 0.348) | compute imbalance 1.074
+  frame mean 28.81 ms, p99 98.43 ms, max 100.64 ms, 99.5% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.2 max 53.2 m | impact err mean 242.5 max 728.5 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.43 / max 8.26 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.5 m (spread  656.1), latency mean 1.42 / max 5.35 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.1 m, impact err   146.0 m (spread  798.0), latency mean 1.45 / max 5.68 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   259.5 m (spread  535.5), latency mean 1.34 / max 4.92 ms, start alt 64696 m
+  (targets 4..20: see --targets-csv)
+    K=21   frames 200/200  within  99.5%  p99    98.43 ms  pass
+[pf_track_mt] targets=22 ranks=32 ranks/target=32 groups=1 (targets/group 22..22) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 1.110 s | predict 0.275 | weight 0.339 | resample 0.322 (307 x) | impact 0.241 | frame sync 0.002
+  comm 0.363 s max, 0.298 mean (weight 0.188, resample 0.137, impact 0.045; rebalance 0.105) | compute imbalance 1.087
+  frame mean 36.63 ms, p99 108.08 ms, max 108.08 ms, 90.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 65.2 max 94.1 m | impact err mean 2129.9 max 6663.3 m
+  target   0 group   0: RMSE    59.2 m, impact err   205.9 m (spread 4132.6), latency mean 1.95 / max 11.52 ms, start alt 70000 m
+  target   1 group   0: RMSE    55.7 m, impact err   446.4 m (spread 4708.7), latency mean 1.73 / max 5.36 ms, start alt 66514 m
+  target   2 group   0: RMSE    81.4 m, impact err  6663.3 m (spread 4328.7), latency mean 1.73 / max 5.81 ms, start alt 74159 m
+  target   3 group   0: RMSE    67.5 m, impact err  1340.7 m (spread 3306.5), latency mean 1.55 / max 5.07 ms, start alt 64696 m
+  (targets 4..21: see --targets-csv)
+    K=22   frames  30/200  within  90.0%  p99   108.08 ms  FAIL
+  => mt_1e5_n2_c32_r32_aligned: K_max = 21 (21 per group x 1 groups; first fail at 22), 6 runs
+  -- mt_1e5_n2_c16_r1_aligned: 16 ranks x 1 threads, 16 group(s) of 1 rank(s)
+[pf_track_mt] targets=16 ranks=16 ranks/target=1 groups=16 (targets/group 1..1) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 1.503 s | predict 0.380 | weight 0.254 | resample 0.281 (218 x) | impact 0.350 | frame sync 0.486
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.011) | compute imbalance 1.092
+  frame mean 49.52 ms, p99 153.79 ms, max 153.79 ms, 90.0% within 100 ms | group imbalance 1.397
+  per target: pos RMSE mean 63.3 max 93.8 m | impact err mean 2451.2 max 6846.3 m
+  target   0 group   0: RMSE    59.3 m, impact err   394.8 m (spread 3944.6), latency mean 34.51 / max 115.94 ms, start alt 70000 m
+  target   1 group   1: RMSE    55.8 m, impact err   262.5 m (spread 4808.5), latency mean 36.03 / max 131.28 ms, start alt 66514 m
+  target   2 group   2: RMSE    81.4 m, impact err  6846.3 m (spread 4408.9), latency mean 36.21 / max 142.22 ms, start alt 74159 m
+  target   3 group   3: RMSE    67.4 m, impact err  1401.5 m (spread 3590.5), latency mean 33.43 / max 119.72 ms, start alt 64696 m
+  target   4 group   4: RMSE    57.0 m, impact err   301.8 m (spread 5333.2), latency mean 36.56 / max 150.50 ms, start alt 79807 m
+  target   5 group   5: RMSE    75.6 m, impact err  5535.2 m (spread 3847.0), latency mean 35.43 / max 130.38 ms, start alt 63086 m
+  target   6 group   6: RMSE    55.6 m, impact err  1142.9 m (spread 3297.2), latency mean 34.56 / max 108.83 ms, start alt 62709 m
+  target   7 group   7: RMSE    51.4 m, impact err  2626.9 m (spread 3283.4), latency mean 34.30 / max 109.62 ms, start alt 74853 m
+  target   8 group   8: RMSE    42.1 m, impact err  1036.2 m (spread 3530.1), latency mean 37.00 / max 125.76 ms, start alt 74550 m
+  target   9 group   9: RMSE    39.6 m, impact err  5213.4 m (spread 3347.8), latency mean 38.11 / max 138.69 ms, start alt 74253 m
+  target  10 group  10: RMSE    93.8 m, impact err  3075.5 m (spread 4645.1), latency mean 40.22 / max 148.15 ms, start alt 72676 m
+  target  11 group  11: RMSE    54.1 m, impact err   880.2 m (spread 3678.4), latency mean 39.92 / max 146.08 ms, start alt 67409 m
+  target  12 group  12: RMSE    77.5 m, impact err  3686.8 m (spread 4482.9), latency mean 40.30 / max 153.79 ms, start alt 74045 m
+  target  13 group  13: RMSE    54.1 m, impact err  1876.1 m (spread 4642.6), latency mean 40.47 / max 142.68 ms, start alt 61955 m
+  target  14 group  14: RMSE    59.8 m, impact err   927.3 m (spread 2986.9), latency mean 37.83 / max 127.39 ms, start alt 62980 m
+  target  15 group  15: RMSE    87.7 m, impact err  4011.8 m (spread 3955.8), latency mean 40.68 / max 152.50 ms, start alt 66322 m
+    K=16   frames  30/200  within  90.0%  p99   153.79 ms  FAIL
+  => mt_1e5_n2_c16_r1_aligned: K_max = 0 (0 per group x 16 groups; first fail at 16), 1 runs
+  -- mt_1e5_n2_c16_r4_aligned: 16 ranks x 1 threads, 4 group(s) of 4 rank(s)
+[pf_track_mt] targets=4 ranks=16 ranks/target=4 groups=4 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 2.129 s | predict 0.636 | weight 0.423 | resample 0.225 (207 x) | impact 0.534 | frame sync 0.575
+  comm 0.026 s max, 0.010 mean (weight 0.020, resample 0.004, impact 0.002; rebalance 0.007) | compute imbalance 1.094
+  frame mean 10.61 ms, p99 37.45 ms, max 39.69 ms, 100.0% within 100 ms | group imbalance 1.318
+  per target: pos RMSE mean 40.3 max 40.8 m | impact err mean 206.8 max 306.6 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.75 / max 30.51 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   306.6 m (spread  665.8), latency mean 7.90 / max 32.86 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   179.3 m (spread  657.2), latency mean 9.06 / max 39.69 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   266.3 m (spread  516.7), latency mean 8.39 / max 33.12 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    37.45 ms  pass
+[pf_track_mt] targets=8 ranks=16 ranks/target=4 groups=4 (targets/group 2..2) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 3.933 s | predict 1.271 | weight 0.853 | resample 0.509 (433 x) | impact 0.948 | frame sync 0.773
+  comm 0.057 s max, 0.023 mean (weight 0.044, resample 0.009, impact 0.005; rebalance 0.021) | compute imbalance 1.059
+  frame mean 19.61 ms, p99 66.06 ms, max 66.47 ms, 100.0% within 100 ms | group imbalance 1.224
+  per target: pos RMSE mean 40.5 max 45.5 m | impact err mean 210.6 max 308.2 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.80 / max 30.57 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   306.6 m (spread  665.8), latency mean 7.93 / max 32.81 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   179.3 m (spread  657.2), latency mean 9.11 / max 40.04 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   266.3 m (spread  516.7), latency mean 8.41 / max 33.41 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.9 m, impact err   285.4 m (spread  795.7), latency mean 8.32 / max 37.86 ms, start alt 79807 m
+  target   5 group   1: RMSE    43.9 m, impact err    17.4 m (spread  640.9), latency mean 7.85 / max 32.17 ms, start alt 63086 m
+  target   6 group   2: RMSE    45.5 m, impact err   308.2 m (spread  490.2), latency mean 8.50 / max 30.62 ms, start alt 62709 m
+  target   7 group   3: RMSE    35.3 m, impact err   246.5 m (spread  461.7), latency mean 8.50 / max 32.23 ms, start alt 74853 m
+    K=8    frames 200/200  within 100.0%  p99    66.06 ms  pass
+[pf_track_mt] targets=12 ranks=16 ranks/target=4 groups=4 (targets/group 3..3) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 5.798 s | predict 1.907 | weight 1.299 | resample 0.731 (649 x) | impact 1.373 | frame sync 1.086
+  comm 0.100 s max, 0.037 mean (weight 0.082, resample 0.012, impact 0.007; rebalance 0.031) | compute imbalance 1.059
+  frame mean 28.90 ms, p99 98.61 ms, max 103.32 ms, 99.5% within 100 ms | group imbalance 1.196
+  per target: pos RMSE mean 39.7 max 48.5 m | impact err mean 221.9 max 353.5 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.82 / max 30.72 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   306.6 m (spread  665.8), latency mean 7.94 / max 32.87 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   179.3 m (spread  657.2), latency mean 9.12 / max 40.26 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   266.3 m (spread  516.7), latency mean 8.42 / max 33.86 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.9 m, impact err   285.4 m (spread  795.7), latency mean 8.34 / max 37.93 ms, start alt 79807 m
+  target   5 group   1: RMSE    43.9 m, impact err    17.4 m (spread  640.9), latency mean 7.88 / max 32.32 ms, start alt 63086 m
+  target   6 group   2: RMSE    45.5 m, impact err   308.2 m (spread  490.2), latency mean 8.55 / max 31.18 ms, start alt 62709 m
+  target   7 group   3: RMSE    35.3 m, impact err   246.5 m (spread  461.7), latency mean 8.51 / max 32.23 ms, start alt 74853 m
+  target   8 group   0: RMSE    40.6 m, impact err   324.5 m (spread  650.8), latency mean 7.82 / max 30.79 ms, start alt 74550 m
+  target   9 group   1: RMSE    27.7 m, impact err    69.6 m (spread  525.1), latency mean 7.72 / max 31.22 ms, start alt 74253 m
+  target  10 group   2: RMSE    48.5 m, impact err   353.5 m (spread  596.9), latency mean 8.80 / max 36.88 ms, start alt 72676 m
+  target  11 group   3: RMSE    35.6 m, impact err   230.7 m (spread  496.8), latency mean 8.75 / max 36.05 ms, start alt 67409 m
+    K=12   frames 200/200  within  99.5%  p99    98.61 ms  pass
+[pf_track_mt] targets=16 ranks=16 ranks/target=4 groups=4 (targets/group 4..4) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 1.284 s | predict 0.383 | weight 0.262 | resample 0.263 (218 x) | impact 0.308 | frame sync 0.201
+  comm 0.027 s max, 0.012 mean (weight 0.019, resample 0.006, impact 0.002; rebalance 0.013) | compute imbalance 1.065
+  frame mean 42.21 ms, p99 132.74 ms, max 132.74 ms, 90.0% within 100 ms | group imbalance 1.155
+  per target: pos RMSE mean 63.4 max 94.0 m | impact err mean 2434.7 max 6704.0 m
+  target   0 group   0: RMSE    59.1 m, impact err   450.6 m (spread 3960.9), latency mean 8.80 / max 29.17 ms, start alt 70000 m
+  target   1 group   1: RMSE    55.6 m, impact err   553.5 m (spread 4915.5), latency mean 9.16 / max 33.45 ms, start alt 66514 m
+  target   2 group   2: RMSE    81.4 m, impact err  6704.0 m (spread 4380.9), latency mean 10.34 / max 40.12 ms, start alt 74159 m
+  target   3 group   3: RMSE    67.4 m, impact err  1268.8 m (spread 3478.6), latency mean 9.40 / max 33.36 ms, start alt 64696 m
+  target   4 group   0: RMSE    57.0 m, impact err   243.0 m (spread 5162.5), latency mean 9.29 / max 38.59 ms, start alt 79807 m
+  target   5 group   1: RMSE    76.1 m, impact err  5593.4 m (spread 3862.3), latency mean 9.01 / max 32.90 ms, start alt 63086 m
+  target   6 group   2: RMSE    56.9 m, impact err  1155.8 m (spread 3432.5), latency mean 9.84 / max 30.58 ms, start alt 62709 m
+  target   7 group   3: RMSE    51.4 m, impact err  2736.1 m (spread 3326.5), latency mean 9.61 / max 30.69 ms, start alt 74853 m
+  target   8 group   0: RMSE    42.1 m, impact err  1123.8 m (spread 3542.0), latency mean 8.40 / max 28.24 ms, start alt 74550 m
+  target   9 group   1: RMSE    40.0 m, impact err  5147.3 m (spread 3200.2), latency mean 8.53 / max 31.21 ms, start alt 74253 m
+  target  10 group   2: RMSE    94.0 m, impact err  3054.6 m (spread 4617.1), latency mean 10.24 / max 36.85 ms, start alt 72676 m
+  target  11 group   3: RMSE    54.0 m, impact err   872.7 m (spread 3577.4), latency mean 10.07 / max 36.02 ms, start alt 67409 m
+  target  12 group   0: RMSE    77.4 m, impact err  3535.6 m (spread 4466.7), latency mean 9.15 / max 34.45 ms, start alt 74045 m
+  target  13 group   1: RMSE    54.2 m, impact err  1735.8 m (spread 4493.5), latency mean 9.16 / max 32.06 ms, start alt 61955 m
+  target  14 group   2: RMSE    59.6 m, impact err   811.8 m (spread 2939.2), latency mean 9.60 / max 32.01 ms, start alt 62980 m
+  target  15 group   3: RMSE    87.7 m, impact err  3969.1 m (spread 4130.2), latency mean 10.22 / max 38.12 ms, start alt 66322 m
+    K=16   frames  30/200  within  90.0%  p99   132.74 ms  FAIL
+  => mt_1e5_n2_c16_r4_aligned: K_max = 12 (3 per group x 4 groups; first fail at 16), 4 runs
+  -- mt_1e5_n2_c16_r16_aligned: 16 ranks x 1 threads, 1 group(s) of 16 rank(s)
+[pf_track_mt] targets=1 ranks=16 ranks/target=16 groups=1 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 0.485 s | predict 0.160 | weight 0.145 | resample 0.069 (50 x) | impact 0.125 | frame sync 0.011
+  comm 0.088 s max, 0.064 mean (weight 0.054, resample 0.015, impact 0.020; rebalance 0.011) | compute imbalance 1.066
+  frame mean 2.41 ms, p99 8.45 ms, max 9.22 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.6 max 39.6 m | impact err mean 67.0 max 67.0 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.41 / max 9.22 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99     8.45 ms  pass
+[pf_track_mt] targets=4 ranks=16 ranks/target=16 groups=1 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 1.929 s | predict 0.643 | weight 0.585 | resample 0.285 (208 x) | impact 0.508 | frame sync 0.011
+  comm 0.359 s max, 0.261 mean (weight 0.223, resample 0.058, impact 0.082; rebalance 0.045) | compute imbalance 1.070
+  frame mean 9.61 ms, p99 35.42 ms, max 37.91 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.4 max 41.0 m | impact err mean 189.3 max 280.4 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.42 / max 9.20 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   280.4 m (spread  687.7), latency mean 2.46 / max 9.93 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   152.2 m (spread  635.5), latency mean 2.50 / max 10.59 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   257.6 m (spread  519.9), latency mean 2.34 / max 8.98 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    35.42 ms  pass
+[pf_track_mt] targets=11 ranks=16 ranks/target=16 groups=1 (targets/group 11..11) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 5.284 s | predict 1.775 | weight 1.624 | resample 0.807 (589 x) | impact 1.356 | frame sync 0.010
+  comm 0.996 s max, 0.716 mean (weight 0.625, resample 0.159, impact 0.217; rebalance 0.130) | compute imbalance 1.072
+  frame mean 26.35 ms, p99 95.88 ms, max 99.78 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.1 max 48.9 m | impact err mean 217.2 max 410.8 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.45 / max 9.14 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   280.4 m (spread  687.7), latency mean 2.46 / max 9.74 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   152.2 m (spread  635.5), latency mean 2.51 / max 10.66 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   257.6 m (spread  519.9), latency mean 2.34 / max 8.94 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.8 m, impact err   258.8 m (spread  793.4), latency mean 2.56 / max 11.23 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.8 m, impact err    42.8 m (spread  614.3), latency mean 2.44 / max 9.84 ms, start alt 63086 m
+  target   6 group   0: RMSE    45.3 m, impact err   256.2 m (spread  486.1), latency mean 2.36 / max 8.50 ms, start alt 62709 m
+  target   7 group   0: RMSE    35.6 m, impact err   266.6 m (spread  507.0), latency mean 2.39 / max 8.77 ms, start alt 74853 m
+  target   8 group   0: RMSE    41.0 m, impact err   328.6 m (spread  604.6), latency mean 2.40 / max 9.20 ms, start alt 74550 m
+  target   9 group   0: RMSE    27.5 m, impact err    67.8 m (spread  515.0), latency mean 2.38 / max 9.27 ms, start alt 74253 m
+  target  10 group   0: RMSE    48.9 m, impact err   410.8 m (spread  593.3), latency mean 2.41 / max 9.86 ms, start alt 72676 m
+    K=11   frames 200/200  within 100.0%  p99    95.88 ms  pass
+[pf_track_mt] targets=12 ranks=16 ranks/target=16 groups=1 (targets/group 12..12) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 0.993 s | predict 0.290 | weight 0.272 | resample 0.223 (159 x) | impact 0.250 | frame sync 0.002
+  comm 0.194 s max, 0.144 mean (weight 0.109, resample 0.048, impact 0.038; rebalance 0.040) | compute imbalance 1.069
+  frame mean 32.71 ms, p99 109.16 ms, max 109.16 ms, 90.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 61.3 max 94.1 m | impact err mean 2397.3 max 6796.5 m
+  target   0 group   0: RMSE    59.4 m, impact err   251.3 m (spread 3997.6), latency mean 2.83 / max 8.83 ms, start alt 70000 m
+  target   1 group   0: RMSE    56.0 m, impact err   336.0 m (spread 4686.7), latency mean 2.86 / max 9.76 ms, start alt 66514 m
+  target   2 group   0: RMSE    81.4 m, impact err  6796.5 m (spread 4452.1), latency mean 2.90 / max 10.54 ms, start alt 74159 m
+  target   3 group   0: RMSE    67.4 m, impact err  1342.8 m (spread 3442.1), latency mean 2.59 / max 8.93 ms, start alt 64696 m
+  target   4 group   0: RMSE    57.1 m, impact err   261.9 m (spread 5127.7), latency mean 2.85 / max 11.28 ms, start alt 79807 m
+  target   5 group   0: RMSE    75.9 m, impact err  5654.9 m (spread 3915.3), latency mean 2.82 / max 9.85 ms, start alt 63086 m
+  target   6 group   0: RMSE    56.7 m, impact err  1107.6 m (spread 3290.2), latency mean 2.74 / max 8.32 ms, start alt 62709 m
+  target   7 group   0: RMSE    51.1 m, impact err  2547.4 m (spread 3366.0), latency mean 2.71 / max 8.17 ms, start alt 74853 m
+  target   8 group   0: RMSE    42.1 m, impact err  1138.9 m (spread 3549.0), latency mean 2.58 / max 8.34 ms, start alt 74550 m
+  target   9 group   0: RMSE    40.0 m, impact err  5141.4 m (spread 3186.3), latency mean 2.62 / max 9.24 ms, start alt 74253 m
+  target  10 group   0: RMSE    94.1 m, impact err  3413.8 m (spread 4802.3), latency mean 2.82 / max 9.79 ms, start alt 72676 m
+  target  11 group   0: RMSE    54.1 m, impact err   774.5 m (spread 3646.1), latency mean 2.82 / max 9.60 ms, start alt 67409 m
+    K=12   frames  30/200  within  90.0%  p99   109.16 ms  FAIL
+  => mt_1e5_n2_c16_r16_aligned: K_max = 11 (11 per group x 1 groups; first fail at 12), 4 runs
+  -- mt_1e5_n1_c16_r1_aligned: 16 ranks x 1 threads, 16 group(s) of 1 rank(s)
+[pf_track_mt] targets=16 ranks=16 ranks/target=1 groups=16 (targets/group 1..1) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 1.395 s | predict 0.347 | weight 0.227 | resample 0.260 (218 x) | impact 0.351 | frame sync 0.376
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.011) | compute imbalance 1.049
+  frame mean 46.00 ms, p99 152.04 ms, max 152.04 ms, 90.0% within 100 ms | group imbalance 1.353
+  per target: pos RMSE mean 63.3 max 93.8 m | impact err mean 2451.2 max 6846.3 m
+  target   0 group   0: RMSE    59.3 m, impact err   394.8 m (spread 3944.6), latency mean 34.61 / max 116.16 ms, start alt 70000 m
+  target   1 group   1: RMSE    55.8 m, impact err   262.5 m (spread 4808.5), latency mean 36.20 / max 130.97 ms, start alt 66514 m
+  target   2 group   2: RMSE    81.4 m, impact err  6846.3 m (spread 4408.9), latency mean 36.26 / max 142.62 ms, start alt 74159 m
+  target   3 group   3: RMSE    67.4 m, impact err  1401.5 m (spread 3590.5), latency mean 33.49 / max 119.07 ms, start alt 64696 m
+  target   4 group   4: RMSE    57.0 m, impact err   301.8 m (spread 5333.2), latency mean 37.35 / max 152.04 ms, start alt 79807 m
+  target   5 group   5: RMSE    75.6 m, impact err  5535.2 m (spread 3847.0), latency mean 35.90 / max 131.28 ms, start alt 63086 m
+  target   6 group   6: RMSE    55.6 m, impact err  1142.9 m (spread 3297.2), latency mean 35.32 / max 109.47 ms, start alt 62709 m
+  target   7 group   7: RMSE    51.4 m, impact err  2626.9 m (spread 3283.4), latency mean 35.08 / max 110.46 ms, start alt 74853 m
+  target   8 group   8: RMSE    42.1 m, impact err  1036.2 m (spread 3530.1), latency mean 33.88 / max 112.43 ms, start alt 74550 m
+  target   9 group   9: RMSE    39.6 m, impact err  5213.4 m (spread 3347.8), latency mean 34.36 / max 124.34 ms, start alt 74253 m
+  target  10 group  10: RMSE    93.8 m, impact err  3075.5 m (spread 4645.1), latency mean 36.87 / max 132.92 ms, start alt 72676 m
+  target  11 group  11: RMSE    54.1 m, impact err   880.2 m (spread 3678.4), latency mean 36.58 / max 130.05 ms, start alt 67409 m
+  target  12 group  12: RMSE    77.5 m, impact err  3686.8 m (spread 4482.9), latency mean 36.26 / max 135.87 ms, start alt 74045 m
+  target  13 group  13: RMSE    54.1 m, impact err  1876.1 m (spread 4642.6), latency mean 36.52 / max 128.49 ms, start alt 61955 m
+  target  14 group  14: RMSE    59.8 m, impact err   927.3 m (spread 2986.9), latency mean 34.07 / max 114.87 ms, start alt 62980 m
+  target  15 group  15: RMSE    87.7 m, impact err  4011.8 m (spread 3955.8), latency mean 36.78 / max 137.41 ms, start alt 66322 m
+    K=16   frames  30/200  within  90.0%  p99   152.04 ms  FAIL
+  => mt_1e5_n1_c16_r1_aligned: K_max = 0 (0 per group x 16 groups; first fail at 16), 1 runs
+  -- mt_1e5_n1_c16_r4_aligned: 16 ranks x 1 threads, 4 group(s) of 4 rank(s)
+[pf_track_mt] targets=4 ranks=16 ranks/target=4 groups=4 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 2.269 s | predict 0.659 | weight 0.442 | resample 0.263 (207 x) | impact 0.542 | frame sync 0.529
+  comm 0.029 s max, 0.016 mean (weight 0.023, resample 0.006, impact 0.002; rebalance 0.015) | compute imbalance 1.038
+  frame mean 11.32 ms, p99 38.36 ms, max 40.97 ms, 100.0% within 100 ms | group imbalance 1.293
+  per target: pos RMSE mean 40.3 max 40.8 m | impact err mean 206.8 max 306.6 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 9.05 / max 34.76 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   306.6 m (spread  665.8), latency mean 9.10 / max 37.48 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   179.3 m (spread  657.2), latency mean 9.35 / max 40.97 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   266.3 m (spread  516.7), latency mean 8.68 / max 34.17 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    38.35 ms  pass
+[pf_track_mt] targets=8 ranks=16 ranks/target=4 groups=4 (targets/group 2..2) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 3.731 s | predict 1.154 | weight 0.751 | resample 0.468 (433 x) | impact 0.948 | frame sync 0.672
+  comm 0.027 s max, 0.017 mean (weight 0.018, resample 0.007, impact 0.003; rebalance 0.023) | compute imbalance 1.021
+  frame mean 18.61 ms, p99 63.66 ms, max 66.36 ms, 100.0% within 100 ms | group imbalance 1.209
+  per target: pos RMSE mean 40.5 max 45.5 m | impact err mean 210.6 max 308.2 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.78 / max 30.54 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   306.6 m (spread  665.8), latency mean 8.04 / max 33.23 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   179.3 m (spread  657.2), latency mean 8.18 / max 36.13 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   266.3 m (spread  516.7), latency mean 7.59 / max 29.97 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.9 m, impact err   285.4 m (spread  795.7), latency mean 8.31 / max 37.80 ms, start alt 79807 m
+  target   5 group   1: RMSE    43.9 m, impact err    17.4 m (spread  640.9), latency mean 7.94 / max 32.35 ms, start alt 63086 m
+  target   6 group   2: RMSE    45.5 m, impact err   308.2 m (spread  490.2), latency mean 7.68 / max 28.33 ms, start alt 62709 m
+  target   7 group   3: RMSE    35.3 m, impact err   246.5 m (spread  461.7), latency mean 7.68 / max 28.98 ms, start alt 74853 m
+    K=8    frames 200/200  within 100.0%  p99    63.66 ms  pass
+[pf_track_mt] targets=12 ranks=16 ranks/target=4 groups=4 (targets/group 3..3) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 1.033 s | predict 0.299 | weight 0.206 | resample 0.214 (159 x) | impact 0.258 | frame sync 0.113
+  comm 0.023 s max, 0.012 mean (weight 0.017, resample 0.008, impact 0.001; rebalance 0.017) | compute imbalance 1.019
+  frame mean 33.98 ms, p99 106.83 ms, max 106.83 ms, 90.0% within 100 ms | group imbalance 1.134
+  per target: pos RMSE mean 61.2 max 94.0 m | impact err mean 2408.6 max 6704.0 m
+  target   0 group   0: RMSE    59.1 m, impact err   450.6 m (spread 3960.9), latency mean 10.29 / max 33.28 ms, start alt 70000 m
+  target   1 group   1: RMSE    55.6 m, impact err   553.5 m (spread 4915.5), latency mean 10.62 / max 37.46 ms, start alt 66514 m
+  target   2 group   2: RMSE    81.4 m, impact err  6704.0 m (spread 4380.9), latency mean 10.73 / max 41.06 ms, start alt 74159 m
+  target   3 group   3: RMSE    67.4 m, impact err  1268.8 m (spread 3478.6), latency mean 9.89 / max 34.18 ms, start alt 64696 m
+  target   4 group   0: RMSE    57.0 m, impact err   243.0 m (spread 5162.5), latency mean 10.78 / max 42.69 ms, start alt 79807 m
+  target   5 group   1: RMSE    76.1 m, impact err  5593.4 m (spread 3862.3), latency mean 10.33 / max 36.29 ms, start alt 63086 m
+  target   6 group   2: RMSE    56.9 m, impact err  1155.8 m (spread 3432.5), latency mean 10.06 / max 30.85 ms, start alt 62709 m
+  target   7 group   3: RMSE    51.4 m, impact err  2736.1 m (spread 3326.5), latency mean 9.98 / max 30.94 ms, start alt 74853 m
+  target   8 group   0: RMSE    42.1 m, impact err  1123.8 m (spread 3542.0), latency mean 9.74 / max 31.67 ms, start alt 74550 m
+  target   9 group   1: RMSE    40.0 m, impact err  5147.3 m (spread 3200.2), latency mean 9.73 / max 34.81 ms, start alt 74253 m
+  target  10 group   2: RMSE    94.0 m, impact err  3054.6 m (spread 4617.1), latency mean 10.39 / max 37.18 ms, start alt 72676 m
+  target  11 group   3: RMSE    54.0 m, impact err   872.7 m (spread 3577.4), latency mean 10.37 / max 36.33 ms, start alt 67409 m
+    K=12   frames  30/200  within  90.0%  p99   106.83 ms  FAIL
+  => mt_1e5_n1_c16_r4_aligned: K_max = 8 (2 per group x 4 groups; first fail at 12), 3 runs
+  -- mt_1e5_n1_c16_r16_aligned: 16 ranks x 1 threads, 1 group(s) of 16 rank(s)
+[pf_track_mt] targets=1 ranks=16 ranks/target=16 groups=1 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 0.402 s | predict 0.144 | weight 0.099 | resample 0.051 (50 x) | impact 0.108 | frame sync 0.001
+  comm 0.012 s max, 0.010 mean (weight 0.008, resample 0.002, impact 0.002; rebalance 0.002) | compute imbalance 1.010
+  frame mean 2.00 ms, p99 7.31 ms, max 7.80 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.6 max 39.6 m | impact err mean 67.0 max 67.0 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.00 / max 7.80 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99     7.31 ms  pass
+[pf_track_mt] targets=4 ranks=16 ranks/target=16 groups=1 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 1.856 s | predict 0.655 | weight 0.451 | resample 0.267 (208 x) | impact 0.489 | frame sync 0.002
+  comm 0.050 s max, 0.046 mean (weight 0.031, resample 0.013, impact 0.006; rebalance 0.021) | compute imbalance 1.012
+  frame mean 9.25 ms, p99 34.60 ms, max 37.06 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.4 max 41.0 m | impact err mean 189.3 max 280.4 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.30 / max 8.98 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   280.4 m (spread  687.7), latency mean 2.35 / max 9.59 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   152.2 m (spread  635.5), latency mean 2.38 / max 10.40 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   257.6 m (spread  519.9), latency mean 2.23 / max 8.81 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    34.60 ms  pass
+[pf_track_mt] targets=11 ranks=16 ranks/target=16 groups=1 (targets/group 11..11) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 4.457 s | predict 1.589 | weight 1.074 | resample 0.631 (589 x) | impact 1.173 | frame sync 0.001
+  comm 0.147 s max, 0.114 mean (weight 0.070, resample 0.047, impact 0.031; rebalance 0.048) | compute imbalance 1.009
+  frame mean 22.23 ms, p99 81.75 ms, max 85.89 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.1 max 48.9 m | impact err mean 217.2 max 410.8 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.02 / max 7.90 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   280.4 m (spread  687.7), latency mean 2.06 / max 8.42 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   152.2 m (spread  635.5), latency mean 2.09 / max 9.12 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   257.6 m (spread  519.9), latency mean 1.95 / max 7.70 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.8 m, impact err   258.8 m (spread  793.4), latency mean 2.15 / max 9.74 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.8 m, impact err    42.8 m (spread  614.3), latency mean 2.03 / max 8.48 ms, start alt 63086 m
+  target   6 group   0: RMSE    45.3 m, impact err   256.2 m (spread  486.1), latency mean 1.96 / max 7.09 ms, start alt 62709 m
+  target   7 group   0: RMSE    35.6 m, impact err   266.6 m (spread  507.0), latency mean 2.00 / max 7.48 ms, start alt 74853 m
+  target   8 group   0: RMSE    41.0 m, impact err   328.6 m (spread  604.6), latency mean 2.01 / max 8.04 ms, start alt 74550 m
+  target   9 group   0: RMSE    27.5 m, impact err    67.8 m (spread  515.0), latency mean 1.99 / max 8.08 ms, start alt 74253 m
+  target  10 group   0: RMSE    48.9 m, impact err   410.8 m (spread  593.3), latency mean 2.01 / max 8.59 ms, start alt 72676 m
+    K=11   frames 200/200  within 100.0%  p99    81.75 ms  pass
+[pf_track_mt] targets=13 ranks=16 ranks/target=16 groups=1 (targets/group 13..13) threads/rank=1 N=100000 steps=30/200 impact=aligned comm=blocking
+  total 1.049 s | predict 0.323 | weight 0.227 | resample 0.228 (173 x) | impact 0.265 | frame sync 0.000
+  comm 0.043 s max, 0.040 mean (weight 0.022, resample 0.019, impact 0.004; rebalance 0.027) | compute imbalance 1.010
+  frame mean 34.49 ms, p99 117.84 ms, max 117.84 ms, 90.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 62.5 max 94.1 m | impact err mean 2496.5 max 6796.5 m
+  target   0 group   0: RMSE    59.4 m, impact err   251.3 m (spread 3997.6), latency mean 2.64 / max 8.43 ms, start alt 70000 m
+  target   1 group   0: RMSE    56.0 m, impact err   336.0 m (spread 4686.7), latency mean 2.71 / max 9.62 ms, start alt 66514 m
+  target   2 group   0: RMSE    81.4 m, impact err  6796.5 m (spread 4452.1), latency mean 2.80 / max 10.47 ms, start alt 74159 m
+  target   3 group   0: RMSE    67.4 m, impact err  1342.8 m (spread 3442.1), latency mean 2.53 / max 8.83 ms, start alt 64696 m
+  target   4 group   0: RMSE    57.1 m, impact err   261.9 m (spread 5127.7), latency mean 2.74 / max 11.06 ms, start alt 79807 m
+  target   5 group   0: RMSE    75.9 m, impact err  5654.9 m (spread 3915.3), latency mean 2.71 / max 9.84 ms, start alt 63086 m
+  target   6 group   0: RMSE    56.7 m, impact err  1107.6 m (spread 3290.2), latency mean 2.64 / max 8.32 ms, start alt 62709 m
+  target   7 group   0: RMSE    51.1 m, impact err  2547.4 m (spread 3366.0), latency mean 2.58 / max 7.93 ms, start alt 74853 m
+  target   8 group   0: RMSE    42.1 m, impact err  1138.9 m (spread 3549.0), latency mean 2.51 / max 8.08 ms, start alt 74550 m
+  target   9 group   0: RMSE    40.0 m, impact err  5141.4 m (spread 3186.3), latency mean 2.54 / max 9.29 ms, start alt 74253 m
+  target  10 group   0: RMSE    94.1 m, impact err  3413.8 m (spread 4802.3), latency mean 2.71 / max 9.80 ms, start alt 72676 m
+  target  11 group   0: RMSE    54.1 m, impact err   774.5 m (spread 3646.1), latency mean 2.71 / max 9.70 ms, start alt 67409 m
+  target  12 group   0: RMSE    77.7 m, impact err  3686.8 m (spread 4403.5), latency mean 2.76 / max 10.16 ms, start alt 74045 m
+    K=13   frames  30/200  within  90.0%  p99   117.84 ms  FAIL
+[pf_track_mt] targets=12 ranks=16 ranks/target=16 groups=1 (targets/group 12..12) threads/rank=1 N=100000 steps=200/200 impact=aligned comm=blocking
+  total 4.866 s | predict 1.742 | weight 1.182 | resample 0.692 (646 x) | impact 1.281 | frame sync 0.002
+  comm 0.171 s max, 0.125 mean (weight 0.089, resample 0.049, impact 0.034; rebalance 0.051) | compute imbalance 1.009
+  frame mean 24.27 ms, p99 90.20 ms, max 94.40 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.8 max 48.9 m | impact err mean 220.1 max 410.8 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.02 / max 7.88 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   280.4 m (spread  687.7), latency mean 2.06 / max 8.57 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   152.2 m (spread  635.5), latency mean 2.10 / max 9.16 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   257.6 m (spread  519.9), latency mean 1.96 / max 7.79 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.8 m, impact err   258.8 m (spread  793.4), latency mean 2.15 / max 9.68 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.8 m, impact err    42.8 m (spread  614.3), latency mean 2.03 / max 8.41 ms, start alt 63086 m
+  target   6 group   0: RMSE    45.3 m, impact err   256.2 m (spread  486.1), latency mean 1.96 / max 7.18 ms, start alt 62709 m
+  target   7 group   0: RMSE    35.6 m, impact err   266.6 m (spread  507.0), latency mean 1.99 / max 7.47 ms, start alt 74853 m
+  target   8 group   0: RMSE    41.0 m, impact err   328.6 m (spread  604.6), latency mean 2.01 / max 8.31 ms, start alt 74550 m
+  target   9 group   0: RMSE    27.5 m, impact err    67.8 m (spread  515.0), latency mean 1.99 / max 8.05 ms, start alt 74253 m
+  target  10 group   0: RMSE    48.9 m, impact err   410.8 m (spread  593.3), latency mean 2.01 / max 8.66 ms, start alt 72676 m
+  target  11 group   0: RMSE    35.6 m, impact err   252.0 m (spread  505.7), latency mean 2.04 / max 8.30 ms, start alt 67409 m
+    K=12   frames 200/200  within 100.0%  p99    90.20 ms  pass
+  => mt_1e5_n1_c16_r16_aligned: K_max = 12 (12 per group x 1 groups; first fail at 13), 5 runs
+== phase aligned, N = 1e6 per target ==
+  -- mt_1e6_n2_c32_r1_aligned: 32 ranks x 1 threads, 32 group(s) of 1 rank(s)
+[pf_track_mt] targets=32 ranks=32 ranks/target=1 groups=32 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=aligned comm=blocking
+  total 1.558 s | predict 0.397 | weight 0.314 | resample 0.674 (82 x) | impact 0.000 | frame sync 0.483
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.068) | compute imbalance 1.178
+  frame mean 459.80 ms, p99 478.03 ms, max 478.03 ms, 0.0% within 100 ms | group imbalance 1.195
+  per target: pos RMSE mean 107.6 max 207.1 m | impact err mean 45768.7 max 109602.9 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 308.34 / max 372.72 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 361.02 / max 370.98 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 357.24 / max 368.39 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 359.39 / max 369.19 ms, start alt 64696 m
+  (targets 4..31: see --targets-csv)
+    K=32   frames   3/200  within   0.0%  p99   478.02 ms  FAIL
+  => mt_1e6_n2_c32_r1_aligned: K_max = 0 (0 per group x 32 groups; first fail at 32), 1 runs
+  -- mt_1e6_n2_c32_r4_aligned: 32 ranks x 1 threads, 8 group(s) of 4 rank(s)
+[pf_track_mt] targets=8 ranks=32 ranks/target=4 groups=8 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=aligned comm=blocking
+  total 0.387 s | predict 0.098 | weight 0.075 | resample 0.171 (22 x) | impact 0.000 | frame sync 0.123
+  comm 0.007 s max, 0.003 mean (weight 0.005, resample 0.005, impact 0.000; rebalance 0.022) | compute imbalance 1.154
+  frame mean 114.27 ms, p99 116.47 ms, max 116.47 ms, 0.0% within 100 ms | group imbalance 1.156
+  per target: pos RMSE mean 121.8 max 207.1 m | impact err mean 48392.0 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 75.84 / max 90.31 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 95.37 / max 96.38 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 95.03 / max 96.22 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 90.07 / max 91.35 ms, start alt 64696 m
+  target   4 group   4: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 114.27 / max 116.47 ms, start alt 79807 m
+  target   5 group   5: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 94.62 / max 115.82 ms, start alt 63086 m
+  target   6 group   6: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 113.01 / max 115.89 ms, start alt 62709 m
+  target   7 group   7: RMSE   100.0 m, impact err 35255.8 m (spread    0.0), latency mean 113.24 / max 115.62 ms, start alt 74853 m
+    K=8    frames   3/200  within   0.0%  p99   116.47 ms  FAIL
+  => mt_1e6_n2_c32_r4_aligned: K_max = 0 (0 per group x 8 groups; first fail at 8), 1 runs
+  -- mt_1e6_n2_c32_r16_aligned: 32 ranks x 1 threads, 2 group(s) of 16 rank(s)
+[pf_track_mt] targets=2 ranks=32 ranks/target=16 groups=2 (targets/group 1..1) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 3.971 s | predict 1.648 | weight 1.203 | resample 0.716 (93 x) | impact 0.128 | frame sync 0.966
+  comm 0.108 s max, 0.072 mean (weight 0.088, resample 0.053, impact 0.005; rebalance 0.092) | compute imbalance 1.118
+  frame mean 19.77 ms, p99 31.10 ms, max 36.14 ms, 100.0% within 100 ms | group imbalance 1.167
+  per target: pos RMSE mean 37.8 max 38.0 m | impact err mean 123.4 max 178.7 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 15.02 / max 27.77 ms, start alt 70000 m
+  target   1 group   1: RMSE    37.6 m, impact err   178.7 m (spread  426.8), latency mean 18.33 / max 36.14 ms, start alt 66514 m
+    K=2    frames 200/200  within 100.0%  p99    31.10 ms  pass
+[pf_track_mt] targets=6 ranks=32 ranks/target=16 groups=2 (targets/group 3..3) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 11.419 s | predict 4.964 | weight 3.700 | resample 2.062 (279 x) | impact 0.374 | frame sync 2.186
+  comm 0.408 s max, 0.277 mean (weight 0.243, resample 0.173, impact 0.011; rebalance 0.267) | compute imbalance 1.109
+  frame mean 56.89 ms, p99 92.12 ms, max 93.84 ms, 100.0% within 100 ms | group imbalance 1.124
+  per target: pos RMSE mean 38.9 max 42.9 m | impact err mean 147.4 max 266.6 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 15.22 / max 29.71 ms, start alt 70000 m
+  target   1 group   1: RMSE    37.6 m, impact err   178.7 m (spread  426.8), latency mean 18.48 / max 36.25 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   118.9 m (spread  491.4), latency mean 15.43 / max 30.22 ms, start alt 74159 m
+  target   3 group   1: RMSE    38.1 m, impact err   266.6 m (spread  316.7), latency mean 17.97 / max 35.83 ms, start alt 64696 m
+  target   4 group   0: RMSE    36.0 m, impact err   185.4 m (spread  623.8), latency mean 15.51 / max 30.83 ms, start alt 79807 m
+  target   5 group   1: RMSE    42.9 m, impact err    66.5 m (spread  361.3), latency mean 18.52 / max 36.45 ms, start alt 63086 m
+    K=6    frames 200/200  within 100.0%  p99    92.12 ms  pass
+[pf_track_mt] targets=8 ranks=32 ranks/target=16 groups=2 (targets/group 4..4) threads/rank=1 N=1000000 steps=3/200 impact=aligned comm=blocking
+  total 0.388 s | predict 0.099 | weight 0.078 | resample 0.169 (22 x) | impact 0.000 | frame sync 0.076
+  comm 0.026 s max, 0.017 mean (weight 0.011, resample 0.015, impact 0.000; rebalance 0.026) | compute imbalance 1.126
+  frame mean 114.23 ms, p99 122.10 ms, max 122.10 ms, 0.0% within 100 ms | group imbalance 1.109
+  per target: pos RMSE mean 121.8 max 207.1 m | impact err mean 48392.0 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 20.67 / max 25.64 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 30.76 / max 33.54 ms, start alt 66514 m
+  target   2 group   0: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 23.73 / max 23.87 ms, start alt 74159 m
+  target   3 group   1: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 29.29 / max 29.42 ms, start alt 64696 m
+  target   4 group   0: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 23.80 / max 24.12 ms, start alt 79807 m
+  target   5 group   1: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 24.70 / max 29.96 ms, start alt 63086 m
+  target   6 group   0: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 23.52 / max 23.76 ms, start alt 62709 m
+  target   7 group   1: RMSE   100.0 m, impact err 35255.8 m (spread    0.0), latency mean 29.73 / max 30.03 ms, start alt 74853 m
+    K=8    frames   3/200  within   0.0%  p99   122.10 ms  FAIL
+  => mt_1e6_n2_c32_r16_aligned: K_max = 6 (3 per group x 2 groups; first fail at 8), 3 runs
+  -- mt_1e6_n2_c32_r32_aligned: 32 ranks x 1 threads, 1 group(s) of 32 rank(s)
+[pf_track_mt] targets=1 ranks=32 ranks/target=32 groups=1 (targets/group 1..1) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 1.836 s | predict 0.822 | weight 0.684 | resample 0.360 (46 x) | impact 0.071 | frame sync 0.058
+  comm 0.336 s max, 0.199 mean (weight 0.229, resample 0.089, impact 0.018; rebalance 0.077) | compute imbalance 1.095
+  frame mean 9.13 ms, p99 17.47 ms, max 19.82 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.0 max 38.0 m | impact err mean 72.8 max 72.8 m
+  target   0 group   0: RMSE    38.0 m, impact err    72.8 m (spread  438.6), latency mean 9.13 / max 19.82 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99    17.47 ms  pass
+[pf_track_mt] targets=4 ranks=32 ranks/target=32 groups=1 (targets/group 4..4) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 7.341 s | predict 3.307 | weight 2.911 | resample 1.420 (183 x) | impact 0.282 | frame sync 0.044
+  comm 1.492 s max, 0.926 mean (weight 1.094, resample 0.339, impact 0.067; rebalance 0.311) | compute imbalance 1.108
+  frame mean 36.59 ms, p99 59.76 ms, max 68.27 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.6 max 40.8 m | impact err mean 162.7 max 268.9 m
+  target   0 group   0: RMSE    38.0 m, impact err    72.8 m (spread  438.6), latency mean 9.21 / max 21.37 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.5 m, impact err   179.4 m (spread  425.4), latency mean 9.34 / max 18.15 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   129.8 m (spread  490.4), latency mean 9.47 / max 19.30 ms, start alt 74159 m
+  target   3 group   0: RMSE    38.1 m, impact err   268.9 m (spread  321.3), latency mean 9.10 / max 17.76 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    59.76 ms  pass
+[pf_track_mt] targets=6 ranks=32 ranks/target=32 groups=1 (targets/group 6..6) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 11.085 s | predict 4.946 | weight 4.406 | resample 2.133 (274 x) | impact 0.434 | frame sync 0.044
+  comm 2.274 s max, 1.421 mean (weight 1.671, resample 0.508, impact 0.101; rebalance 0.459) | compute imbalance 1.097
+  frame mean 55.26 ms, p99 84.36 ms, max 103.00 ms, 99.5% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.9 max 43.1 m | impact err mean 156.7 max 268.9 m
+  target   0 group   0: RMSE    38.0 m, impact err    72.8 m (spread  438.6), latency mean 9.29 / max 25.73 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.5 m, impact err   179.4 m (spread  425.4), latency mean 9.40 / max 18.43 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   129.8 m (spread  490.4), latency mean 9.53 / max 19.07 ms, start alt 74159 m
+  target   3 group   0: RMSE    38.1 m, impact err   268.9 m (spread  321.3), latency mean 9.14 / max 17.99 ms, start alt 64696 m
+  target   4 group   0: RMSE    36.1 m, impact err   181.9 m (spread  616.6), latency mean 9.57 / max 18.80 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.1 m, impact err   107.6 m (spread  340.8), latency mean 9.24 / max 19.26 ms, start alt 63086 m
+    K=6    frames 200/200  within  99.5%  p99    84.36 ms  pass
+[pf_track_mt] targets=7 ranks=32 ranks/target=32 groups=1 (targets/group 7..7) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 12.931 s | predict 5.799 | weight 5.115 | resample 2.533 (327 x) | impact 0.491 | frame sync 0.054
+  comm 2.610 s max, 1.625 mean (weight 1.908, resample 0.597, impact 0.116; rebalance 0.545) | compute imbalance 1.101
+  frame mean 64.46 ms, p99 96.04 ms, max 114.56 ms, 99.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.3 max 43.1 m | impact err mean 153.7 max 268.9 m
+  target   0 group   0: RMSE    38.0 m, impact err    72.8 m (spread  438.6), latency mean 9.25 / max 24.63 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.5 m, impact err   179.4 m (spread  425.4), latency mean 9.39 / max 18.42 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   129.8 m (spread  490.4), latency mean 9.50 / max 19.47 ms, start alt 74159 m
+  target   3 group   0: RMSE    38.1 m, impact err   268.9 m (spread  321.3), latency mean 9.13 / max 18.96 ms, start alt 64696 m
+  target   4 group   0: RMSE    36.1 m, impact err   181.9 m (spread  616.6), latency mean 9.52 / max 18.96 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.1 m, impact err   107.6 m (spread  340.8), latency mean 9.21 / max 19.00 ms, start alt 63086 m
+  target   6 group   0: RMSE    41.5 m, impact err   135.4 m (spread  305.2), latency mean 9.52 / max 18.26 ms, start alt 62709 m
+    K=7    frames 200/200  within  99.0%  p99    96.04 ms  pass
+[pf_track_mt] targets=8 ranks=32 ranks/target=32 groups=1 (targets/group 8..8) threads/rank=1 N=1000000 steps=3/200 impact=aligned comm=blocking
+  total 0.391 s | predict 0.102 | weight 0.109 | resample 0.175 (22 x) | impact 0.000 | frame sync 0.003
+  comm 0.101 s max, 0.066 mean (weight 0.054, resample 0.047, impact 0.000; rebalance 0.044) | compute imbalance 1.122
+  frame mean 117.46 ms, p99 133.93 ms, max 133.93 ms, 0.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 121.8 max 207.1 m | impact err mean 48392.0 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 16.25 / max 26.78 ms, start alt 70000 m
+  target   1 group   0: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 15.25 / max 16.58 ms, start alt 66514 m
+  target   2 group   0: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 14.95 / max 15.27 ms, start alt 74159 m
+  target   3 group   0: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 14.73 / max 14.98 ms, start alt 64696 m
+  target   4 group   0: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 14.67 / max 14.90 ms, start alt 79807 m
+  target   5 group   0: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 13.02 / max 16.28 ms, start alt 63086 m
+  target   6 group   0: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 14.68 / max 14.73 ms, start alt 62709 m
+  target   7 group   0: RMSE   100.0 m, impact err 35255.8 m (spread    0.0), latency mean 14.55 / max 14.68 ms, start alt 74853 m
+    K=8    frames   3/200  within   0.0%  p99   133.93 ms  FAIL
+  => mt_1e6_n2_c32_r32_aligned: K_max = 7 (7 per group x 1 groups; first fail at 8), 5 runs
+  -- mt_1e6_n2_c16_r1_aligned: 16 ranks x 1 threads, 16 group(s) of 1 rank(s)
+[pf_track_mt] targets=16 ranks=16 ranks/target=1 groups=16 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=aligned comm=blocking
+  total 1.389 s | predict 0.381 | weight 0.266 | resample 0.577 (41 x) | impact 0.000 | frame sync 0.329
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.037) | compute imbalance 1.135
+  frame mean 407.31 ms, p99 417.14 ms, max 417.14 ms, 0.0% within 100 ms | group imbalance 1.156
+  per target: pos RMSE mean 111.9 max 207.1 m | impact err mean 41891.2 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 306.13 / max 367.45 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 360.30 / max 370.05 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 355.81 / max 366.69 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 358.13 / max 366.78 ms, start alt 64696 m
+  target   4 group   4: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 359.94 / max 365.44 ms, start alt 79807 m
+  target   5 group   5: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 303.40 / max 358.52 ms, start alt 63086 m
+  target   6 group   6: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 356.95 / max 363.83 ms, start alt 62709 m
+  target   7 group   7: RMSE   100.0 m, impact err 35255.8 m (spread    0.0), latency mean 357.07 / max 363.05 ms, start alt 74853 m
+  target   8 group   8: RMSE    93.1 m, impact err 55009.8 m (spread    0.0), latency mean 341.04 / max 417.14 ms, start alt 74550 m
+  target   9 group   9: RMSE    29.7 m, impact err 40196.8 m (spread    0.0), latency mean 336.98 / max 416.33 ms, start alt 74253 m
+  target  10 group  10: RMSE    89.3 m, impact err 53695.2 m (spread    0.0), latency mean 339.42 / max 415.62 ms, start alt 72676 m
+  target  11 group  11: RMSE    97.0 m, impact err 32476.4 m (spread    0.0), latency mean 401.18 / max 410.18 ms, start alt 67409 m
+  target  12 group  12: RMSE   160.7 m, impact err  3988.8 m (spread    0.0), latency mean 344.77 / max 413.97 ms, start alt 74045 m
+  target  13 group  13: RMSE    52.0 m, impact err 40421.3 m (spread    0.0), latency mean 405.23 / max 414.60 ms, start alt 61955 m
+  target  14 group  14: RMSE   127.7 m, impact err 34468.5 m (spread    0.0), latency mean 338.14 / max 412.81 ms, start alt 62980 m
+  target  15 group  15: RMSE   166.6 m, impact err 22866.3 m (spread    0.0), latency mean 407.07 / max 416.42 ms, start alt 66322 m
+    K=16   frames   3/200  within   0.0%  p99   417.14 ms  FAIL
+  => mt_1e6_n2_c16_r1_aligned: K_max = 0 (0 per group x 16 groups; first fail at 16), 1 runs
+  -- mt_1e6_n2_c16_r4_aligned: 16 ranks x 1 threads, 4 group(s) of 4 rank(s)
+[pf_track_mt] targets=4 ranks=16 ranks/target=4 groups=4 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=aligned comm=blocking
+  total 0.346 s | predict 0.098 | weight 0.068 | resample 0.145 (11 x) | impact 0.000 | frame sync 0.084
+  comm 0.006 s max, 0.003 mean (weight 0.005, resample 0.002, impact 0.000; rebalance 0.012) | compute imbalance 1.107
+  frame mean 101.55 ms, p99 102.37 ms, max 102.37 ms, 0.0% within 100 ms | group imbalance 1.108
+  per target: pos RMSE mean 141.0 max 207.1 m | impact err mean 51210.3 max 85862.2 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 74.94 / max 90.17 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 89.88 / max 92.08 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 101.31 / max 101.71 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 101.52 / max 102.36 ms, start alt 64696 m
+    K=4    frames   3/200  within   0.0%  p99   102.36 ms  FAIL
+  => mt_1e6_n2_c16_r4_aligned: K_max = 0 (0 per group x 4 groups; first fail at 4), 1 runs
+  -- mt_1e6_n2_c16_r16_aligned: 16 ranks x 1 threads, 1 group(s) of 16 rank(s)
+[pf_track_mt] targets=1 ranks=16 ranks/target=16 groups=1 (targets/group 1..1) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 3.359 s | predict 1.584 | weight 1.240 | resample 0.560 (46 x) | impact 0.127 | frame sync 0.057
+  comm 0.406 s max, 0.243 mean (weight 0.329, resample 0.059, impact 0.021; rebalance 0.064) | compute imbalance 1.065
+  frame mean 16.73 ms, p99 27.13 ms, max 30.87 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.0 max 38.0 m | impact err mean 68.0 max 68.0 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 16.73 / max 30.87 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99    27.12 ms  pass
+[pf_track_mt] targets=3 ranks=16 ranks/target=16 groups=1 (targets/group 3..3) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 10.167 s | predict 4.799 | weight 3.847 | resample 1.744 (141 x) | impact 0.403 | frame sync 0.056
+  comm 1.368 s max, 0.833 mean (weight 1.121, resample 0.187, impact 0.066; rebalance 0.207) | compute imbalance 1.075
+  frame mean 50.67 ms, p99 80.84 ms, max 85.42 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.8 max 40.8 m | impact err mean 121.9 max 178.7 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 16.84 / max 31.05 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.6 m, impact err   178.7 m (spread  426.8), latency mean 17.02 / max 31.94 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   118.9 m (spread  491.4), latency mean 17.19 / max 33.69 ms, start alt 74159 m
+    K=3    frames 200/200  within 100.0%  p99    80.84 ms  pass
+[pf_track_mt] targets=4 ranks=16 ranks/target=16 groups=1 (targets/group 4..4) threads/rank=1 N=1000000 steps=4/200 impact=aligned comm=blocking
+  total 0.447 s | predict 0.128 | weight 0.117 | resample 0.192 (15 x) | impact 0.000 | frame sync 0.005
+  comm 0.070 s max, 0.047 mean (weight 0.044, resample 0.027, impact 0.000; rebalance 0.030) | compute imbalance 1.077
+  frame mean 102.14 ms, p99 110.60 ms, max 110.60 ms, 25.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 130.7 max 191.9 m | impact err mean 51210.3 max 85862.2 m
+  target   0 group   0: RMSE   100.3 m, impact err 34927.8 m (spread    0.0), latency mean 24.05 / max 31.65 ms, start alt 70000 m
+  target   1 group   0: RMSE    80.3 m, impact err 49275.9 m (spread    0.0), latency mean 25.76 / max 26.16 ms, start alt 66514 m
+  target   2 group   0: RMSE   191.9 m, impact err 85862.2 m (spread    0.0), latency mean 26.49 / max 27.09 ms, start alt 74159 m
+  target   3 group   0: RMSE   150.4 m, impact err 34775.4 m (spread    0.0), latency mean 25.96 / max 26.32 ms, start alt 64696 m
+    K=4    frames   4/200  within  25.0%  p99   110.60 ms  FAIL
+  => mt_1e6_n2_c16_r16_aligned: K_max = 3 (3 per group x 1 groups; first fail at 4), 3 runs
+  -- mt_1e6_n1_c16_r1_aligned: 16 ranks x 1 threads, 16 group(s) of 1 rank(s)
+[pf_track_mt] targets=16 ranks=16 ranks/target=1 groups=16 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=aligned comm=blocking
+  total 1.296 s | predict 0.353 | weight 0.254 | resample 0.535 (41 x) | impact 0.000 | frame sync 0.216
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.041) | compute imbalance 1.083
+  frame mean 381.57 ms, p99 389.22 ms, max 389.22 ms, 0.0% within 100 ms | group imbalance 1.107
+  per target: pos RMSE mean 111.9 max 207.1 m | impact err mean 41891.2 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 309.90 / max 377.05 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 362.26 / max 375.28 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 357.89 / max 372.19 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 362.39 / max 376.23 ms, start alt 64696 m
+  target   4 group   4: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 378.74 / max 387.41 ms, start alt 79807 m
+  target   5 group   5: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 320.93 / max 383.05 ms, start alt 63086 m
+  target   6 group   6: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 379.16 / max 389.21 ms, start alt 62709 m
+  target   7 group   7: RMSE   100.0 m, impact err 35255.8 m (spread    0.0), latency mean 379.26 / max 388.35 ms, start alt 74853 m
+  target   8 group   8: RMSE    93.1 m, impact err 55009.8 m (spread    0.0), latency mean 324.06 / max 388.81 ms, start alt 74550 m
+  target   9 group   9: RMSE    29.7 m, impact err 40196.8 m (spread    0.0), latency mean 322.81 / max 387.87 ms, start alt 74253 m
+  target  10 group  10: RMSE    89.3 m, impact err 53695.2 m (spread    0.0), latency mean 322.86 / max 386.94 ms, start alt 72676 m
+  target  11 group  11: RMSE    97.0 m, impact err 32476.4 m (spread    0.0), latency mean 378.70 / max 387.30 ms, start alt 67409 m
+  target  12 group  12: RMSE   160.7 m, impact err  3988.8 m (spread    0.0), latency mean 310.60 / max 377.67 ms, start alt 74045 m
+  target  13 group  13: RMSE    52.0 m, impact err 40421.3 m (spread    0.0), latency mean 362.53 / max 376.31 ms, start alt 61955 m
+  target  14 group  14: RMSE   127.7 m, impact err 34468.5 m (spread    0.0), latency mean 310.45 / max 377.31 ms, start alt 62980 m
+  target  15 group  15: RMSE   166.6 m, impact err 22866.3 m (spread    0.0), latency mean 363.16 / max 377.45 ms, start alt 66322 m
+    K=16   frames   3/200  within   0.0%  p99   389.22 ms  FAIL
+  => mt_1e6_n1_c16_r1_aligned: K_max = 0 (0 per group x 16 groups; first fail at 16), 1 runs
+  -- mt_1e6_n1_c16_r4_aligned: 16 ranks x 1 threads, 4 group(s) of 4 rank(s)
+[pf_track_mt] targets=4 ranks=16 ranks/target=4 groups=4 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=aligned comm=blocking
+  total 0.389 s | predict 0.097 | weight 0.074 | resample 0.173 (11 x) | impact 0.000 | frame sync 0.056
+  comm 0.011 s max, 0.005 mean (weight 0.003, resample 0.008, impact 0.000; rebalance 0.023) | compute imbalance 1.044
+  frame mean 115.07 ms, p99 117.74 ms, max 117.74 ms, 0.0% within 100 ms | group imbalance 1.056
+  per target: pos RMSE mean 141.0 max 207.1 m | impact err mean 51210.3 max 85862.2 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 97.13 / max 117.73 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 114.05 / max 116.00 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 113.45 / max 115.56 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 113.35 / max 115.71 ms, start alt 64696 m
+    K=4    frames   3/200  within   0.0%  p99   117.74 ms  FAIL
+  => mt_1e6_n1_c16_r4_aligned: K_max = 0 (0 per group x 4 groups; first fail at 4), 1 runs
+  -- mt_1e6_n1_c16_r16_aligned: 16 ranks x 1 threads, 1 group(s) of 16 rank(s)
+[pf_track_mt] targets=1 ranks=16 ranks/target=16 groups=1 (targets/group 1..1) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 3.050 s | predict 1.446 | weight 0.984 | resample 0.516 (46 x) | impact 0.113 | frame sync 0.010
+  comm 0.121 s max, 0.077 mean (weight 0.068, resample 0.051, impact 0.005; rebalance 0.055) | compute imbalance 1.019
+  frame mean 15.20 ms, p99 24.44 ms, max 28.50 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.0 max 38.0 m | impact err mean 68.0 max 68.0 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 15.20 / max 28.50 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99    24.44 ms  pass
+[pf_track_mt] targets=4 ranks=16 ranks/target=16 groups=1 (targets/group 4..4) threads/rank=1 N=1000000 steps=3/200 impact=aligned comm=blocking
+  total 0.384 s | predict 0.099 | weight 0.076 | resample 0.168 (11 x) | impact 0.000 | frame sync 0.001
+  comm 0.018 s max, 0.015 mean (weight 0.007, resample 0.011, impact 0.000; rebalance 0.026) | compute imbalance 1.009
+  frame mean 113.29 ms, p99 120.00 ms, max 120.00 ms, 0.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 141.0 max 207.1 m | impact err mean 51210.3 max 85862.2 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 25.05 / max 31.30 ms, start alt 70000 m
+  target   1 group   0: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 29.34 / max 29.54 ms, start alt 66514 m
+  target   2 group   0: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 29.83 / max 30.43 ms, start alt 74159 m
+  target   3 group   0: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 29.26 / max 29.57 ms, start alt 64696 m
+    K=4    frames   3/200  within   0.0%  p99   120.00 ms  FAIL
+[pf_track_mt] targets=2 ranks=16 ranks/target=16 groups=1 (targets/group 2..2) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 6.103 s | predict 2.905 | weight 1.948 | resample 1.060 (93 x) | impact 0.226 | frame sync 0.010
+  comm 0.234 s max, 0.144 mean (weight 0.120, resample 0.109, impact 0.008; rebalance 0.125) | compute imbalance 1.015
+  frame mean 30.41 ms, p99 47.42 ms, max 49.32 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 37.8 max 38.0 m | impact err mean 123.4 max 178.7 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 15.22 / max 28.75 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.6 m, impact err   178.7 m (spread  426.8), latency mean 15.23 / max 28.78 ms, start alt 66514 m
+    K=2    frames 200/200  within 100.0%  p99    47.42 ms  pass
+[pf_track_mt] targets=3 ranks=16 ranks/target=16 groups=1 (targets/group 3..3) threads/rank=1 N=1000000 steps=200/200 impact=aligned comm=blocking
+  total 11.124 s | predict 4.875 | weight 3.790 | resample 2.091 (141 x) | impact 0.393 | frame sync 0.015
+  comm 0.406 s max, 0.368 mean (weight 0.334, resample 0.080, impact 0.010; rebalance 0.278) | compute imbalance 1.011
+  frame mean 55.45 ms, p99 90.21 ms, max 93.53 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.8 max 40.8 m | impact err mean 121.9 max 178.7 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 18.38 / max 34.69 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.6 m, impact err   178.7 m (spread  426.8), latency mean 18.52 / max 36.03 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   118.9 m (spread  491.4), latency mean 18.65 / max 37.03 ms, start alt 74159 m
+    K=3    frames 200/200  within 100.0%  p99    90.21 ms  pass
+  => mt_1e6_n1_c16_r16_aligned: K_max = 3 (3 per group x 1 groups; first fail at 4), 4 runs
+== phase staggered, N = 1e5 per target ==
+  -- mt_1e5_n2_c32_r1_staggered: 32 ranks x 1 threads, 32 group(s) of 1 rank(s)
+[pf_track_mt] targets=32 ranks=32 ranks/target=1 groups=32 (targets/group 1..1) threads/rank=1 N=100000 steps=3/200 impact=staggered comm=blocking
+  total 0.496 s | predict 0.041 | weight 0.029 | resample 0.068 (84 x) | impact 0.126 | frame sync 0.392
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.008) | compute imbalance 1.691
+  frame mean 158.87 ms, p99 169.60 ms, max 169.60 ms, 0.0% within 100 ms | group imbalance 3.330
+  per target: pos RMSE mean 108.2 max 206.2 m | impact err mean 36302.7 max 109602.9 m
+  target   0 group   0: RMSE   107.0 m, impact err 34927.8 m (spread    0.0), latency mean 29.74 / max 35.64 ms, start alt 70000 m
+  target   1 group   1: RMSE    88.5 m, impact err 49275.9 m (spread    0.0), latency mean 34.90 / max 35.60 ms, start alt 66514 m
+  target   2 group   2: RMSE   206.2 m, impact err 85862.2 m (spread    0.0), latency mean 34.91 / max 35.53 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.5 m, impact err 34775.4 m (spread    0.0), latency mean 34.75 / max 35.58 ms, start alt 64696 m
+  (targets 4..31: see --targets-csv)
+    K=32   frames   3/200  within   0.0%  p99   169.60 ms  FAIL
+  => mt_1e5_n2_c32_r1_staggered: K_max = 0 (0 per group x 32 groups; first fail at 32), 1 runs
+  -- mt_1e5_n2_c32_r4_staggered: 32 ranks x 1 threads, 8 group(s) of 4 rank(s)
+[pf_track_mt] targets=8 ranks=32 ranks/target=4 groups=8 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 4.962 s | predict 0.727 | weight 0.439 | resample 0.296 (433 x) | impact 0.592 | frame sync 3.444
+  comm 0.030 s max, 0.011 mean (weight 0.024, resample 0.005, impact 0.002; rebalance 0.017) | compute imbalance 1.158
+  frame mean 24.76 ms, p99 40.02 ms, max 42.98 ms, 100.0% within 100 ms | group imbalance 2.788
+  per target: pos RMSE mean 40.5 max 45.5 m | impact err mean 202.4 max 325.0 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.79 / max 30.53 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 7.99 / max 30.64 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 8.18 / max 36.61 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 7.58 / max 29.11 ms, start alt 64696 m
+  target   4 group   4: RMSE    37.9 m, impact err   299.9 m (spread  836.4), latency mean 10.00 / max 42.98 ms, start alt 79807 m
+  target   5 group   5: RMSE    43.9 m, impact err   231.3 m (spread  670.2), latency mean 9.38 / max 39.13 ms, start alt 63086 m
+  target   6 group   6: RMSE    45.5 m, impact err   126.9 m (spread  531.9), latency mean 9.05 / max 31.20 ms, start alt 62709 m
+  target   7 group   7: RMSE    35.3 m, impact err   185.2 m (spread  491.2), latency mean 9.16 / max 37.57 ms, start alt 74853 m
+    K=8    frames 200/200  within 100.0%  p99    40.02 ms  pass
+[pf_track_mt] targets=16 ranks=32 ranks/target=4 groups=8 (targets/group 2..2) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 7.166 s | predict 1.388 | weight 0.876 | resample 0.552 (868 x) | impact 1.093 | frame sync 4.069
+  comm 0.067 s max, 0.028 mean (weight 0.059, resample 0.009, impact 0.004; rebalance 0.033) | compute imbalance 1.120
+  frame mean 35.77 ms, p99 49.30 ms, max 50.12 ms, 100.0% within 100 ms | group imbalance 2.100
+  per target: pos RMSE mean 39.8 max 53.1 m | impact err mean 218.9 max 382.3 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.78 / max 30.56 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 8.14 / max 30.44 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 8.16 / max 36.63 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 7.58 / max 29.17 ms, start alt 64696 m
+  target   4 group   4: RMSE    37.9 m, impact err   299.9 m (spread  836.4), latency mean 10.01 / max 42.81 ms, start alt 79807 m
+  target   5 group   5: RMSE    43.9 m, impact err   231.3 m (spread  670.2), latency mean 9.49 / max 38.97 ms, start alt 63086 m
+  target   6 group   6: RMSE    45.5 m, impact err   126.9 m (spread  531.9), latency mean 9.09 / max 31.44 ms, start alt 62709 m
+  target   7 group   7: RMSE    35.3 m, impact err   185.2 m (spread  491.2), latency mean 9.24 / max 37.59 ms, start alt 74853 m
+  target   8 group   0: RMSE    40.6 m, impact err   197.4 m (spread  698.1), latency mean 7.80 / max 32.24 ms, start alt 74550 m
+  target   9 group   1: RMSE    27.7 m, impact err   382.3 m (spread  585.1), latency mean 7.92 / max 31.76 ms, start alt 74253 m
+  target  10 group   2: RMSE    48.5 m, impact err   353.5 m (spread  596.9), latency mean 7.83 / max 33.29 ms, start alt 72676 m
+  target  11 group   3: RMSE    35.6 m, impact err   312.0 m (spread  494.1), latency mean 7.89 / max 32.37 ms, start alt 67409 m
+  target  12 group   4: RMSE    45.3 m, impact err    71.8 m (spread  828.1), latency mean 9.14 / max 38.20 ms, start alt 74045 m
+  target  13 group   5: RMSE    30.3 m, impact err   249.5 m (spread  557.0), latency mean 9.01 / max 36.17 ms, start alt 61955 m
+  target  14 group   6: RMSE    32.5 m, impact err    73.2 m (spread  390.7), latency mean 8.53 / max 31.67 ms, start alt 62980 m
+  target  15 group   7: RMSE    53.1 m, impact err   243.8 m (spread  625.4), latency mean 9.14 / max 38.74 ms, start alt 66322 m
+    K=16   frames 200/200  within 100.0%  p99    49.30 ms  pass
+[pf_track_mt] targets=32 ranks=32 ranks/target=4 groups=8 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 10.676 s | predict 2.710 | weight 1.799 | resample 1.067 (1788 x) | impact 2.141 | frame sync 4.325
+  comm 0.158 s max, 0.050 mean (weight 0.136, resample 0.015, impact 0.010; rebalance 0.053) | compute imbalance 1.101
+  frame mean 53.26 ms, p99 68.74 ms, max 73.67 ms, 100.0% within 100 ms | group imbalance 1.550
+  per target: pos RMSE mean 40.0 max 53.1 m | impact err mean 241.2 max 833.1 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.89 / max 30.78 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 8.06 / max 30.39 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 8.24 / max 36.66 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 7.63 / max 29.22 ms, start alt 64696 m
+  (targets 4..31: see --targets-csv)
+    K=32   frames 200/200  within 100.0%  p99    68.74 ms  pass
+[pf_track_mt] targets=40 ranks=32 ranks/target=4 groups=8 (targets/group 5..5) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 12.378 s | predict 3.375 | weight 2.246 | resample 1.320 (2219 x) | impact 2.677 | frame sync 4.446
+  comm 0.198 s max, 0.061 mean (weight 0.169, resample 0.019, impact 0.013; rebalance 0.064) | compute imbalance 1.102
+  frame mean 61.75 ms, p99 78.85 ms, max 85.48 ms, 100.0% within 100 ms | group imbalance 1.437
+  per target: pos RMSE mean 40.0 max 54.8 m | impact err mean 243.5 max 833.1 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.86 / max 31.32 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 8.09 / max 30.32 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 8.25 / max 37.41 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 7.69 / max 29.54 ms, start alt 64696 m
+  (targets 4..39: see --targets-csv)
+    K=40   frames 200/200  within 100.0%  p99    78.85 ms  pass
+[pf_track_mt] targets=48 ranks=32 ranks/target=4 groups=8 (targets/group 6..6) threads/rank=1 N=100000 steps=6/200 impact=staggered comm=blocking
+  total 0.626 s | predict 0.122 | weight 0.084 | resample 0.129 (204 x) | impact 0.119 | frame sync 0.254
+  comm 0.014 s max, 0.005 mean (weight 0.009, resample 0.005, impact 0.001; rebalance 0.010) | compute imbalance 1.144
+  frame mean 99.75 ms, p99 112.41 ms, max 112.41 ms, 50.0% within 100 ms | group imbalance 1.539
+  per target: pos RMSE mean 89.2 max 157.6 m | impact err mean 22989.0 max 95108.0 m
+  target   0 group   0: RMSE    94.8 m, impact err 34927.8 m (spread    0.0), latency mean 7.59 / max 9.64 ms, start alt 70000 m
+  target   1 group   1: RMSE    79.2 m, impact err 49275.9 m (spread    0.0), latency mean 8.39 / max 9.81 ms, start alt 66514 m
+  target   2 group   2: RMSE   157.6 m, impact err 85862.2 m (spread    0.0), latency mean 8.49 / max 9.89 ms, start alt 74159 m
+  target   3 group   3: RMSE   128.3 m, impact err 34775.4 m (spread    0.0), latency mean 7.61 / max 9.80 ms, start alt 64696 m
+  (targets 4..47: see --targets-csv)
+    K=48   frames   6/200  within  50.0%  p99   112.41 ms  FAIL
+  => mt_1e5_n2_c32_r4_staggered: K_max = 40 (5 per group x 8 groups; first fail at 48), 5 runs
+  -- mt_1e5_n2_c32_r16_staggered: 32 ranks x 1 threads, 2 group(s) of 16 rank(s)
+[pf_track_mt] targets=2 ranks=32 ranks/target=16 groups=2 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 0.602 s | predict 0.164 | weight 0.113 | resample 0.072 (107 x) | impact 0.123 | frame sync 0.198
+  comm 0.014 s max, 0.011 mean (weight 0.008, resample 0.003, impact 0.003; rebalance 0.002) | compute imbalance 1.088
+  frame mean 2.99 ms, p99 8.38 ms, max 8.76 ms, 100.0% within 100 ms | group imbalance 1.259
+  per target: pos RMSE mean 40.3 max 40.9 m | impact err mean 172.1 max 277.3 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.03 / max 7.86 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.35 / max 8.76 ms, start alt 66514 m
+    K=2    frames 200/200  within 100.0%  p99     8.38 ms  pass
+[pf_track_mt] targets=8 ranks=32 ranks/target=16 groups=2 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 2.238 s | predict 0.656 | weight 0.453 | resample 0.290 (434 x) | impact 0.464 | frame sync 0.598
+  comm 0.057 s max, 0.047 mean (weight 0.034, resample 0.016, impact 0.011; rebalance 0.024) | compute imbalance 1.074
+  frame mean 11.13 ms, p99 15.84 ms, max 17.32 ms, 100.0% within 100 ms | group imbalance 1.266
+  per target: pos RMSE mean 40.5 max 45.3 m | impact err mean 182.8 max 277.3 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.02 / max 7.96 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.37 / max 9.06 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.09 / max 9.53 ms, start alt 74159 m
+  target   3 group   1: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.25 / max 8.70 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.8 m, impact err   270.8 m (spread  811.5), latency mean 2.15 / max 9.43 ms, start alt 79807 m
+  target   5 group   1: RMSE    43.8 m, impact err   195.1 m (spread  649.9), latency mean 2.35 / max 9.76 ms, start alt 63086 m
+  target   6 group   0: RMSE    45.3 m, impact err    89.6 m (spread  497.7), latency mean 1.95 / max 6.86 ms, start alt 62709 m
+  target   7 group   1: RMSE    35.6 m, impact err   182.7 m (spread  526.5), latency mean 2.31 / max 9.39 ms, start alt 74853 m
+    K=8    frames 200/200  within 100.0%  p99    15.84 ms  pass
+[pf_track_mt] targets=32 ranks=32 ranks/target=16 groups=2 (targets/group 16..16) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 8.989 s | predict 2.625 | weight 1.826 | resample 1.228 (1787 x) | impact 1.947 | frame sync 2.419
+  comm 0.246 s max, 0.203 mean (weight 0.146, resample 0.072, impact 0.043; rebalance 0.119) | compute imbalance 1.077
+  frame mean 44.81 ms, p99 59.24 ms, max 70.91 ms, 100.0% within 100 ms | group imbalance 1.264
+  per target: pos RMSE mean 40.0 max 52.9 m | impact err mean 241.9 max 767.6 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.03 / max 7.88 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.42 / max 9.16 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.10 / max 9.64 ms, start alt 74159 m
+  target   3 group   1: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.28 / max 8.81 ms, start alt 64696 m
+  (targets 4..31: see --targets-csv)
+    K=32   frames 200/200  within 100.0%  p99    59.24 ms  pass
+[pf_track_mt] targets=54 ranks=32 ranks/target=16 groups=2 (targets/group 27..27) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 15.213 s | predict 4.452 | weight 3.075 | resample 2.033 (3018 x) | impact 3.305 | frame sync 4.053
+  comm 0.400 s max, 0.338 mean (weight 0.238, resample 0.130, impact 0.073; rebalance 0.198) | compute imbalance 1.079
+  frame mean 75.87 ms, p99 99.67 ms, max 116.07 ms, 99.0% within 100 ms | group imbalance 1.267
+  per target: pos RMSE mean 39.9 max 56.3 m | impact err mean 246.9 max 767.6 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.02 / max 7.88 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.47 / max 9.21 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.10 / max 9.59 ms, start alt 74159 m
+  target   3 group   1: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.31 / max 8.85 ms, start alt 64696 m
+  (targets 4..53: see --targets-csv)
+    K=54   frames 200/200  within  99.0%  p99    99.67 ms  pass
+[pf_track_mt] targets=56 ranks=32 ranks/target=16 groups=2 (targets/group 28..28) threads/rank=1 N=100000 steps=7/200 impact=staggered comm=blocking
+  total 0.713 s | predict 0.166 | weight 0.116 | resample 0.180 (267 x) | impact 0.153 | frame sync 0.198
+  comm 0.031 s max, 0.025 mean (weight 0.013, resample 0.016, impact 0.003; rebalance 0.023) | compute imbalance 1.115
+  frame mean 97.46 ms, p99 118.18 ms, max 118.18 ms, 57.1% within 100 ms | group imbalance 1.243
+  per target: pos RMSE mean 85.4 max 147.9 m | impact err mean 18844.5 max 95108.0 m
+  target   0 group   0: RMSE    92.5 m, impact err 34927.8 m (spread    0.0), latency mean 2.19 / max 3.42 ms, start alt 70000 m
+  target   1 group   1: RMSE    78.2 m, impact err 49275.9 m (spread    0.0), latency mean 2.59 / max 4.28 ms, start alt 66514 m
+  target   2 group   0: RMSE   147.9 m, impact err 85862.2 m (spread    0.0), latency mean 2.09 / max 2.55 ms, start alt 74159 m
+  target   3 group   1: RMSE   120.7 m, impact err  5193.8 m (spread 4124.8), latency mean 3.04 / max 7.71 ms, start alt 64696 m
+  (targets 4..55: see --targets-csv)
+    K=56   frames   7/200  within  57.1%  p99   118.18 ms  FAIL
+  => mt_1e5_n2_c32_r16_staggered: K_max = 54 (27 per group x 2 groups; first fail at 56), 5 runs
+  -- mt_1e5_n2_c32_r32_staggered: 32 ranks x 1 threads, 1 group(s) of 32 rank(s)
+[pf_track_mt] targets=1 ranks=32 ranks/target=32 groups=1 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 0.291 s | predict 0.082 | weight 0.095 | resample 0.055 (50 x) | impact 0.066 | frame sync 0.013
+  comm 0.085 s max, 0.068 mean (weight 0.049, resample 0.024, impact 0.013; rebalance 0.019) | compute imbalance 1.078
+  frame mean 1.43 ms, p99 4.75 ms, max 6.07 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.7 max 39.7 m | impact err mean 67.4 max 67.4 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.43 / max 6.07 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99     4.75 ms  pass
+[pf_track_mt] targets=4 ranks=32 ranks/target=32 groups=1 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 1.137 s | predict 0.329 | weight 0.383 | resample 0.219 (213 x) | impact 0.265 | frame sync 0.013
+  comm 0.338 s max, 0.272 mean (weight 0.200, resample 0.089, impact 0.052; rebalance 0.067) | compute imbalance 1.083
+  frame mean 5.65 ms, p99 10.05 ms, max 12.60 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.5 max 41.1 m | impact err mean 205.3 max 321.6 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.44 / max 6.26 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   321.6 m (spread  663.5), latency mean 1.46 / max 5.01 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.1 m, impact err   277.3 m (spread  829.1), latency mean 1.49 / max 6.25 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   154.9 m (spread  510.2), latency mean 1.39 / max 5.01 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    10.05 ms  pass
+[pf_track_mt] targets=16 ranks=32 ranks/target=32 groups=1 (targets/group 16..16) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 4.436 s | predict 1.309 | weight 1.471 | resample 0.876 (869 x) | impact 1.037 | frame sync 0.013
+  comm 1.270 s max, 1.020 mean (weight 0.738, resample 0.343, impact 0.208; rebalance 0.263) | compute imbalance 1.073
+  frame mean 22.12 ms, p99 30.44 ms, max 40.33 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.9 max 53.2 m | impact err mean 219.6 max 412.4 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.43 / max 8.57 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   321.6 m (spread  663.5), latency mean 1.43 / max 5.22 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.1 m, impact err   277.3 m (spread  829.1), latency mean 1.47 / max 6.16 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   154.9 m (spread  510.2), latency mean 1.37 / max 5.01 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.9 m, impact err   269.3 m (spread  832.4), latency mean 1.47 / max 5.97 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.5 m, impact err   248.9 m (spread  655.3), latency mean 1.42 / max 5.53 ms, start alt 63086 m
+  target   6 group   0: RMSE    45.4 m, impact err   118.5 m (spread  514.3), latency mean 1.38 / max 4.69 ms, start alt 62709 m
+  target   7 group   0: RMSE    35.3 m, impact err   187.1 m (spread  519.2), latency mean 1.40 / max 5.52 ms, start alt 74853 m
+  target   8 group   0: RMSE    40.8 m, impact err   182.3 m (spread  657.8), latency mean 1.41 / max 5.45 ms, start alt 74550 m
+  target   9 group   0: RMSE    27.6 m, impact err   361.5 m (spread  549.9), latency mean 1.40 / max 5.79 ms, start alt 74253 m
+  target  10 group   0: RMSE    49.1 m, impact err   412.4 m (spread  632.0), latency mean 1.41 / max 5.76 ms, start alt 72676 m
+  target  11 group   0: RMSE    35.9 m, impact err   295.3 m (spread  515.7), latency mean 1.43 / max 5.25 ms, start alt 67409 m
+  target  12 group   0: RMSE    45.3 m, impact err    79.7 m (spread  835.1), latency mean 1.44 / max 5.60 ms, start alt 74045 m
+  target  13 group   0: RMSE    30.5 m, impact err   241.4 m (spread  610.2), latency mean 1.41 / max 5.30 ms, start alt 61955 m
+  target  14 group   0: RMSE    32.4 m, impact err    71.8 m (spread  380.5), latency mean 1.37 / max 4.89 ms, start alt 62980 m
+  target  15 group   0: RMSE    53.2 m, impact err   224.4 m (spread  620.1), latency mean 1.45 / max 5.54 ms, start alt 66322 m
+    K=16   frames 200/200  within 100.0%  p99    30.44 ms  pass
+[pf_track_mt] targets=52 ranks=32 ranks/target=32 groups=1 (targets/group 52..52) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 14.508 s | predict 4.260 | weight 4.793 | resample 2.840 (2905 x) | impact 3.469 | frame sync 0.012
+  comm 4.170 s max, 3.307 mean (weight 2.418, resample 1.108, impact 0.693; rebalance 0.830) | compute imbalance 1.069
+  frame mean 72.39 ms, p99 94.42 ms, max 124.50 ms, 99.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.6 max 55.0 m | impact err mean 250.4 max 826.2 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.44 / max 11.64 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   321.6 m (spread  663.5), latency mean 1.43 / max 5.24 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.1 m, impact err   277.3 m (spread  829.1), latency mean 1.47 / max 6.21 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   154.9 m (spread  510.2), latency mean 1.36 / max 4.86 ms, start alt 64696 m
+  (targets 4..51: see --targets-csv)
+    K=52   frames 200/200  within  99.0%  p99    94.42 ms  pass
+[pf_track_mt] targets=55 ranks=32 ranks/target=32 groups=1 (targets/group 55..55) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 15.410 s | predict 4.526 | weight 5.122 | resample 3.039 (3070 x) | impact 3.692 | frame sync 0.012
+  comm 4.507 s max, 3.564 mean (weight 2.621, resample 1.176, impact 0.753; rebalance 0.892) | compute imbalance 1.078
+  frame mean 76.90 ms, p99 98.46 ms, max 130.59 ms, 99.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.9 max 56.4 m | impact err mean 253.3 max 826.2 m
+  target   0 group   0: RMSE    39.7 m, impact err    67.4 m (spread  579.7), latency mean 1.45 / max 12.22 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   321.6 m (spread  663.5), latency mean 1.44 / max 5.18 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.1 m, impact err   277.3 m (spread  829.1), latency mean 1.47 / max 6.08 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   154.9 m (spread  510.2), latency mean 1.37 / max 4.90 ms, start alt 64696 m
+  (targets 4..54: see --targets-csv)
+    K=55   frames 200/200  within  99.0%  p99    98.46 ms  pass
+[pf_track_mt] targets=56 ranks=32 ranks/target=32 groups=1 (targets/group 56..56) threads/rank=1 N=100000 steps=3/200 impact=staggered comm=blocking
+  total 0.373 s | predict 0.070 | weight 0.096 | resample 0.149 (144 x) | impact 0.057 | frame sync 0.000
+  comm 0.133 s max, 0.110 mean (weight 0.057, resample 0.065, impact 0.012; rebalance 0.052) | compute imbalance 1.089
+  frame mean 115.52 ms, p99 135.00 ms, max 135.00 ms, 0.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 106.5 max 206.2 m | impact err mean 34977.9 max 109602.9 m
+  target   0 group   0: RMSE   107.0 m, impact err 34927.8 m (spread    0.0), latency mean 5.40 / max 13.59 ms, start alt 70000 m
+  target   1 group   0: RMSE    88.5 m, impact err 49275.9 m (spread    0.0), latency mean 2.04 / max 2.63 ms, start alt 66514 m
+  target   2 group   0: RMSE   206.2 m, impact err 85862.2 m (spread    0.0), latency mean 1.83 / max 1.94 ms, start alt 74159 m
+  target   3 group   0: RMSE   168.5 m, impact err 34775.4 m (spread    0.0), latency mean 1.81 / max 1.85 ms, start alt 64696 m
+  (targets 4..55: see --targets-csv)
+    K=56   frames   3/200  within   0.0%  p99   135.00 ms  FAIL
+  => mt_1e5_n2_c32_r32_staggered: K_max = 55 (55 per group x 1 groups; first fail at 56), 6 runs
+  -- mt_1e5_n2_c16_r1_staggered: 16 ranks x 1 threads, 16 group(s) of 1 rank(s)
+[pf_track_mt] targets=16 ranks=16 ranks/target=1 groups=16 (targets/group 1..1) threads/rank=1 N=100000 steps=3/200 impact=staggered comm=blocking
+  total 0.426 s | predict 0.038 | weight 0.025 | resample 0.056 (42 x) | impact 0.103 | frame sync 0.323
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.004) | compute imbalance 1.596
+  frame mean 136.32 ms, p99 142.36 ms, max 142.36 ms, 0.0% within 100 ms | group imbalance 3.337
+  per target: pos RMSE mean 112.8 max 206.2 m | impact err mean 34727.3 max 87228.5 m
+  target   0 group   0: RMSE   107.0 m, impact err 34927.8 m (spread    0.0), latency mean 29.32 / max 35.03 ms, start alt 70000 m
+  target   1 group   1: RMSE    88.5 m, impact err 49275.9 m (spread    0.0), latency mean 34.71 / max 35.38 ms, start alt 66514 m
+  target   2 group   2: RMSE   206.2 m, impact err 85862.2 m (spread    0.0), latency mean 34.62 / max 35.19 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.5 m, impact err 34775.4 m (spread    0.0), latency mean 34.49 / max 35.25 ms, start alt 64696 m
+  target   4 group   4: RMSE   101.2 m, impact err 87228.5 m (spread    0.0), latency mean 34.84 / max 35.60 ms, start alt 79807 m
+  target   5 group   5: RMSE   146.2 m, impact err 27442.8 m (spread    0.0), latency mean 29.60 / max 35.42 ms, start alt 63086 m
+  target   6 group   6: RMSE    64.5 m, impact err 32367.3 m (spread    0.0), latency mean 34.51 / max 34.92 ms, start alt 62709 m
+  target   7 group   7: RMSE   100.9 m, impact err  6047.3 m (spread 4193.4), latency mean 65.32 / max 126.65 ms, start alt 74853 m
+  target   8 group   8: RMSE    94.2 m, impact err  4455.2 m (spread 4259.9), latency mean 68.17 / max 142.36 ms, start alt 74550 m
+  target   9 group   9: RMSE    29.5 m, impact err  5337.7 m (spread 3921.3), latency mean 66.38 / max 139.95 ms, start alt 74253 m
+  target  10 group  10: RMSE    88.5 m, impact err 53695.2 m (spread    0.0), latency mean 33.17 / max 39.87 ms, start alt 72676 m
+  target  11 group  11: RMSE    97.4 m, impact err 32476.4 m (spread    0.0), latency mean 38.91 / max 40.14 ms, start alt 67409 m
+  target  12 group  12: RMSE   164.3 m, impact err  3988.8 m (spread    0.0), latency mean 38.92 / max 39.67 ms, start alt 74045 m
+  target  13 group  13: RMSE    52.7 m, impact err 40421.3 m (spread    0.0), latency mean 39.42 / max 40.43 ms, start alt 61955 m
+  target  14 group  14: RMSE   128.2 m, impact err 34468.5 m (spread    0.0), latency mean 33.04 / max 39.43 ms, start alt 62980 m
+  target  15 group  15: RMSE   166.8 m, impact err 22866.3 m (spread    0.0), latency mean 39.00 / max 39.53 ms, start alt 66322 m
+    K=16   frames   3/200  within   0.0%  p99   142.36 ms  FAIL
+  => mt_1e5_n2_c16_r1_staggered: K_max = 0 (0 per group x 16 groups; first fail at 16), 1 runs
+  -- mt_1e5_n2_c16_r4_staggered: 16 ranks x 1 threads, 4 group(s) of 4 rank(s)
+[pf_track_mt] targets=4 ranks=16 ranks/target=4 groups=4 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 3.248 s | predict 0.635 | weight 0.421 | resample 0.225 (207 x) | impact 0.537 | frame sync 1.691
+  comm 0.026 s max, 0.010 mean (weight 0.019, resample 0.005, impact 0.003; rebalance 0.007) | compute imbalance 1.093
+  frame mean 16.20 ms, p99 38.42 ms, max 40.21 ms, 100.0% within 100 ms | group imbalance 1.768
+  per target: pos RMSE mean 40.3 max 40.8 m | impact err mean 193.9 max 325.0 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.78 / max 30.54 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 7.93 / max 30.11 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 9.07 / max 40.21 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 8.38 / max 32.37 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    38.42 ms  pass
+[pf_track_mt] targets=8 ranks=16 ranks/target=4 groups=4 (targets/group 2..2) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 6.094 s | predict 1.283 | weight 0.862 | resample 0.510 (433 x) | impact 0.950 | frame sync 2.924
+  comm 0.064 s max, 0.024 mean (weight 0.053, resample 0.007, impact 0.004; rebalance 0.020) | compute imbalance 1.066
+  frame mean 30.41 ms, p99 45.44 ms, max 46.05 ms, 100.0% within 100 ms | group imbalance 1.797
+  per target: pos RMSE mean 40.5 max 45.5 m | impact err mean 202.4 max 325.0 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.78 / max 30.52 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 7.94 / max 30.09 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 9.12 / max 40.77 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 8.41 / max 32.59 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.9 m, impact err   299.9 m (spread  836.4), latency mean 8.31 / max 37.00 ms, start alt 79807 m
+  target   5 group   1: RMSE    43.9 m, impact err   231.3 m (spread  670.2), latency mean 7.89 / max 33.05 ms, start alt 63086 m
+  target   6 group   2: RMSE    45.5 m, impact err   126.9 m (spread  531.9), latency mean 8.55 / max 29.90 ms, start alt 62709 m
+  target   7 group   3: RMSE    35.3 m, impact err   185.2 m (spread  491.2), latency mean 8.52 / max 35.07 ms, start alt 74853 m
+    K=8    frames 200/200  within 100.0%  p99    45.44 ms  pass
+[pf_track_mt] targets=16 ranks=16 ranks/target=4 groups=4 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 9.571 s | predict 2.554 | weight 1.751 | resample 0.975 (868 x) | impact 1.816 | frame sync 3.254
+  comm 0.148 s max, 0.054 mean (weight 0.123, resample 0.016, impact 0.010; rebalance 0.041) | compute imbalance 1.054
+  frame mean 47.75 ms, p99 61.01 ms, max 64.05 ms, 100.0% within 100 ms | group imbalance 1.440
+  per target: pos RMSE mean 39.8 max 53.1 m | impact err mean 218.9 max 382.3 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.83 / max 30.76 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 7.97 / max 30.29 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 9.14 / max 40.76 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 8.42 / max 32.42 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.9 m, impact err   299.9 m (spread  836.4), latency mean 8.37 / max 37.17 ms, start alt 79807 m
+  target   5 group   1: RMSE    43.9 m, impact err   231.3 m (spread  670.2), latency mean 7.92 / max 33.09 ms, start alt 63086 m
+  target   6 group   2: RMSE    45.5 m, impact err   126.9 m (spread  531.9), latency mean 8.62 / max 30.00 ms, start alt 62709 m
+  target   7 group   3: RMSE    35.3 m, impact err   185.2 m (spread  491.2), latency mean 8.55 / max 35.13 ms, start alt 74853 m
+  target   8 group   0: RMSE    40.6 m, impact err   197.4 m (spread  698.1), latency mean 7.86 / max 32.11 ms, start alt 74550 m
+  target   9 group   1: RMSE    27.7 m, impact err   382.3 m (spread  585.1), latency mean 7.77 / max 31.65 ms, start alt 74253 m
+  target  10 group   2: RMSE    48.5 m, impact err   353.5 m (spread  596.9), latency mean 8.80 / max 37.07 ms, start alt 72676 m
+  target  11 group   3: RMSE    35.6 m, impact err   312.0 m (spread  494.1), latency mean 8.76 / max 35.79 ms, start alt 67409 m
+  target  12 group   0: RMSE    45.3 m, impact err    71.8 m (spread  828.1), latency mean 7.99 / max 33.94 ms, start alt 74045 m
+  target  13 group   1: RMSE    30.3 m, impact err   249.5 m (spread  557.0), latency mean 7.89 / max 32.37 ms, start alt 61955 m
+  target  14 group   2: RMSE    32.5 m, impact err    73.2 m (spread  390.7), latency mean 8.53 / max 32.21 ms, start alt 62980 m
+  target  15 group   3: RMSE    53.1 m, impact err   243.8 m (spread  625.4), latency mean 8.92 / max 38.08 ms, start alt 66322 m
+    K=16   frames 200/200  within 100.0%  p99    61.01 ms  pass
+[pf_track_mt] targets=24 ranks=16 ranks/target=4 groups=4 (targets/group 6..6) threads/rank=1 N=100000 steps=38/200 impact=staggered comm=blocking
+  total 2.970 s | predict 0.726 | weight 0.490 | resample 0.468 (405 x) | impact 0.610 | frame sync 0.940
+  comm 0.039 s max, 0.020 mean (weight 0.027, resample 0.009, impact 0.003; rebalance 0.021) | compute imbalance 1.061
+  frame mean 77.49 ms, p99 105.58 ms, max 105.58 ms, 92.1% within 100 ms | group imbalance 1.374
+  per target: pos RMSE mean 62.6 max 89.1 m | impact err mean 1900.4 max 5225.2 m
+  target   0 group   0: RMSE    56.2 m, impact err   450.6 m (spread 3960.9), latency mean 8.06 / max 29.70 ms, start alt 70000 m
+  target   1 group   1: RMSE    53.2 m, impact err   540.9 m (spread 4714.8), latency mean 8.56 / max 29.16 ms, start alt 66514 m
+  target   2 group   2: RMSE    79.4 m, impact err  1914.2 m (spread 3761.7), latency mean 10.40 / max 40.70 ms, start alt 74159 m
+  target   3 group   3: RMSE    64.3 m, impact err  3115.2 m (spread 2917.0), latency mean 9.49 / max 29.18 ms, start alt 64696 m
+  (targets 4..23: see --targets-csv)
+    K=24   frames  38/200  within  92.1%  p99   105.58 ms  FAIL
+[pf_track_mt] targets=20 ranks=16 ranks/target=4 groups=4 (targets/group 5..5) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 11.188 s | predict 3.187 | weight 2.133 | resample 1.234 (1107 x) | impact 2.385 | frame sync 3.254
+  comm 0.133 s max, 0.068 mean (weight 0.104, resample 0.018, impact 0.011; rebalance 0.050) | compute imbalance 1.063
+  frame mean 55.81 ms, p99 72.41 ms, max 81.32 ms, 100.0% within 100 ms | group imbalance 1.337
+  per target: pos RMSE mean 40.3 max 53.1 m | impact err mean 218.6 max 382.3 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.82 / max 30.68 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 8.01 / max 30.28 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 9.11 / max 40.70 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 8.47 / max 32.38 ms, start alt 64696 m
+  (targets 4..19: see --targets-csv)
+    K=20   frames 200/200  within 100.0%  p99    72.41 ms  pass
+  => mt_1e5_n2_c16_r4_staggered: K_max = 20 (5 per group x 4 groups; first fail at 24), 5 runs
+  -- mt_1e5_n2_c16_r16_staggered: 16 ranks x 1 threads, 1 group(s) of 16 rank(s)
+[pf_track_mt] targets=1 ranks=16 ranks/target=16 groups=1 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 0.485 s | predict 0.161 | weight 0.147 | resample 0.069 (50 x) | impact 0.125 | frame sync 0.011
+  comm 0.088 s max, 0.063 mean (weight 0.056, resample 0.014, impact 0.019; rebalance 0.011) | compute imbalance 1.068
+  frame mean 2.41 ms, p99 8.43 ms, max 9.14 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.6 max 39.6 m | impact err mean 67.0 max 67.0 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.41 / max 9.14 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99     8.43 ms  pass
+[pf_track_mt] targets=4 ranks=16 ranks/target=16 groups=1 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 1.937 s | predict 0.642 | weight 0.594 | resample 0.284 (208 x) | impact 0.508 | frame sync 0.011
+  comm 0.365 s max, 0.264 mean (weight 0.231, resample 0.057, impact 0.081; rebalance 0.045) | compute imbalance 1.067
+  frame mean 9.65 ms, p99 16.74 ms, max 19.50 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.4 max 41.0 m | impact err mean 181.0 max 277.3 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.42 / max 9.18 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.46 / max 9.17 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.52 / max 11.24 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.36 / max 8.92 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    16.74 ms  pass
+[pf_track_mt] targets=16 ranks=16 ranks/target=16 groups=1 (targets/group 16..16) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 7.703 s | predict 2.578 | weight 2.365 | resample 1.181 (863 x) | impact 1.979 | frame sync 0.011
+  comm 1.451 s max, 1.051 mean (weight 0.914, resample 0.237, impact 0.323; rebalance 0.190) | compute imbalance 1.064
+  frame mean 38.42 ms, p99 52.01 ms, max 58.39 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.9 max 52.9 m | impact err mean 214.0 max 410.8 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.43 / max 9.12 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.47 / max 9.14 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.52 / max 11.18 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.35 / max 8.88 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.8 m, impact err   270.8 m (spread  811.5), latency mean 2.56 / max 10.94 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.8 m, impact err   195.1 m (spread  649.9), latency mean 2.45 / max 10.05 ms, start alt 63086 m
+  target   6 group   0: RMSE    45.3 m, impact err    89.6 m (spread  497.7), latency mean 2.38 / max 8.31 ms, start alt 62709 m
+  target   7 group   0: RMSE    35.6 m, impact err   182.7 m (spread  526.5), latency mean 2.40 / max 9.79 ms, start alt 74853 m
+  target   8 group   0: RMSE    41.0 m, impact err   200.1 m (spread  649.3), latency mean 2.41 / max 9.49 ms, start alt 74550 m
+  target   9 group   0: RMSE    27.5 m, impact err   388.4 m (spread  563.7), latency mean 2.39 / max 10.38 ms, start alt 74253 m
+  target  10 group   0: RMSE    48.9 m, impact err   410.8 m (spread  593.3), latency mean 2.41 / max 10.08 ms, start alt 72676 m
+  target  11 group   0: RMSE    35.6 m, impact err   306.9 m (spread  506.6), latency mean 2.45 / max 10.32 ms, start alt 67409 m
+  target  12 group   0: RMSE    45.7 m, impact err   102.5 m (spread  822.9), latency mean 2.47 / max 10.20 ms, start alt 74045 m
+  target  13 group   0: RMSE    30.3 m, impact err   241.2 m (spread  598.4), latency mean 2.43 / max 9.60 ms, start alt 61955 m
+  target  14 group   0: RMSE    32.4 m, impact err    68.5 m (spread  368.7), latency mean 2.33 / max 8.64 ms, start alt 62980 m
+  target  15 group   0: RMSE    52.9 m, impact err   242.7 m (spread  606.7), latency mean 2.48 / max 10.19 ms, start alt 66322 m
+    K=16   frames 200/200  within 100.0%  p99    52.01 ms  pass
+[pf_track_mt] targets=30 ranks=16 ranks/target=16 groups=1 (targets/group 30..30) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 14.500 s | predict 4.812 | weight 4.360 | resample 2.278 (1668 x) | impact 3.775 | frame sync 0.011
+  comm 2.639 s max, 1.917 mean (weight 1.634, resample 0.445, impact 0.594; rebalance 0.360) | compute imbalance 1.065
+  frame mean 72.34 ms, p99 94.87 ms, max 115.31 ms, 99.5% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.2 max 52.9 m | impact err mean 251.5 max 767.6 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.44 / max 9.17 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.45 / max 9.21 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.51 / max 11.20 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.34 / max 8.96 ms, start alt 64696 m
+  (targets 4..29: see --targets-csv)
+    K=30   frames 200/200  within  99.5%  p99    94.86 ms  pass
+[pf_track_mt] targets=31 ranks=16 ranks/target=16 groups=1 (targets/group 31..31) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 15.026 s | predict 4.965 | weight 4.538 | resample 2.361 (1729 x) | impact 3.913 | frame sync 0.011
+  comm 2.760 s max, 2.003 mean (weight 1.727, resample 0.470, impact 0.611; rebalance 0.379) | compute imbalance 1.062
+  frame mean 74.97 ms, p99 97.22 ms, max 116.75 ms, 99.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.1 max 52.9 m | impact err mean 247.7 max 767.6 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.43 / max 9.23 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.46 / max 9.24 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.51 / max 11.16 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.34 / max 8.87 ms, start alt 64696 m
+  (targets 4..30: see --targets-csv)
+    K=31   frames 200/200  within  99.0%  p99    97.22 ms  pass
+[pf_track_mt] targets=32 ranks=16 ranks/target=16 groups=1 (targets/group 32..32) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 15.591 s | predict 5.148 | weight 4.739 | resample 2.460 (1787 x) | impact 4.034 | frame sync 0.011
+  comm 2.912 s max, 2.115 mean (weight 1.830, resample 0.493, impact 0.637; rebalance 0.390) | compute imbalance 1.064
+  frame mean 77.79 ms, p99 99.95 ms, max 119.94 ms, 99.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.0 max 52.9 m | impact err mean 241.9 max 767.6 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.45 / max 9.16 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.47 / max 9.19 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.52 / max 11.22 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.37 / max 8.96 ms, start alt 64696 m
+  (targets 4..31: see --targets-csv)
+    K=32   frames 200/200  within  99.0%  p99    99.94 ms  pass
+[pf_track_mt] targets=33 ranks=16 ranks/target=16 groups=1 (targets/group 33..33) threads/rank=1 N=100000 steps=3/200 impact=staggered comm=blocking
+  total 0.359 s | predict 0.079 | weight 0.083 | resample 0.122 (86 x) | impact 0.064 | frame sync 0.000
+  comm 0.074 s max, 0.057 mean (weight 0.038, resample 0.028, impact 0.010; rebalance 0.024) | compute imbalance 1.065
+  frame mean 109.37 ms, p99 122.16 ms, max 122.16 ms, 0.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 106.2 max 206.2 m | impact err mean 35391.2 max 109602.9 m
+  target   0 group   0: RMSE   107.0 m, impact err 34927.8 m (spread    0.0), latency mean 4.32 / max 8.81 ms, start alt 70000 m
+  target   1 group   0: RMSE    88.5 m, impact err 49275.9 m (spread    0.0), latency mean 2.97 / max 3.43 ms, start alt 66514 m
+  target   2 group   0: RMSE   206.2 m, impact err 85862.2 m (spread    0.0), latency mean 2.93 / max 3.03 ms, start alt 74159 m
+  target   3 group   0: RMSE   168.5 m, impact err 34775.4 m (spread    0.0), latency mean 2.76 / max 2.84 ms, start alt 64696 m
+  (targets 4..32: see --targets-csv)
+    K=33   frames   3/200  within   0.0%  p99   122.16 ms  FAIL
+  => mt_1e5_n2_c16_r16_staggered: K_max = 32 (32 per group x 1 groups; first fail at 33), 7 runs
+  -- mt_1e5_n1_c16_r1_staggered: 16 ranks x 1 threads, 16 group(s) of 1 rank(s)
+[pf_track_mt] targets=16 ranks=16 ranks/target=1 groups=16 (targets/group 1..1) threads/rank=1 N=100000 steps=3/200 impact=staggered comm=blocking
+  total 0.401 s | predict 0.035 | weight 0.023 | resample 0.052 (42 x) | impact 0.093 | frame sync 0.297
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.004) | compute imbalance 1.627
+  frame mean 128.50 ms, p99 129.04 ms, max 129.04 ms, 0.0% within 100 ms | group imbalance 3.281
+  per target: pos RMSE mean 112.8 max 206.2 m | impact err mean 34727.3 max 87228.5 m
+  target   0 group   0: RMSE   107.0 m, impact err 34927.8 m (spread    0.0), latency mean 29.65 / max 35.46 ms, start alt 70000 m
+  target   1 group   1: RMSE    88.5 m, impact err 49275.9 m (spread    0.0), latency mean 34.95 / max 35.52 ms, start alt 66514 m
+  target   2 group   2: RMSE   206.2 m, impact err 85862.2 m (spread    0.0), latency mean 34.78 / max 35.37 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.5 m, impact err 34775.4 m (spread    0.0), latency mean 34.63 / max 35.48 ms, start alt 64696 m
+  target   4 group   4: RMSE   101.2 m, impact err 87228.5 m (spread    0.0), latency mean 36.16 / max 37.09 ms, start alt 79807 m
+  target   5 group   5: RMSE   146.2 m, impact err 27442.8 m (spread    0.0), latency mean 30.49 / max 36.51 ms, start alt 63086 m
+  target   6 group   6: RMSE    64.5 m, impact err 32367.3 m (spread    0.0), latency mean 36.00 / max 36.51 ms, start alt 62709 m
+  target   7 group   7: RMSE   100.9 m, impact err  6047.3 m (spread 4193.4), latency mean 67.08 / max 128.48 ms, start alt 74853 m
+  target   8 group   8: RMSE    94.2 m, impact err  4455.2 m (spread 4259.9), latency mean 61.87 / max 129.04 ms, start alt 74550 m
+  target   9 group   9: RMSE    29.5 m, impact err  5337.7 m (spread 3921.3), latency mean 60.97 / max 127.97 ms, start alt 74253 m
+  target  10 group  10: RMSE    88.5 m, impact err 53695.2 m (spread    0.0), latency mean 30.55 / max 37.04 ms, start alt 72676 m
+  target  11 group  11: RMSE    97.4 m, impact err 32476.4 m (spread    0.0), latency mean 36.03 / max 36.99 ms, start alt 67409 m
+  target  12 group  12: RMSE   164.3 m, impact err  3988.8 m (spread    0.0), latency mean 35.00 / max 35.40 ms, start alt 74045 m
+  target  13 group  13: RMSE    52.7 m, impact err 40421.3 m (spread    0.0), latency mean 35.25 / max 35.96 ms, start alt 61955 m
+  target  14 group  14: RMSE   128.2 m, impact err 34468.5 m (spread    0.0), latency mean 29.90 / max 35.71 ms, start alt 62980 m
+  target  15 group  15: RMSE   166.8 m, impact err 22866.3 m (spread    0.0), latency mean 35.08 / max 35.72 ms, start alt 66322 m
+    K=16   frames   3/200  within   0.0%  p99   129.04 ms  FAIL
+  => mt_1e5_n1_c16_r1_staggered: K_max = 0 (0 per group x 16 groups; first fail at 16), 1 runs
+  -- mt_1e5_n1_c16_r4_staggered: 16 ranks x 1 threads, 4 group(s) of 4 rank(s)
+[pf_track_mt] targets=4 ranks=16 ranks/target=4 groups=4 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 3.520 s | predict 0.681 | weight 0.443 | resample 0.263 (207 x) | impact 0.544 | frame sync 1.758
+  comm 0.032 s max, 0.013 mean (weight 0.025, resample 0.006, impact 0.002; rebalance 0.015) | compute imbalance 1.030
+  frame mean 17.57 ms, p99 39.54 ms, max 42.64 ms, 100.0% within 100 ms | group imbalance 1.743
+  per target: pos RMSE mean 40.3 max 40.8 m | impact err mean 193.9 max 325.0 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 9.17 / max 35.20 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 9.24 / max 34.85 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 9.40 / max 42.64 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 8.78 / max 33.28 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    39.54 ms  pass
+[pf_track_mt] targets=8 ranks=16 ranks/target=4 groups=4 (targets/group 2..2) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 5.855 s | predict 1.169 | weight 0.768 | resample 0.472 (433 x) | impact 0.959 | frame sync 2.751
+  comm 0.035 s max, 0.019 mean (weight 0.026, resample 0.008, impact 0.003; rebalance 0.023) | compute imbalance 1.018
+  frame mean 29.23 ms, p99 43.10 ms, max 46.13 ms, 100.0% within 100 ms | group imbalance 1.792
+  per target: pos RMSE mean 40.5 max 45.5 m | impact err mean 202.4 max 325.0 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.86 / max 30.59 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 8.14 / max 30.40 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 8.34 / max 36.77 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 7.70 / max 31.20 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.9 m, impact err   299.9 m (spread  836.4), latency mean 8.39 / max 37.86 ms, start alt 79807 m
+  target   5 group   1: RMSE    43.9 m, impact err   231.3 m (spread  670.2), latency mean 8.07 / max 33.47 ms, start alt 63086 m
+  target   6 group   2: RMSE    45.5 m, impact err   126.9 m (spread  531.9), latency mean 7.77 / max 27.34 ms, start alt 62709 m
+  target   7 group   3: RMSE    35.3 m, impact err   185.2 m (spread  491.2), latency mean 7.81 / max 32.01 ms, start alt 74853 m
+    K=8    frames 200/200  within 100.0%  p99    43.10 ms  pass
+[pf_track_mt] targets=16 ranks=16 ranks/target=4 groups=4 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 10.303 s | predict 2.639 | weight 1.793 | resample 1.043 (868 x) | impact 2.056 | frame sync 3.199
+  comm 0.153 s max, 0.056 mean (weight 0.132, resample 0.016, impact 0.010; rebalance 0.052) | compute imbalance 1.029
+  frame mean 51.42 ms, p99 68.64 ms, max 69.77 ms, 100.0% within 100 ms | group imbalance 1.434
+  per target: pos RMSE mean 39.8 max 53.1 m | impact err mean 218.9 max 382.3 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 9.16 / max 35.00 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 9.19 / max 35.48 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 9.38 / max 42.36 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 8.77 / max 33.18 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.9 m, impact err   299.9 m (spread  836.4), latency mean 9.69 / max 42.73 ms, start alt 79807 m
+  target   5 group   1: RMSE    43.9 m, impact err   231.3 m (spread  670.2), latency mean 8.99 / max 37.51 ms, start alt 63086 m
+  target   6 group   2: RMSE    45.5 m, impact err   126.9 m (spread  531.9), latency mean 8.68 / max 30.76 ms, start alt 62709 m
+  target   7 group   3: RMSE    35.3 m, impact err   185.2 m (spread  491.2), latency mean 8.80 / max 36.66 ms, start alt 74853 m
+  target   8 group   0: RMSE    40.6 m, impact err   197.4 m (spread  698.1), latency mean 9.10 / max 37.16 ms, start alt 74550 m
+  target   9 group   1: RMSE    27.7 m, impact err   382.3 m (spread  585.1), latency mean 8.80 / max 36.11 ms, start alt 74253 m
+  target  10 group   2: RMSE    48.5 m, impact err   353.5 m (spread  596.9), latency mean 8.86 / max 37.46 ms, start alt 72676 m
+  target  11 group   3: RMSE    35.6 m, impact err   312.0 m (spread  494.1), latency mean 8.97 / max 36.33 ms, start alt 67409 m
+  target  12 group   0: RMSE    45.3 m, impact err    71.8 m (spread  828.1), latency mean 9.20 / max 38.34 ms, start alt 74045 m
+  target  13 group   1: RMSE    30.3 m, impact err   249.5 m (spread  557.0), latency mean 8.91 / max 36.37 ms, start alt 61955 m
+  target  14 group   2: RMSE    32.5 m, impact err    73.2 m (spread  390.7), latency mean 8.53 / max 32.31 ms, start alt 62980 m
+  target  15 group   3: RMSE    53.1 m, impact err   243.8 m (spread  625.4), latency mean 9.09 / max 38.81 ms, start alt 66322 m
+    K=16   frames 200/200  within 100.0%  p99    68.64 ms  pass
+[pf_track_mt] targets=20 ranks=16 ranks/target=4 groups=4 (targets/group 5..5) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 10.689 s | predict 2.913 | weight 1.889 | resample 1.200 (1107 x) | impact 2.251 | frame sync 2.770
+  comm 0.048 s max, 0.037 mean (weight 0.030, resample 0.014, impact 0.007; rebalance 0.057) | compute imbalance 1.008
+  frame mean 53.34 ms, p99 68.61 ms, max 74.97 ms, 100.0% within 100 ms | group imbalance 1.330
+  per target: pos RMSE mean 40.3 max 53.1 m | impact err mean 218.6 max 382.3 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 7.91 / max 31.97 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 8.18 / max 33.27 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 8.31 / max 37.92 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 7.73 / max 29.28 ms, start alt 64696 m
+  (targets 4..19: see --targets-csv)
+    K=20   frames 200/200  within 100.0%  p99    68.61 ms  pass
+[pf_track_mt] targets=28 ranks=16 ranks/target=4 groups=4 (targets/group 7..7) threads/rank=1 N=100000 steps=4/200 impact=staggered comm=blocking
+  total 0.461 s | predict 0.093 | weight 0.066 | resample 0.119 (93 x) | impact 0.084 | frame sync 0.119
+  comm 0.012 s max, 0.006 mean (weight 0.007, resample 0.006, impact 0.001; rebalance 0.011) | compute imbalance 1.075
+  frame mean 107.45 ms, p99 116.84 ms, max 116.84 ms, 25.0% within 100 ms | group imbalance 1.305
+  per target: pos RMSE mean 101.6 max 188.4 m | impact err mean 33027.5 max 109602.9 m
+  target   0 group   0: RMSE   103.5 m, impact err 34927.8 m (spread    0.0), latency mean 9.96 / max 11.86 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.3 m, impact err 49275.9 m (spread    0.0), latency mean 11.18 / max 12.37 ms, start alt 66514 m
+  target   2 group   2: RMSE   188.4 m, impact err 85862.2 m (spread    0.0), latency mean 11.25 / max 12.34 ms, start alt 74159 m
+  target   3 group   3: RMSE   149.9 m, impact err 34775.4 m (spread    0.0), latency mean 11.15 / max 12.41 ms, start alt 64696 m
+  (targets 4..27: see --targets-csv)
+    K=28   frames   4/200  within  25.0%  p99   116.84 ms  FAIL
+[pf_track_mt] targets=24 ranks=16 ranks/target=4 groups=4 (targets/group 6..6) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 13.733 s | predict 3.556 | weight 2.323 | resample 1.455 (1330 x) | impact 2.749 | frame sync 4.034
+  comm 0.080 s max, 0.053 mean (weight 0.059, resample 0.017, impact 0.009; rebalance 0.068) | compute imbalance 1.012
+  frame mean 68.55 ms, p99 93.52 ms, max 98.74 ms, 100.0% within 100 ms | group imbalance 1.390
+  per target: pos RMSE mean 40.4 max 53.1 m | impact err mean 215.3 max 382.3 m
+  target   0 group   0: RMSE    39.5 m, impact err    74.8 m (spread  586.9), latency mean 8.01 / max 31.53 ms, start alt 70000 m
+  target   1 group   1: RMSE    40.7 m, impact err   325.0 m (spread  691.9), latency mean 8.31 / max 31.65 ms, start alt 66514 m
+  target   2 group   2: RMSE    40.8 m, impact err   222.6 m (spread  633.7), latency mean 8.48 / max 37.11 ms, start alt 74159 m
+  target   3 group   3: RMSE    40.2 m, impact err   153.2 m (spread  504.2), latency mean 7.84 / max 29.35 ms, start alt 64696 m
+  (targets 4..23: see --targets-csv)
+    K=24   frames 200/200  within 100.0%  p99    93.52 ms  pass
+  => mt_1e5_n1_c16_r4_staggered: K_max = 24 (6 per group x 4 groups; first fail at 28), 6 runs
+  -- mt_1e5_n1_c16_r16_staggered: 16 ranks x 1 threads, 1 group(s) of 16 rank(s)
+[pf_track_mt] targets=1 ranks=16 ranks/target=16 groups=1 (targets/group 1..1) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 0.460 s | predict 0.163 | weight 0.112 | resample 0.063 (50 x) | impact 0.122 | frame sync 0.002
+  comm 0.010 s max, 0.009 mean (weight 0.007, resample 0.002, impact 0.001; rebalance 0.002) | compute imbalance 1.010
+  frame mean 2.29 ms, p99 8.23 ms, max 8.94 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.6 max 39.6 m | impact err mean 67.0 max 67.0 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.29 / max 8.94 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99     8.23 ms  pass
+[pf_track_mt] targets=4 ranks=16 ranks/target=16 groups=1 (targets/group 4..4) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 1.727 s | predict 0.617 | weight 0.426 | resample 0.230 (208 x) | impact 0.470 | frame sync 0.002
+  comm 0.067 s max, 0.040 mean (weight 0.041, resample 0.011, impact 0.015; rebalance 0.010) | compute imbalance 1.009
+  frame mean 8.61 ms, p99 15.14 ms, max 18.01 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.4 max 41.0 m | impact err mean 181.0 max 277.3 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.14 / max 8.33 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.19 / max 8.23 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.23 / max 10.51 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.08 / max 8.28 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    15.14 ms  pass
+[pf_track_mt] targets=16 ranks=16 ranks/target=16 groups=1 (targets/group 16..16) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 7.499 s | predict 2.623 | weight 1.812 | resample 1.159 (863 x) | impact 1.927 | frame sync 0.002
+  comm 0.216 s max, 0.200 mean (weight 0.132, resample 0.058, impact 0.033; rebalance 0.110) | compute imbalance 1.010
+  frame mean 37.40 ms, p99 49.77 ms, max 53.72 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.9 max 52.9 m | impact err mean 214.0 max 410.8 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.33 / max 9.08 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.38 / max 8.97 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.41 / max 10.88 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.26 / max 8.76 ms, start alt 64696 m
+  target   4 group   0: RMSE    37.8 m, impact err   270.8 m (spread  811.5), latency mean 2.48 / max 10.87 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.8 m, impact err   195.1 m (spread  649.9), latency mean 2.36 / max 9.62 ms, start alt 63086 m
+  target   6 group   0: RMSE    45.3 m, impact err    89.6 m (spread  497.7), latency mean 2.28 / max 7.90 ms, start alt 62709 m
+  target   7 group   0: RMSE    35.6 m, impact err   182.7 m (spread  526.5), latency mean 2.31 / max 9.35 ms, start alt 74853 m
+  target   8 group   0: RMSE    41.0 m, impact err   200.1 m (spread  649.3), latency mean 2.32 / max 9.45 ms, start alt 74550 m
+  target   9 group   0: RMSE    27.5 m, impact err   388.4 m (spread  563.7), latency mean 2.31 / max 10.01 ms, start alt 74253 m
+  target  10 group   0: RMSE    48.9 m, impact err   410.8 m (spread  593.3), latency mean 2.32 / max 9.76 ms, start alt 72676 m
+  target  11 group   0: RMSE    35.6 m, impact err   306.9 m (spread  506.6), latency mean 2.36 / max 9.62 ms, start alt 67409 m
+  target  12 group   0: RMSE    45.7 m, impact err   102.5 m (spread  822.9), latency mean 2.38 / max 9.91 ms, start alt 74045 m
+  target  13 group   0: RMSE    30.3 m, impact err   241.2 m (spread  598.4), latency mean 2.35 / max 9.45 ms, start alt 61955 m
+  target  14 group   0: RMSE    32.4 m, impact err    68.5 m (spread  368.7), latency mean 2.26 / max 8.33 ms, start alt 62980 m
+  target  15 group   0: RMSE    52.9 m, impact err   242.7 m (spread  606.7), latency mean 2.39 / max 10.17 ms, start alt 66322 m
+    K=16   frames 200/200  within 100.0%  p99    49.77 ms  pass
+[pf_track_mt] targets=32 ranks=16 ranks/target=16 groups=1 (targets/group 32..32) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 13.529 s | predict 4.770 | weight 3.241 | resample 2.014 (1787 x) | impact 3.589 | frame sync 0.003
+  comm 0.497 s max, 0.364 mean (weight 0.261, resample 0.149, impact 0.098; rebalance 0.173) | compute imbalance 1.010
+  frame mean 67.49 ms, p99 90.74 ms, max 100.49 ms, 99.5% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 40.0 max 52.9 m | impact err mean 241.9 max 767.6 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.08 / max 8.18 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.12 / max 8.07 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.17 / max 10.53 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 2.02 / max 8.01 ms, start alt 64696 m
+  (targets 4..31: see --targets-csv)
+    K=32   frames 200/200  within  99.5%  p99    90.74 ms  pass
+[pf_track_mt] targets=35 ranks=16 ranks/target=16 groups=1 (targets/group 35..35) threads/rank=1 N=100000 steps=3/200 impact=staggered comm=blocking
+  total 0.372 s | predict 0.086 | weight 0.064 | resample 0.123 (92 x) | impact 0.063 | frame sync 0.000
+  comm 0.022 s max, 0.020 mean (weight 0.008, resample 0.013, impact 0.001; rebalance 0.018) | compute imbalance 1.018
+  frame mean 111.35 ms, p99 124.90 ms, max 124.90 ms, 0.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 109.0 max 206.2 m | impact err mean 34698.8 max 109602.9 m
+  target   0 group   0: RMSE   107.0 m, impact err 34927.8 m (spread    0.0), latency mean 3.17 / max 5.37 ms, start alt 70000 m
+  target   1 group   0: RMSE    88.5 m, impact err 49275.9 m (spread    0.0), latency mean 2.68 / max 2.75 ms, start alt 66514 m
+  target   2 group   0: RMSE   206.2 m, impact err 85862.2 m (spread    0.0), latency mean 2.71 / max 2.73 ms, start alt 74159 m
+  target   3 group   0: RMSE   168.5 m, impact err 34775.4 m (spread    0.0), latency mean 2.67 / max 2.78 ms, start alt 64696 m
+  (targets 4..34: see --targets-csv)
+    K=35   frames   3/200  within   0.0%  p99   124.90 ms  FAIL
+[pf_track_mt] targets=33 ranks=16 ranks/target=16 groups=1 (targets/group 33..33) threads/rank=1 N=100000 steps=200/200 impact=staggered comm=blocking
+  total 13.487 s | predict 4.745 | weight 3.225 | resample 1.991 (1830 x) | impact 3.580 | frame sync 0.002
+  comm 0.444 s max, 0.337 mean (weight 0.229, resample 0.147, impact 0.081; rebalance 0.172) | compute imbalance 1.007
+  frame mean 67.27 ms, p99 85.98 ms, max 98.79 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.9 max 52.9 m | impact err mean 237.5 max 767.6 m
+  target   0 group   0: RMSE    39.6 m, impact err    67.0 m (spread  570.3), latency mean 2.02 / max 7.86 ms, start alt 70000 m
+  target   1 group   0: RMSE    40.9 m, impact err   277.3 m (spread  700.9), latency mean 2.06 / max 7.75 ms, start alt 66514 m
+  target   2 group   0: RMSE    41.0 m, impact err   227.3 m (spread  652.8), latency mean 2.09 / max 9.57 ms, start alt 74159 m
+  target   3 group   0: RMSE    40.1 m, impact err   152.5 m (spread  524.5), latency mean 1.95 / max 7.54 ms, start alt 64696 m
+  (targets 4..32: see --targets-csv)
+    K=33   frames 200/200  within 100.0%  p99    85.98 ms  pass
+[pf_track_mt] targets=34 ranks=16 ranks/target=16 groups=1 (targets/group 34..34) threads/rank=1 N=100000 steps=3/200 impact=staggered comm=blocking
+  total 0.362 s | predict 0.084 | weight 0.061 | resample 0.119 (89 x) | impact 0.064 | frame sync 0.000
+  comm 0.021 s max, 0.019 mean (weight 0.007, resample 0.013, impact 0.002; rebalance 0.017) | compute imbalance 1.011
+  frame mean 108.21 ms, p99 120.14 ms, max 120.14 ms, 0.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 106.6 max 206.2 m | impact err mean 35034.4 max 109602.9 m
+  target   0 group   0: RMSE   107.0 m, impact err 34927.8 m (spread    0.0), latency mean 2.67 / max 3.97 ms, start alt 70000 m
+  target   1 group   0: RMSE    88.5 m, impact err 49275.9 m (spread    0.0), latency mean 2.67 / max 2.75 ms, start alt 66514 m
+  target   2 group   0: RMSE   206.2 m, impact err 85862.2 m (spread    0.0), latency mean 2.78 / max 2.96 ms, start alt 74159 m
+  target   3 group   0: RMSE   168.5 m, impact err 34775.4 m (spread    0.0), latency mean 2.61 / max 2.62 ms, start alt 64696 m
+  (targets 4..33: see --targets-csv)
+    K=34   frames   3/200  within   0.0%  p99   120.14 ms  FAIL
+  => mt_1e5_n1_c16_r16_staggered: K_max = 33 (33 per group x 1 groups; first fail at 34), 7 runs
+== phase staggered, N = 1e6 per target ==
+  -- mt_1e6_n2_c32_r1_staggered: 32 ranks x 1 threads, 32 group(s) of 1 rank(s)
+[pf_track_mt] targets=32 ranks=32 ranks/target=1 groups=32 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=staggered comm=blocking
+  total 1.786 s | predict 0.406 | weight 0.298 | resample 0.671 (82 x) | impact 0.127 | frame sync 0.712
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.069) | compute imbalance 1.215
+  frame mean 537.24 ms, p99 599.91 ms, max 599.91 ms, 0.0% within 100 ms | group imbalance 1.362
+  per target: pos RMSE mean 107.6 max 207.1 m | impact err mean 36291.9 max 109602.9 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 308.47 / max 374.79 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 362.07 / max 374.87 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 358.91 / max 372.04 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 361.78 / max 373.81 ms, start alt 64696 m
+  (targets 4..31: see --targets-csv)
+    K=32   frames   3/200  within   0.0%  p99   599.91 ms  FAIL
+  => mt_1e6_n2_c32_r1_staggered: K_max = 0 (0 per group x 32 groups; first fail at 32), 1 runs
+  -- mt_1e6_n2_c32_r4_staggered: 32 ranks x 1 threads, 8 group(s) of 4 rank(s)
+[pf_track_mt] targets=8 ranks=32 ranks/target=4 groups=8 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=staggered comm=blocking
+  total 0.417 s | predict 0.098 | weight 0.075 | resample 0.174 (22 x) | impact 0.027 | frame sync 0.153
+  comm 0.007 s max, 0.003 mean (weight 0.004, resample 0.006, impact 0.000; rebalance 0.023) | compute imbalance 1.215
+  frame mean 124.07 ms, p99 143.87 ms, max 143.87 ms, 0.0% within 100 ms | group imbalance 1.234
+  per target: pos RMSE mean 121.8 max 207.1 m | impact err mean 44744.5 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 75.71 / max 90.86 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 94.74 / max 95.34 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 94.31 / max 94.50 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 89.56 / max 91.91 ms, start alt 64696 m
+  target   4 group   4: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 115.46 / max 118.40 ms, start alt 79807 m
+  target   5 group   5: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 96.34 / max 117.44 ms, start alt 63086 m
+  target   6 group   6: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 114.22 / max 117.62 ms, start alt 62709 m
+  target   7 group   7: RMSE   100.0 m, impact err  6076.0 m (spread 4226.5), latency mean 123.65 / max 143.87 ms, start alt 74853 m
+    K=8    frames   3/200  within   0.0%  p99   143.87 ms  FAIL
+  => mt_1e6_n2_c32_r4_staggered: K_max = 0 (0 per group x 8 groups; first fail at 8), 1 runs
+  -- mt_1e6_n2_c32_r16_staggered: 32 ranks x 1 threads, 2 group(s) of 16 rank(s)
+[pf_track_mt] targets=2 ranks=32 ranks/target=16 groups=2 (targets/group 1..1) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 4.011 s | predict 1.646 | weight 1.203 | resample 0.717 (93 x) | impact 0.128 | frame sync 1.006
+  comm 0.108 s max, 0.072 mean (weight 0.087, resample 0.052, impact 0.004; rebalance 0.092) | compute imbalance 1.117
+  frame mean 19.97 ms, p99 35.56 ms, max 36.41 ms, 100.0% within 100 ms | group imbalance 1.177
+  per target: pos RMSE mean 37.8 max 38.0 m | impact err mean 127.5 max 186.9 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 15.02 / max 27.90 ms, start alt 70000 m
+  target   1 group   1: RMSE    37.6 m, impact err   186.9 m (spread  422.4), latency mean 18.35 / max 36.41 ms, start alt 66514 m
+    K=2    frames 200/200  within 100.0%  p99    35.56 ms  pass
+[pf_track_mt] targets=4 ranks=32 ranks/target=16 groups=2 (targets/group 2..2) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 7.727 s | predict 3.283 | weight 2.457 | resample 1.326 (182 x) | impact 0.242 | frame sync 1.616
+  comm 0.236 s max, 0.163 mean (weight 0.158, resample 0.116, impact 0.009; rebalance 0.171) | compute imbalance 1.099
+  frame mean 38.49 ms, p99 64.79 ms, max 65.63 ms, 100.0% within 100 ms | group imbalance 1.145
+  per target: pos RMSE mean 38.6 max 40.8 m | impact err mean 156.9 max 218.4 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 15.15 / max 28.50 ms, start alt 70000 m
+  target   1 group   1: RMSE    37.6 m, impact err   186.9 m (spread  422.4), latency mean 18.43 / max 37.36 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   154.4 m (spread  484.6), latency mean 15.39 / max 31.49 ms, start alt 74159 m
+  target   3 group   1: RMSE    38.1 m, impact err   218.4 m (spread  317.1), latency mean 17.92 / max 37.14 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    64.79 ms  pass
+[pf_track_mt] targets=6 ranks=32 ranks/target=16 groups=2 (targets/group 3..3) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 11.416 s | predict 4.900 | weight 3.703 | resample 2.028 (279 x) | impact 0.378 | frame sync 2.153
+  comm 0.397 s max, 0.264 mean (weight 0.250, resample 0.173, impact 0.012; rebalance 0.261) | compute imbalance 1.094
+  frame mean 56.88 ms, p99 88.53 ms, max 91.84 ms, 100.0% within 100 ms | group imbalance 1.124
+  per target: pos RMSE mean 38.9 max 42.9 m | impact err mean 171.6 max 228.7 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 15.25 / max 28.87 ms, start alt 70000 m
+  target   1 group   1: RMSE    37.6 m, impact err   186.9 m (spread  422.4), latency mean 18.41 / max 36.12 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   154.4 m (spread  484.6), latency mean 15.46 / max 32.40 ms, start alt 74159 m
+  target   3 group   1: RMSE    38.1 m, impact err   218.4 m (spread  317.1), latency mean 17.89 / max 35.33 ms, start alt 64696 m
+  target   4 group   0: RMSE    36.0 m, impact err   173.1 m (spread  624.9), latency mean 15.60 / max 31.17 ms, start alt 79807 m
+  target   5 group   1: RMSE    42.9 m, impact err   228.7 m (spread  382.5), latency mean 18.43 / max 36.82 ms, start alt 63086 m
+    K=6    frames 200/200  within 100.0%  p99    88.53 ms  pass
+[pf_track_mt] targets=8 ranks=32 ranks/target=16 groups=2 (targets/group 4..4) threads/rank=1 N=1000000 steps=3/200 impact=staggered comm=blocking
+  total 0.397 s | predict 0.099 | weight 0.078 | resample 0.172 (22 x) | impact 0.007 | frame sync 0.087
+  comm 0.021 s max, 0.016 mean (weight 0.009, resample 0.015, impact 0.000; rebalance 0.028) | compute imbalance 1.135
+  frame mean 117.24 ms, p99 125.30 ms, max 125.30 ms, 0.0% within 100 ms | group imbalance 1.124
+  per target: pos RMSE mean 121.8 max 207.1 m | impact err mean 44745.8 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 20.16 / max 24.56 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 30.59 / max 33.15 ms, start alt 66514 m
+  target   2 group   0: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 23.83 / max 24.21 ms, start alt 74159 m
+  target   3 group   1: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 29.41 / max 29.53 ms, start alt 64696 m
+  target   4 group   0: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 23.51 / max 24.01 ms, start alt 79807 m
+  target   5 group   1: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 25.65 / max 32.42 ms, start alt 63086 m
+  target   6 group   0: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 23.68 / max 24.10 ms, start alt 62709 m
+  target   7 group   1: RMSE   100.0 m, impact err  6086.8 m (spread 4237.2), latency mean 31.95 / max 37.19 ms, start alt 74853 m
+    K=8    frames   3/200  within   0.0%  p99   125.30 ms  FAIL
+  => mt_1e6_n2_c32_r16_staggered: K_max = 6 (3 per group x 2 groups; first fail at 8), 4 runs
+  -- mt_1e6_n2_c32_r32_staggered: 32 ranks x 1 threads, 1 group(s) of 32 rank(s)
+[pf_track_mt] targets=1 ranks=32 ranks/target=32 groups=1 (targets/group 1..1) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 1.842 s | predict 0.826 | weight 0.689 | resample 0.360 (46 x) | impact 0.071 | frame sync 0.056
+  comm 0.337 s max, 0.208 mean (weight 0.232, resample 0.090, impact 0.017; rebalance 0.078) | compute imbalance 1.107
+  frame mean 9.16 ms, p99 17.37 ms, max 20.37 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.0 max 38.0 m | impact err mean 72.8 max 72.8 m
+  target   0 group   0: RMSE    38.0 m, impact err    72.8 m (spread  438.6), latency mean 9.16 / max 20.37 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99    17.37 ms  pass
+[pf_track_mt] targets=4 ranks=32 ranks/target=32 groups=1 (targets/group 4..4) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 7.345 s | predict 3.291 | weight 2.903 | resample 1.406 (183 x) | impact 0.292 | frame sync 0.043
+  comm 1.487 s max, 0.919 mean (weight 1.082, resample 0.337, impact 0.076; rebalance 0.310) | compute imbalance 1.097
+  frame mean 36.60 ms, p99 63.06 ms, max 68.63 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.6 max 40.8 m | impact err mean 162.0 max 210.4 m
+  target   0 group   0: RMSE    38.0 m, impact err    72.8 m (spread  438.6), latency mean 9.21 / max 22.65 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.5 m, impact err   179.3 m (spread  431.1), latency mean 9.35 / max 20.10 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   185.5 m (spread  485.1), latency mean 9.46 / max 20.75 ms, start alt 74159 m
+  target   3 group   0: RMSE    38.1 m, impact err   210.4 m (spread  319.1), latency mean 9.11 / max 17.87 ms, start alt 64696 m
+    K=4    frames 200/200  within 100.0%  p99    63.06 ms  pass
+[pf_track_mt] targets=6 ranks=32 ranks/target=32 groups=1 (targets/group 6..6) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 11.031 s | predict 4.955 | weight 4.394 | resample 2.122 (274 x) | impact 0.439 | frame sync 0.045
+  comm 2.266 s max, 1.403 mean (weight 1.667, resample 0.506, impact 0.106; rebalance 0.460) | compute imbalance 1.101
+  frame mean 54.99 ms, p99 84.11 ms, max 100.65 ms, 99.5% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.9 max 43.1 m | impact err mean 175.3 max 242.7 m
+  target   0 group   0: RMSE    38.0 m, impact err    72.8 m (spread  438.6), latency mean 9.23 / max 23.77 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.5 m, impact err   179.3 m (spread  431.1), latency mean 9.37 / max 19.05 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   185.5 m (spread  485.1), latency mean 9.47 / max 21.12 ms, start alt 74159 m
+  target   3 group   0: RMSE    38.1 m, impact err   210.4 m (spread  319.1), latency mean 9.09 / max 17.79 ms, start alt 64696 m
+  target   4 group   0: RMSE    36.1 m, impact err   160.8 m (spread  625.3), latency mean 9.52 / max 18.97 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.1 m, impact err   242.7 m (spread  358.4), latency mean 9.20 / max 19.72 ms, start alt 63086 m
+    K=6    frames 200/200  within  99.5%  p99    84.11 ms  pass
+[pf_track_mt] targets=7 ranks=32 ranks/target=32 groups=1 (targets/group 7..7) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 12.956 s | predict 5.789 | weight 5.055 | resample 2.555 (327 x) | impact 0.504 | frame sync 0.058
+  comm 2.537 s max, 1.577 mean (weight 1.826, resample 0.597, impact 0.125; rebalance 0.545) | compute imbalance 1.092
+  frame mean 64.58 ms, p99 95.50 ms, max 118.27 ms, 99.5% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 39.3 max 43.1 m | impact err mean 154.2 max 242.7 m
+  target   0 group   0: RMSE    38.0 m, impact err    72.8 m (spread  438.6), latency mean 9.27 / max 26.13 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.5 m, impact err   179.3 m (spread  431.1), latency mean 9.40 / max 19.21 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   185.5 m (spread  485.1), latency mean 9.52 / max 20.38 ms, start alt 74159 m
+  target   3 group   0: RMSE    38.1 m, impact err   210.4 m (spread  319.1), latency mean 9.14 / max 18.67 ms, start alt 64696 m
+  target   4 group   0: RMSE    36.1 m, impact err   160.8 m (spread  625.3), latency mean 9.54 / max 19.23 ms, start alt 79807 m
+  target   5 group   0: RMSE    43.1 m, impact err   242.7 m (spread  358.4), latency mean 9.26 / max 20.00 ms, start alt 63086 m
+  target   6 group   0: RMSE    41.5 m, impact err    28.1 m (spread  335.8), latency mean 9.56 / max 18.40 ms, start alt 62709 m
+    K=7    frames 200/200  within  99.5%  p99    95.50 ms  pass
+[pf_track_mt] targets=8 ranks=32 ranks/target=32 groups=1 (targets/group 8..8) threads/rank=1 N=1000000 steps=3/200 impact=staggered comm=blocking
+  total 0.397 s | predict 0.101 | weight 0.098 | resample 0.176 (22 x) | impact 0.004 | frame sync 0.001
+  comm 0.089 s max, 0.060 mean (weight 0.040, resample 0.048, impact 0.002; rebalance 0.045) | compute imbalance 1.095
+  frame mean 118.95 ms, p99 133.54 ms, max 133.54 ms, 0.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 121.8 max 207.1 m | impact err mean 44744.8 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 15.52 / max 24.39 ms, start alt 70000 m
+  target   1 group   0: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 15.56 / max 17.07 ms, start alt 66514 m
+  target   2 group   0: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 15.07 / max 15.38 ms, start alt 74159 m
+  target   3 group   0: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 14.84 / max 15.20 ms, start alt 64696 m
+  target   4 group   0: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 14.77 / max 15.10 ms, start alt 79807 m
+  target   5 group   0: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 12.86 / max 16.13 ms, start alt 63086 m
+  target   6 group   0: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 15.04 / max 15.70 ms, start alt 62709 m
+  target   7 group   0: RMSE   100.0 m, impact err  6078.7 m (spread 4235.8), latency mean 16.08 / max 18.85 ms, start alt 74853 m
+    K=8    frames   3/200  within   0.0%  p99   133.54 ms  FAIL
+  => mt_1e6_n2_c32_r32_staggered: K_max = 7 (7 per group x 1 groups; first fail at 8), 5 runs
+  -- mt_1e6_n2_c16_r1_staggered: 16 ranks x 1 threads, 16 group(s) of 1 rank(s)
+[pf_track_mt] targets=16 ranks=16 ranks/target=1 groups=16 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=staggered comm=blocking
+  total 1.618 s | predict 0.379 | weight 0.279 | resample 0.558 (41 x) | impact 0.104 | frame sync 0.545
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.033) | compute imbalance 1.111
+  frame mean 484.22 ms, p99 515.21 ms, max 515.21 ms, 0.0% within 100 ms | group imbalance 1.346
+  per target: pos RMSE mean 111.9 max 207.1 m | impact err mean 34731.0 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 307.72 / max 374.92 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 362.35 / max 377.04 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 360.71 / max 376.61 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 361.11 / max 375.23 ms, start alt 64696 m
+  target   4 group   4: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 362.50 / max 373.45 ms, start alt 79807 m
+  target   5 group   5: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 307.12 / max 360.18 ms, start alt 63086 m
+  target   6 group   6: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 360.24 / max 372.53 ms, start alt 62709 m
+  target   7 group   7: RMSE   100.0 m, impact err  6056.8 m (spread 4216.7), latency mean 391.10 / max 439.49 ms, start alt 74853 m
+  target   8 group   8: RMSE    93.1 m, impact err  4428.6 m (spread 4196.0), latency mean 376.21 / max 497.94 ms, start alt 74550 m
+  target   9 group   9: RMSE    29.7 m, impact err  5415.1 m (spread 3839.3), latency mean 370.15 / max 515.21 ms, start alt 74253 m
+  target  10 group  10: RMSE    89.3 m, impact err 53695.2 m (spread    0.0), latency mean 338.46 / max 414.31 ms, start alt 72676 m
+  target  11 group  11: RMSE    97.0 m, impact err 32476.4 m (spread    0.0), latency mean 393.12 / max 413.18 ms, start alt 67409 m
+  target  12 group  12: RMSE   160.7 m, impact err  3988.8 m (spread    0.0), latency mean 337.03 / max 409.47 ms, start alt 74045 m
+  target  13 group  13: RMSE    52.0 m, impact err 40421.3 m (spread    0.0), latency mean 396.41 / max 414.76 ms, start alt 61955 m
+  target  14 group  14: RMSE   127.7 m, impact err 34468.5 m (spread    0.0), latency mean 337.95 / max 411.58 ms, start alt 62980 m
+  target  15 group  15: RMSE   166.6 m, impact err 22866.3 m (spread    0.0), latency mean 403.90 / max 414.76 ms, start alt 66322 m
+    K=16   frames   3/200  within   0.0%  p99   515.21 ms  FAIL
+  => mt_1e6_n2_c16_r1_staggered: K_max = 0 (0 per group x 16 groups; first fail at 16), 1 runs
+  -- mt_1e6_n2_c16_r4_staggered: 16 ranks x 1 threads, 4 group(s) of 4 rank(s)
+[pf_track_mt] targets=4 ranks=16 ranks/target=4 groups=4 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=staggered comm=blocking
+  total 0.345 s | predict 0.094 | weight 0.066 | resample 0.144 (11 x) | impact 0.000 | frame sync 0.082
+  comm 0.005 s max, 0.002 mean (weight 0.003, resample 0.002, impact 0.000; rebalance 0.012) | compute imbalance 1.101
+  frame mean 101.41 ms, p99 102.74 ms, max 102.74 ms, 0.0% within 100 ms | group imbalance 1.111
+  per target: pos RMSE mean 141.0 max 207.1 m | impact err mean 51210.3 max 85862.2 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 75.41 / max 89.96 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 88.91 / max 90.91 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 101.19 / max 102.08 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 100.83 / max 102.74 ms, start alt 64696 m
+    K=4    frames   3/200  within   0.0%  p99   102.74 ms  FAIL
+  => mt_1e6_n2_c16_r4_staggered: K_max = 0 (0 per group x 4 groups; first fail at 4), 1 runs
+  -- mt_1e6_n2_c16_r16_staggered: 16 ranks x 1 threads, 1 group(s) of 16 rank(s)
+[pf_track_mt] targets=1 ranks=16 ranks/target=16 groups=1 (targets/group 1..1) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 3.386 s | predict 1.590 | weight 1.249 | resample 0.562 (46 x) | impact 0.128 | frame sync 0.061
+  comm 0.404 s max, 0.252 mean (weight 0.327, resample 0.058, impact 0.020; rebalance 0.064) | compute imbalance 1.067
+  frame mean 16.87 ms, p99 27.42 ms, max 30.87 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.0 max 38.0 m | impact err mean 68.0 max 68.0 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 16.87 / max 30.87 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99    27.42 ms  pass
+[pf_track_mt] targets=3 ranks=16 ranks/target=16 groups=1 (targets/group 3..3) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 10.252 s | predict 4.791 | weight 3.905 | resample 1.737 (141 x) | impact 0.411 | frame sync 0.063
+  comm 1.420 s max, 0.886 mean (weight 1.162, resample 0.191, impact 0.074; rebalance 0.211) | compute imbalance 1.071
+  frame mean 51.10 ms, p99 81.76 ms, max 86.78 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.8 max 40.8 m | impact err mean 136.4 max 186.9 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 16.96 / max 31.19 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.6 m, impact err   186.9 m (spread  422.4), latency mean 17.20 / max 33.51 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   154.4 m (spread  484.6), latency mean 17.33 / max 36.32 ms, start alt 74159 m
+    K=3    frames 200/200  within 100.0%  p99    81.76 ms  pass
+[pf_track_mt] targets=4 ranks=16 ranks/target=16 groups=1 (targets/group 4..4) threads/rank=1 N=1000000 steps=4/200 impact=staggered comm=blocking
+  total 0.451 s | predict 0.129 | weight 0.121 | resample 0.192 (15 x) | impact 0.000 | frame sync 0.006
+  comm 0.074 s max, 0.049 mean (weight 0.047, resample 0.027, impact 0.000; rebalance 0.028) | compute imbalance 1.090
+  frame mean 103.23 ms, p99 112.01 ms, max 112.01 ms, 25.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 130.7 max 191.9 m | impact err mean 51210.3 max 85862.2 m
+  target   0 group   0: RMSE   100.3 m, impact err 34927.8 m (spread    0.0), latency mean 24.23 / max 31.41 ms, start alt 70000 m
+  target   1 group   0: RMSE    80.3 m, impact err 49275.9 m (spread    0.0), latency mean 26.09 / max 26.42 ms, start alt 66514 m
+  target   2 group   0: RMSE   191.9 m, impact err 85862.2 m (spread    0.0), latency mean 27.09 / max 28.66 ms, start alt 74159 m
+  target   3 group   0: RMSE   150.4 m, impact err 34775.4 m (spread    0.0), latency mean 26.06 / max 26.73 ms, start alt 64696 m
+    K=4    frames   4/200  within  25.0%  p99   112.01 ms  FAIL
+  => mt_1e6_n2_c16_r16_staggered: K_max = 3 (3 per group x 1 groups; first fail at 4), 3 runs
+  -- mt_1e6_n1_c16_r1_staggered: 16 ranks x 1 threads, 16 group(s) of 1 rank(s)
+[pf_track_mt] targets=16 ranks=16 ranks/target=1 groups=16 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=staggered comm=blocking
+  total 1.574 s | predict 0.360 | weight 0.247 | resample 0.540 (41 x) | impact 0.094 | frame sync 0.488
+  comm 0.000 s max, 0.000 mean (weight 0.000, resample 0.000, impact 0.000; rebalance 0.040) | compute imbalance 1.138
+  frame mean 473.02 ms, p99 484.62 ms, max 484.62 ms, 0.0% within 100 ms | group imbalance 1.346
+  per target: pos RMSE mean 111.9 max 207.1 m | impact err mean 34731.0 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 311.72 / max 380.02 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 364.91 / max 380.17 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 362.13 / max 378.31 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 364.27 / max 378.63 ms, start alt 64696 m
+  target   4 group   4: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 380.52 / max 390.08 ms, start alt 79807 m
+  target   5 group   5: RMSE   146.7 m, impact err 27442.8 m (spread    0.0), latency mean 321.34 / max 382.88 ms, start alt 63086 m
+  target   6 group   6: RMSE    63.3 m, impact err 32367.3 m (spread    0.0), latency mean 378.11 / max 389.07 ms, start alt 62709 m
+  target   7 group   7: RMSE   100.0 m, impact err  6056.8 m (spread 4216.7), latency mean 409.23 / max 455.44 ms, start alt 74853 m
+  target   8 group   8: RMSE    93.1 m, impact err  4428.6 m (spread 4196.0), latency mean 356.19 / max 484.62 ms, start alt 74550 m
+  target   9 group   9: RMSE    29.7 m, impact err  5415.1 m (spread 3839.3), latency mean 353.09 / max 479.00 ms, start alt 74253 m
+  target  10 group  10: RMSE    89.3 m, impact err 53695.2 m (spread    0.0), latency mean 324.31 / max 390.36 ms, start alt 72676 m
+  target  11 group  11: RMSE    97.0 m, impact err 32476.4 m (spread    0.0), latency mean 379.36 / max 387.97 ms, start alt 67409 m
+  target  12 group  12: RMSE   160.7 m, impact err  3988.8 m (spread    0.0), latency mean 310.64 / max 379.84 ms, start alt 74045 m
+  target  13 group  13: RMSE    52.0 m, impact err 40421.3 m (spread    0.0), latency mean 364.37 / max 380.44 ms, start alt 61955 m
+  target  14 group  14: RMSE   127.7 m, impact err 34468.5 m (spread    0.0), latency mean 311.38 / max 380.44 ms, start alt 62980 m
+  target  15 group  15: RMSE   166.6 m, impact err 22866.3 m (spread    0.0), latency mean 363.29 / max 378.43 ms, start alt 66322 m
+    K=16   frames   3/200  within   0.0%  p99   484.62 ms  FAIL
+  => mt_1e6_n1_c16_r1_staggered: K_max = 0 (0 per group x 16 groups; first fail at 16), 1 runs
+  -- mt_1e6_n1_c16_r4_staggered: 16 ranks x 1 threads, 4 group(s) of 4 rank(s)
+[pf_track_mt] targets=4 ranks=16 ranks/target=4 groups=4 (targets/group 1..1) threads/rank=1 N=1000000 steps=3/200 impact=staggered comm=blocking
+  total 0.394 s | predict 0.098 | weight 0.076 | resample 0.177 (11 x) | impact 0.000 | frame sync 0.055
+  comm 0.009 s max, 0.005 mean (weight 0.005, resample 0.007, impact 0.000; rebalance 0.023) | compute imbalance 1.040
+  frame mean 116.58 ms, p99 120.32 ms, max 120.32 ms, 0.0% within 100 ms | group imbalance 1.053
+  per target: pos RMSE mean 141.0 max 207.1 m | impact err mean 51210.3 max 85862.2 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 98.69 / max 120.31 ms, start alt 70000 m
+  target   1 group   1: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 115.80 / max 118.79 ms, start alt 66514 m
+  target   2 group   2: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 114.68 / max 117.02 ms, start alt 74159 m
+  target   3 group   3: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 115.69 / max 118.50 ms, start alt 64696 m
+    K=4    frames   3/200  within   0.0%  p99   120.32 ms  FAIL
+  => mt_1e6_n1_c16_r4_staggered: K_max = 0 (0 per group x 4 groups; first fail at 4), 1 runs
+  -- mt_1e6_n1_c16_r16_staggered: 16 ranks x 1 threads, 1 group(s) of 16 rank(s)
+[pf_track_mt] targets=1 ranks=16 ranks/target=16 groups=1 (targets/group 1..1) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 3.119 s | predict 1.476 | weight 1.023 | resample 0.528 (46 x) | impact 0.114 | frame sync 0.014
+  comm 0.126 s max, 0.090 mean (weight 0.079, resample 0.052, impact 0.005; rebalance 0.058) | compute imbalance 1.014
+  frame mean 15.54 ms, p99 25.76 ms, max 32.28 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.0 max 38.0 m | impact err mean 68.0 max 68.0 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 15.54 / max 32.28 ms, start alt 70000 m
+    K=1    frames 200/200  within 100.0%  p99    25.75 ms  pass
+[pf_track_mt] targets=3 ranks=16 ranks/target=16 groups=1 (targets/group 3..3) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 11.073 s | predict 4.903 | weight 3.723 | resample 2.106 (141 x) | impact 0.395 | frame sync 0.012
+  comm 0.345 s max, 0.305 mean (weight 0.269, resample 0.075, impact 0.010; rebalance 0.279) | compute imbalance 1.015
+  frame mean 55.20 ms, p99 92.63 ms, max 95.79 ms, 100.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.8 max 40.8 m | impact err mean 136.4 max 186.9 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 18.32 / max 34.63 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.6 m, impact err   186.9 m (spread  422.4), latency mean 18.42 / max 36.27 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   154.4 m (spread  484.6), latency mean 18.54 / max 37.79 ms, start alt 74159 m
+    K=3    frames 200/200  within 100.0%  p99    92.63 ms  pass
+[pf_track_mt] targets=4 ranks=16 ranks/target=16 groups=1 (targets/group 4..4) threads/rank=1 N=1000000 steps=200/200 impact=staggered comm=blocking
+  total 12.799 s | predict 6.144 | weight 4.407 | resample 2.104 (182 x) | impact 0.460 | frame sync 0.012
+  comm 0.786 s max, 0.607 mean (weight 0.572, resample 0.215, impact 0.017; rebalance 0.239) | compute imbalance 1.034
+  frame mean 63.80 ms, p99 99.61 ms, max 110.83 ms, 99.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 38.6 max 40.8 m | impact err mean 156.9 max 218.4 m
+  target   0 group   0: RMSE    38.0 m, impact err    68.0 m (spread  429.0), latency mean 16.05 / max 31.04 ms, start alt 70000 m
+  target   1 group   0: RMSE    37.6 m, impact err   186.9 m (spread  422.4), latency mean 16.07 / max 34.64 ms, start alt 66514 m
+  target   2 group   0: RMSE    40.8 m, impact err   154.4 m (spread  484.6), latency mean 16.15 / max 32.89 ms, start alt 74159 m
+  target   3 group   0: RMSE    38.1 m, impact err   218.4 m (spread  317.1), latency mean 15.67 / max 30.34 ms, start alt 64696 m
+    K=4    frames 200/200  within  99.0%  p99    99.61 ms  pass
+[pf_track_mt] targets=5 ranks=16 ranks/target=16 groups=1 (targets/group 5..5) threads/rank=1 N=1000000 steps=3/200 impact=staggered comm=blocking
+  total 0.487 s | predict 0.124 | weight 0.098 | resample 0.216 (14 x) | impact 0.000 | frame sync 0.001
+  comm 0.024 s max, 0.020 mean (weight 0.011, resample 0.014, impact 0.000; rebalance 0.034) | compute imbalance 1.014
+  frame mean 143.96 ms, p99 151.72 ms, max 151.72 ms, 0.0% within 100 ms | group imbalance 1.000
+  per target: pos RMSE mean 132.9 max 207.1 m | impact err mean 58414.0 max 87228.5 m
+  target   0 group   0: RMSE   103.8 m, impact err 34927.8 m (spread    0.0), latency mean 25.34 / max 31.98 ms, start alt 70000 m
+  target   1 group   0: RMSE    84.2 m, impact err 49275.9 m (spread    0.0), latency mean 29.85 / max 30.30 ms, start alt 66514 m
+  target   2 group   0: RMSE   207.1 m, impact err 85862.2 m (spread    0.0), latency mean 29.73 / max 29.80 ms, start alt 74159 m
+  target   3 group   0: RMSE   168.8 m, impact err 34775.4 m (spread    0.0), latency mean 29.84 / max 30.70 ms, start alt 64696 m
+  target   4 group   0: RMSE   100.7 m, impact err 87228.5 m (spread    0.0), latency mean 29.42 / max 29.60 ms, start alt 79807 m
+    K=5    frames   3/200  within   0.0%  p99   151.72 ms  FAIL
+  => mt_1e6_n1_c16_r16_staggered: K_max = 4 (4 per group x 1 groups; first fail at 5), 4 runs
+== done: results/multitarget_45326.csv (119 runs, 0 configurations skipped); search 11 min, job 11 min ==
