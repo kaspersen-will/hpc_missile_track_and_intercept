@@ -1,0 +1,1484 @@
+== Reproducibility record (debris, GPU) ==
+date:        2026-12-13T14:25:55+01:00
+node:        julia
+job:         45284  cpus-per-task=8  gres=gpu:1  CUDA_VISIBLE_DEVICES=0
+git commit:  aa5b301  0 uncommitted file(s)
+nvcc:        Build cuda_12.9.r12.9/compiler.36037853_0
+host cc:     gcc (Debian 14.2.0-19) 14.2.0
+  
+  Currently Loaded Modules:
+    1) nvhpc/25.7
+  
+   
+  
+  Model name:                              AMD EPYC 9745 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  NUMA node(s):                            2
+name, compute_cap, driver_version, memory.total [MiB], clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W]
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 12.0, 580.126.09, 97887 MiB, 2430 MHz, 12481 MHz, 600.00 W
+fixed:       N=100000 steps=200 ensemble=2000 seed=12345 repeats=3 zones: 35000,700,1000 30000,1000,2000 25000,0,2000
+
+== 0. CPU reference binaries + debris checks (gcc; nvhpc exports CC=nvc) ==
+building with gcc -O3 -march=native -std=c11 -Wall -fopenmp
+  gcc -O3 -march=native -std=c11 -Wall  src/pf_track_ref.c -> build/job_45284/pf_track_ref
+  gcc -O3 -march=native -std=c11 -Wall -DPF_FP32 src/pf_track_ref.c -> build/job_45284/pf_track_ref_fp32
+  gcc -O3 -march=native -std=c11 -Wall  src/test/test_debris.c -> build/job_45284/test_debris
+src/test/test_debris.c: In function 'test_dv_spread':
+src/test/test_debris.c:141:46: warning: 'x' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                            ~~^~~
+src/test/test_debris.c:139:16: note: 'x' was declared here
+  139 |         double x, y, toa, beta;
+      |                ^
+src/test/test_debris.c:141:59: warning: 'y' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                                         ~~^~~
+src/test/test_debris.c:139:19: note: 'y' was declared here
+  139 |         double x, y, toa, beta;
+      |                   ^
+src/test/test_debris.c:141:74: warning: 'toa' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                                                      ~~~~^~~~~
+src/test/test_debris.c:139:22: note: 'toa' was declared here
+  139 |         double x, y, toa, beta;
+      |                      ^~~
+src/test/test_debris.c: In function 'test_dragfree':
+src/test/test_debris.c:114:5: warning: 'x' may be used uninitialized [-Wmaybe-uninitialized]
+  114 |     printf("  closed form t* = %.6f s, (%.3f, %.3f) m | RK4: t = %.6f s, (%.3f, %.3f) m\n",
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  115 |            ts, xs, ys, toa, x, y);
+      |            ~~~~~~~~~~~~~~~~~~~~~~
+src/test/test_debris.c:106:12: note: 'x' was declared here
+  106 |     double x, y, toa, beta;
+      |            ^
+src/test/test_debris.c:114:5: warning: 'y' may be used uninitialized [-Wmaybe-uninitialized]
+  114 |     printf("  closed form t* = %.6f s, (%.3f, %.3f) m | RK4: t = %.6f s, (%.3f, %.3f) m\n",
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  115 |            ts, xs, ys, toa, x, y);
+      |            ~~~~~~~~~~~~~~~~~~~~~~
+src/test/test_debris.c:106:15: note: 'y' was declared here
+  106 |     double x, y, toa, beta;
+      |               ^
+src/test/test_debris.c:114:5: warning: 'toa' may be used uninitialized [-Wmaybe-uninitialized]
+  114 |     printf("  closed form t* = %.6f s, (%.3f, %.3f) m | RK4: t = %.6f s, (%.3f, %.3f) m\n",
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  115 |            ts, xs, ys, toa, x, y);
+      |            ~~~~~~~~~~~~~~~~~~~~~~
+src/test/test_debris.c:106:18: note: 'toa' was declared here
+  106 |     double x, y, toa, beta;
+      |                  ^~~
+  gcc -O3 -march=native -std=c11 -Wall -DPF_FP32 src/test/test_debris.c -> build/job_45284/test_debris_fp32
+src/test/test_debris.c: In function 'test_dragfree':
+src/test/test_debris.c:114:5: warning: 'x' may be used uninitialized [-Wmaybe-uninitialized]
+  114 |     printf("  closed form t* = %.6f s, (%.3f, %.3f) m | RK4: t = %.6f s, (%.3f, %.3f) m\n",
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  115 |            ts, xs, ys, toa, x, y);
+      |            ~~~~~~~~~~~~~~~~~~~~~~
+src/test/test_debris.c:106:12: note: 'x' was declared here
+  106 |     double x, y, toa, beta;
+      |            ^
+src/test/test_debris.c:114:5: warning: 'y' may be used uninitialized [-Wmaybe-uninitialized]
+  114 |     printf("  closed form t* = %.6f s, (%.3f, %.3f) m | RK4: t = %.6f s, (%.3f, %.3f) m\n",
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  115 |            ts, xs, ys, toa, x, y);
+      |            ~~~~~~~~~~~~~~~~~~~~~~
+src/test/test_debris.c:106:15: note: 'y' was declared here
+  106 |     double x, y, toa, beta;
+      |               ^
+src/test/test_debris.c:114:5: warning: 'toa' may be used uninitialized [-Wmaybe-uninitialized]
+  114 |     printf("  closed form t* = %.6f s, (%.3f, %.3f) m | RK4: t = %.6f s, (%.3f, %.3f) m\n",
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  115 |            ts, xs, ys, toa, x, y);
+      |            ~~~~~~~~~~~~~~~~~~~~~~
+src/test/test_debris.c:106:18: note: 'toa' was declared here
+  106 |     double x, y, toa, beta;
+      |                  ^~~
+src/test/test_debris.c: In function 'test_dv_spread':
+src/test/test_debris.c:141:46: warning: 'x' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                            ~~^~~
+src/test/test_debris.c:139:16: note: 'x' was declared here
+  139 |         double x, y, toa, beta;
+      |                ^
+src/test/test_debris.c:141:59: warning: 'y' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                                         ~~^~~
+src/test/test_debris.c:139:19: note: 'y' was declared here
+  139 |         double x, y, toa, beta;
+      |                   ^
+src/test/test_debris.c:141:74: warning: 'toa' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                                                      ~~~~^~~~~
+src/test/test_debris.c:139:22: note: 'toa' was declared here
+  139 |         double x, y, toa, beta;
+      |                      ^~~
+  gcc -O3 -march=native -std=c11 -Wall -Wno-unknown-pragmas src/pf_track_acc.c -> build/job_45284/pf_track_acc_host
+== 1. unit tests ==
+  test_debris (fp64)
+  1. K = 1, no spread: fragment == impact member (exact)
+    alt above (immediate)    600/600 members bit-identical (0 landed intact)
+    alt 20 km                600/600 members bit-identical (0 landed intact)
+    alt 1 m                  600/600 members bit-identical (588 landed intact)
+    never (intact)           600/600 members bit-identical (600 landed intact)
+    q 50 kPa                 600/600 members bit-identical (0 landed intact)
+    q never (intact)         600/600 members bit-identical (600 landed intact)
+  2. drag-free, immediate break-up: impact point and arrival vs closed form
+    closed form t* = 44.679612 s, (51699.030, -1701.942) m | RK4: t = 44.679606 s, (51699.015, -1701.941) m
+    interpolation bound 9.16e-06 s (0.023 m along track)
+  3. drag-free, velocity spread: landing mean / sd vs first-order analytic
+    sd x 1895.65 (analytic 1893.56), sd y 892.27 (899.19), sd toa 0.6688 (0.6678) s
+    mean x 51713.64 (51719.90), mean y -1702.58 (-1703.19), mean toa 44.6872 (44.6880)
+  4. triggers: break-up on the first step past the threshold
+    alt 20000: break-up after 296 steps (29.6 s), value 19970.2, previous step 20075.3
+    q 80000: break-up after 216 steps (21.6 s), value 80713.6, previous step 79596.7
+  5. footprint statistics: 95% ellipse of a known cloud, zones
+    a95 2451.5 (2447.7), b95 489.7 (489.5), angle 30.03 (30), toa sd 0.9990 (1)
+  6. CPU stage, K = 1, no spread: sums == cpu_impact sums
+    weights_uniform=0: hits 700, sum x 33808488.183797665 (impact 33808488.183797665)
+    weights_uniform=1: hits 700, sum x 33693355.183273628 (impact 33693355.183273628)
+  17 checks, 0 failed
+  TEST_DEBRIS: PASS
+  TEST_DEBRIS: PASS
+== 2. K = 1, no spread: debris sums == impact sums (1 thread, --debris-verify) ==
+  pf_track_ref       seed 12345  serial   --breakup-alt 20000  ok
+  pf_track_ref       seed 12345  serial   --breakup-q 60000    ok
+  pf_track_ref       seed 12345  parallel --breakup-alt 20000  ok
+  pf_track_ref       seed 12345  parallel --breakup-q 60000    ok
+  pf_track_ref       seed 1      serial   --breakup-alt 20000  ok
+  pf_track_ref       seed 1      serial   --breakup-q 60000    ok
+  pf_track_ref       seed 1      parallel --breakup-alt 20000  ok
+  pf_track_ref       seed 1      parallel --breakup-q 60000    ok
+  pf_track_ref_fp32  seed 12345  serial   --breakup-alt 20000  ok
+  pf_track_ref_fp32  seed 12345  serial   --breakup-q 60000    ok
+  pf_track_ref_fp32  seed 12345  parallel --breakup-alt 20000  ok
+  pf_track_ref_fp32  seed 12345  parallel --breakup-q 60000    ok
+  pf_track_ref_fp32  seed 1      serial   --breakup-alt 20000  ok
+  pf_track_ref_fp32  seed 1      serial   --breakup-q 60000    ok
+  pf_track_ref_fp32  seed 1      parallel --breakup-alt 20000  ok
+  pf_track_ref_fp32  seed 1      parallel --breakup-q 60000    ok
+== 3. stage on leaves the tracker untouched (non-timing columns 1-35, 1 thread) ==
+  seed 12345: ok
+  seed 7: ok
+== 4. CSV header / field counts ==
+  plain --header unchanged (35 columns): ok
+  --fragments: header 65 fields, row 65 fields: ok
+== 5. self-test with the debris rows (4 threads) ==
+  selftest: cpu-omp(parallel resample) vs cpu-omp (fp64), N=30000, 30 updates, 14 resamples, 3 impact ensembles (M=2000)
+    tolerances: state 1e-10 (rel), roughened state 1e-08 (rel), weights 1e-09 (of max w), impact 1e-09 (rel)
+    stage                           max error     out of tol
+    init (state)                    0.000e+00        0 / 30000    ok
+    predict (state)                 0.000e+00        0 / 900000   ok
+    weight (w)                      2.595e-16        0 / 900000   ok
+    weight (ESS, mean)              5.908e-16        0 / 120      ok
+    resample+roughen (state)        4.992e-13        0 / 420000   ok
+    resample (w)                    0.000e+00        0 / 420000   ok
+    impact (mean point, hits)       2.122e-16        0 / 9        ok
+    debris (footprint, toa)         2.694e-15        0 / 24       ok
+    debris (zone counts)            0.000e+00        0 / 3        ok
+    (resample+roughen allows up to 1e-04 x N particles with a different parent:
+     the two CDFs are summed in a different order)
+    (debris: K=8 x M=2000 fragments; zone counts may differ by up to 1e-04 of them,
+     max error = largest count difference)
+  SELFTEST: PASS
+  FP32: SELFTEST: PASS
+== 6. OpenACC back end rejects --fragments ==
+  rejected with: back end openacc has no debris stage (--fragments)
+
+CHECK_DEBRIS: PASS
+NVFLAGS:     -O3 -std=c++17 -arch=native -Xcompiler -O3   (binaries in build/job_45284/)
+
+real	0m12.568s
+user	0m6.006s
+sys	0m0.770s
+
+== 1a. GPU vs CPU back end, every stage incl. debris, same inputs (FP64) ==
+selftest: cuda vs cpu-omp (fp64), N=100000, 40 updates, 14 resamples, 4 impact ensembles (M=2000)
+  tolerances: state 1e-10 (rel), roughened state 1e-08 (rel), weights 1e-09 (of max w), impact 1e-09 (rel)
+  stage                           max error     out of tol
+  init (state)                    7.192e-16        0 / 100000   ok
+  predict (state)                 2.220e-16        0 / 4000000  ok
+  weight (w)                      2.701e-12        0 / 4000000  ok
+  weight (ESS, mean)              6.713e-14        0 / 160      ok
+  resample+roughen (state)        7.375e-10        0 / 1400000  ok
+  resample (w)                    0.000e+00        0 / 1400000  ok
+  impact (mean point, hits)       3.354e-15        0 / 12       ok
+  debris (footprint, toa)         3.824e-13        0 / 32       ok
+  debris (zone counts)            0.000e+00        0 / 12       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+  (debris: K=16 x M=2000 fragments; zone counts may differ by up to 1e-04 of them,
+   max error = largest count difference)
+SELFTEST: PASS
+== 1b. same, FP32 build ==
+selftest: cuda vs cpu-omp (fp32), N=100000, 40 updates, 14 resamples, 4 impact ensembles (M=2000)
+  tolerances: state 1e-04 (rel), roughened state 1e-04 (rel), weights 1e-02 (of max w), impact 1e-04 (rel)
+  stage                           max error     out of tol
+  init (state)                    2.495e-07        0 / 100000   ok
+  predict (state)                 1.192e-07        0 / 4000000  ok
+  weight (w)                      1.604e-03        0 / 4000000  ok
+  weight (ESS, mean)              1.086e-05        0 / 160      ok
+  resample+roughen (state)        2.320e-07        0 / 1400000  ok
+  resample (w)                    0.000e+00        0 / 1400000  ok
+  impact (mean point, hits)       4.497e-07        0 / 12       ok
+  debris (footprint, toa)         2.600e-07        0 / 32       ok
+  debris (zone counts)            0.000e+00        0 / 12       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+  (debris: K=16 x M=2000 fragments; zone counts may differ by up to 1e-04 of them,
+   max error = largest count difference)
+SELFTEST: PASS
+== 1c. stage off: same tracker rows as pf_track_cuda would give (CPU vs GPU, seed 12345) ==
+51,39.49,26.38,61.48,600.57,cpu-omp,cpu,fp64
+50,39.64,26.60,52.05,574.94,cuda,NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120,fp64
+
+== 2. sweeps: K [1 2 4 8 16 32 64 128 256 512 1024] (M_d=2000), M_d [250 500 1000 2000 4000 8000 16000 32000 64000] (K=32), big [64:16000 64:64000 256:16000], 3 repeats ==
+-- repeat 1 --
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.350 s (setup 0.146 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.75 ms, p50 0.20, p99 16.56, max 17.51 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=1 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.212 s (device 0.212 s), max 11.92 ms
+  footprint: mean (31207.2, 897.9), 95% ellipse 8070 x 896 m at -3.6 deg (22.717 km^2), intact 0.0% | arrival in 71.60 s (sd 13.26, 49.24..134.95)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7000%, P(any debris) 0.1670
+  zone 1 (30000, 1000, r 2000 m): fragments 36.1500%, P(any debris) 0.3615
+  zone 2 (25000, 0, r 2000 m): fragments 6.8000%, P(any debris) 0.0680
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.032 s (setup 0.128 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.16 ms, p50 0.05, p99 1.08, max 1.14 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=1 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.013 s (device 0.013 s), max 0.74 ms
+  footprint: mean (31176.8, 882.8), 95% ellipse 8007 x 900 m at -3.6 deg (22.646 km^2), intact 0.0% | arrival in 71.58 s (sd 13.27, 49.27..134.97)
+  zone 0 (35000, 700, r 1000 m): fragments 15.8500%, P(any debris) 0.1585
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9000%, P(any debris) 0.3490
+  zone 2 (25000, 0, r 2000 m): fragments 7.4500%, P(any debris) 0.0745
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.360 s (setup 0.142 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.80 ms, p50 0.20, p99 17.34, max 17.97 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=2 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.222 s (device 0.222 s), max 12.69 ms
+  footprint: mean (31183.9, 898.7), 95% ellipse 8159 x 905 m at -3.4 deg (23.185 km^2), intact 0.0% | arrival in 71.74 s (sd 13.43, 49.01..141.68)
+  zone 0 (35000, 700, r 1000 m): fragments 16.2250%, P(any debris) 0.3035
+  zone 1 (30000, 1000, r 2000 m): fragments 34.0250%, P(any debris) 0.5585
+  zone 2 (25000, 0, r 2000 m): fragments 7.1250%, P(any debris) 0.1370
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.033 s (setup 0.130 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.16 ms, p50 0.05, p99 1.12, max 1.16 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=2 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.014 s (device 0.014 s), max 0.78 ms
+  footprint: mean (31154.2, 883.4), 95% ellipse 8142 x 895 m at -3.4 deg (22.901 km^2), intact 0.0% | arrival in 71.72 s (sd 13.43, 48.83..142.38)
+  zone 0 (35000, 700, r 1000 m): fragments 15.9250%, P(any debris) 0.2930
+  zone 1 (30000, 1000, r 2000 m): fragments 34.2250%, P(any debris) 0.5615
+  zone 2 (25000, 0, r 2000 m): fragments 7.3000%, P(any debris) 0.1425
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.374 s (setup 0.146 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.87 ms, p50 0.20, p99 17.96, max 19.16 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=4 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.236 s (device 0.236 s), max 14.34 ms
+  footprint: mean (31242.3, 888.2), 95% ellipse 8010 x 897 m at -3.4 deg (22.569 km^2), intact 0.0% | arrival in 71.52 s (sd 13.18, 48.56..142.07)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6000%, P(any debris) 0.5145
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7750%, P(any debris) 0.8225
+  zone 2 (25000, 0, r 2000 m): fragments 7.1125%, P(any debris) 0.2605
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.033 s (setup 0.128 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.17 ms, p50 0.05, p99 1.15, max 1.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=4 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.014 s), max 0.87 ms
+  footprint: mean (31213.3, 873.0), 95% ellipse 8041 x 887 m at -3.4 deg (22.409 km^2), intact 0.0% | arrival in 71.50 s (sd 13.18, 48.35..142.35)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4875%, P(any debris) 0.5040
+  zone 1 (30000, 1000, r 2000 m): fragments 34.4375%, P(any debris) 0.8060
+  zone 2 (25000, 0, r 2000 m): fragments 7.1750%, P(any debris) 0.2655
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.377 s (setup 0.143 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 1.89 ms, p50 0.20, p99 18.02, max 19.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=8 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.239 s (device 0.239 s), max 14.40 ms
+  footprint: mean (31245.3, 886.7), 95% ellipse 8003 x 893 m at -3.4 deg (22.443 km^2), intact 0.0% | arrival in 71.52 s (sd 13.14, 48.09..144.33)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5312%, P(any debris) 0.7440
+  zone 1 (30000, 1000, r 2000 m): fragments 34.6375%, P(any debris) 0.9675
+  zone 2 (25000, 0, r 2000 m): fragments 6.8937%, P(any debris) 0.4410
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.130 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.17 ms, p50 0.05, p99 1.16, max 1.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=8 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.015 s), max 0.87 ms
+  footprint: mean (31215.7, 871.5), 95% ellipse 8000 x 888 m at -3.5 deg (22.317 km^2), intact 0.0% | arrival in 71.50 s (sd 13.14, 48.02..145.00)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6062%, P(any debris) 0.7390
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2563%, P(any debris) 0.9710
+  zone 2 (25000, 0, r 2000 m): fragments 6.9875%, P(any debris) 0.4415
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.479 s (setup 0.153 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 2.39 ms, p50 0.20, p99 23.01, max 24.57 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=16 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.341 s (device 0.341 s), max 19.61 ms
+  footprint: mean (31217.4, 889.0), 95% ellipse 8001 x 892 m at -3.4 deg (22.414 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.86..162.30)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7687%, P(any debris) 0.9170
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0281%, P(any debris) 0.9990
+  zone 2 (25000, 0, r 2000 m): fragments 7.0312%, P(any debris) 0.6890
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.130 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.17 ms, p50 0.05, p99 1.26, max 1.26 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=16 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.016 s (device 0.015 s), max 0.91 ms
+  footprint: mean (31187.8, 873.7), 95% ellipse 8005 x 886 m at -3.4 deg (22.276 km^2), intact 0.0% | arrival in 71.60 s (sd 13.16, 47.47..162.43)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4750%, P(any debris) 0.9105
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1562%, P(any debris) 0.9995
+  zone 2 (25000, 0, r 2000 m): fragments 7.2750%, P(any debris) 0.6975
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.596 s (setup 0.158 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 2.98 ms, p50 0.20, p99 29.00, max 29.85 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.458 s (device 0.458 s), max 25.04 ms
+  footprint: mean (31229.7, 889.2), 95% ellipse 7990 x 896 m at -3.4 deg (22.484 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.40..167.66)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7359%, P(any debris) 0.9815
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9875%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9062%, P(any debris) 0.8880
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.036 s (setup 0.131 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.18 ms, p50 0.05, p99 1.29, max 1.30 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.017 s (device 0.017 s), max 0.94 ms
+  footprint: mean (31200.2, 873.9), 95% ellipse 7992 x 886 m at -3.4 deg (22.251 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.11..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5469%, P(any debris) 0.9875
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2141%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1813%, P(any debris) 0.8940
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.906 s (setup 0.171 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 4.53 ms, p50 0.20, p99 44.23, max 45.89 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=64 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.768 s (device 0.768 s), max 40.36 ms
+  footprint: mean (31224.3, 889.1), 95% ellipse 8004 x 894 m at -3.4 deg (22.489 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 46.11..168.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8250%, P(any debris) 0.9975
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1133%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9594%, P(any debris) 0.9805
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.044 s (setup 0.140 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.22 ms, p50 0.05, p99 1.66, max 1.68 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.024 s (device 0.024 s), max 1.28 ms
+  footprint: mean (31194.9, 873.9), 95% ellipse 8005 x 889 m at -3.4 deg (22.352 km^2), intact 0.0% | arrival in 71.57 s (sd 13.17, 46.52..167.79)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4227%, P(any debris) 0.9945
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3055%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1523%, P(any debris) 0.9855
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 1.539 s (setup 0.219 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 7.69 ms, p50 0.20, p99 76.56, max 77.14 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=128 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.400 s (device 1.400 s), max 71.94 ms
+  footprint: mean (31233.7, 888.6), 95% ellipse 8002 x 895 m at -3.4 deg (22.501 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.77..181.13)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9812%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9566%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9254%, P(any debris) 0.9990
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.055 s (setup 0.142 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.28 ms, p50 0.05, p99 2.24, max 2.28 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=128 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.036 s (device 0.036 s), max 1.92 ms
+  footprint: mean (31204.2, 873.3), 95% ellipse 8005 x 889 m at -3.4 deg (22.357 km^2), intact 0.0% | arrival in 71.53 s (sd 13.16, 46.65..180.90)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7500%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1430%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0910%, P(any debris) 0.9995
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 2.675 s (setup 0.272 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 13.38 ms, p50 0.20, p99 133.67, max 134.39 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=256 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 2.537 s (device 2.537 s), max 128.79 ms
+  footprint: mean (31235.6, 888.6), 95% ellipse 7988 x 897 m at -3.4 deg (22.499 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.56..181.58)
+  zone 0 (35000, 700, r 1000 m): fragments 17.0090%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0541%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9314%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.080 s (setup 0.143 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.40 ms, p50 0.05, p99 3.49, max 3.56 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=256 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.061 s (device 0.060 s), max 3.21 ms
+  footprint: mean (31206.2, 873.3), 95% ellipse 7992 x 888 m at -3.4 deg (22.287 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.39..180.90)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6561%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2670%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0980%, P(any debris) 0.9995
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 4.972 s (setup 0.386 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 24.86 ms, p50 0.20, p99 248.54, max 248.87 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=512 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 4.834 s (device 4.834 s), max 243.97 ms
+  footprint: mean (31235.1, 888.4), 95% ellipse 7989 x 896 m at -3.4 deg (22.484 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.27..197.16)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9926%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0270%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9539%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.128 s (setup 0.147 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.64 ms, p50 0.05, p99 5.86, max 5.89 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=512 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.109 s (device 0.108 s), max 5.51 ms
+  footprint: mean (31205.5, 873.1), 95% ellipse 7987 x 888 m at -3.4 deg (22.290 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.33..196.23)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6796%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2927%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0771%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 10.035 s (setup 0.640 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 50.17 ms, p50 0.20, p99 502.16, max 503.28 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=1024 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 9.897 s (device 9.896 s), max 497.69 ms
+  footprint: mean (31234.5, 888.5), 95% ellipse 7988 x 896 m at -3.4 deg (22.490 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.64..196.76)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9801%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1445%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9341%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.222 s (setup 0.148 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 1.11 ms, p50 0.05, p99 10.58, max 10.61 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=1024 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.202 s (device 0.202 s), max 10.24 ms
+  footprint: mean (31205.1, 873.3), 95% ellipse 7990 x 888 m at -3.4 deg (22.283 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.19..197.02)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6991%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3379%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0641%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.374 s (setup 0.156 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 1.87 ms, p50 0.20, p99 17.89, max 19.16 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=250 fragments, break-up at alt 20000 | 20 evaluations, 0.236 s (device 0.235 s), max 14.35 ms
+  footprint: mean (31301.2, 889.2), 95% ellipse 8035 x 895 m at -3.3 deg (22.599 km^2), intact 0.0% | arrival in 71.55 s (sd 13.18, 48.73..142.39)
+  zone 0 (35000, 700, r 1000 m): fragments 17.3500%, P(any debris) 0.9760
+  zone 1 (30000, 1000, r 2000 m): fragments 33.8625%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9375%, P(any debris) 0.8920
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.140 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.17 ms, p50 0.05, p99 1.16, max 1.23 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=250 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.014 s), max 0.87 ms
+  footprint: mean (31211.9, 911.3), 95% ellipse 7992 x 892 m at -3.3 deg (22.404 km^2), intact 0.0% | arrival in 71.50 s (sd 13.18, 48.66..142.51)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7375%, P(any debris) 0.9920
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7500%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9750%, P(any debris) 0.9120
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.377 s (setup 0.154 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.88 ms, p50 0.20, p99 18.02, max 19.21 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=500 fragments, break-up at alt 20000 | 20 evaluations, 0.239 s (device 0.239 s), max 14.38 ms
+  footprint: mean (31248.3, 870.0), 95% ellipse 8014 x 899 m at -3.4 deg (22.627 km^2), intact 0.0% | arrival in 71.52 s (sd 13.14, 47.87..144.15)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7063%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 34.5438%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0250%, P(any debris) 0.8920
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.139 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.17 ms, p50 0.05, p99 1.16, max 1.23 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=500 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.014 s), max 0.87 ms
+  footprint: mean (31203.1, 888.6), 95% ellipse 8001 x 893 m at -3.4 deg (22.457 km^2), intact 0.0% | arrival in 71.49 s (sd 13.14, 47.86..144.52)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4250%, P(any debris) 0.9880
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9562%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0750%, P(any debris) 0.9040
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.479 s (setup 0.162 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 2.39 ms, p50 0.20, p99 22.88, max 24.62 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=1000 fragments, break-up at alt 20000 | 20 evaluations, 0.341 s (device 0.340 s), max 19.59 ms
+  footprint: mean (31217.0, 893.5), 95% ellipse 8018 x 902 m at -3.4 deg (22.727 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.46..162.43)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6500%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7313%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0656%, P(any debris) 0.8870
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.035 s (setup 0.139 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.18 ms, p50 0.05, p99 1.25, max 1.27 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=1000 fragments, break-up at alt 20000 | 20 evaluations, 0.016 s (device 0.015 s), max 0.91 ms
+  footprint: mean (31174.2, 877.7), 95% ellipse 8001 x 886 m at -3.4 deg (22.283 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 47.58..162.52)
+  zone 0 (35000, 700, r 1000 m): fragments 16.3375%, P(any debris) 0.9880
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0469%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.3000%, P(any debris) 0.9010
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.596 s (setup 0.166 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 2.98 ms, p50 0.20, p99 28.99, max 29.87 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.458 s (device 0.458 s), max 25.04 ms
+  footprint: mean (31229.7, 889.2), 95% ellipse 7990 x 896 m at -3.4 deg (22.484 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.40..167.66)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7359%, P(any debris) 0.9815
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9875%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9062%, P(any debris) 0.8880
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.037 s (setup 0.140 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.18 ms, p50 0.05, p99 1.29, max 1.30 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.017 s (device 0.017 s), max 0.95 ms
+  footprint: mean (31200.2, 873.9), 95% ellipse 7992 x 886 m at -3.4 deg (22.251 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.11..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5469%, P(any debris) 0.9875
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2141%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1813%, P(any debris) 0.8940
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.909 s (setup 0.181 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 4.54 ms, p50 0.20, p99 45.06, max 48.48 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 0.771 s (device 0.770 s), max 42.96 ms
+  footprint: mean (31226.8, 886.0), 95% ellipse 8011 x 894 m at -3.4 deg (22.509 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 46.62..167.66)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8555%, P(any debris) 0.9835
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9742%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9625%, P(any debris) 0.8845
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.044 s (setup 0.138 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.22 ms, p50 0.05, p99 1.68, max 1.71 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 0.024 s (device 0.024 s), max 1.31 ms
+  footprint: mean (31190.2, 872.7), 95% ellipse 8008 x 891 m at -3.4 deg (22.409 km^2), intact 0.0% | arrival in 71.57 s (sd 13.16, 46.58..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5219%, P(any debris) 0.9828
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2617%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1555%, P(any debris) 0.8962
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 1.531 s (setup 0.211 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 7.66 ms, p50 0.20, p99 76.31, max 77.09 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=8000 fragments, break-up at alt 20000 | 20 evaluations, 1.393 s (device 1.393 s), max 71.57 ms
+  footprint: mean (31232.2, 879.3), 95% ellipse 8007 x 892 m at -3.4 deg (22.425 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.62..180.81)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9844%, P(any debris) 0.9844
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9133%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0039%, P(any debris) 0.8901
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.055 s (setup 0.139 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.28 ms, p50 0.05, p99 2.24, max 2.30 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=8000 fragments, break-up at alt 20000 | 20 evaluations, 0.036 s (device 0.036 s), max 1.93 ms
+  footprint: mean (31210.2, 874.1), 95% ellipse 8010 x 896 m at -3.4 deg (22.547 km^2), intact 0.0% | arrival in 71.54 s (sd 13.16, 46.58..180.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7098%, P(any debris) 0.9822
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0445%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0785%, P(any debris) 0.8910
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 2.671 s (setup 0.274 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 13.35 ms, p50 0.20, p99 133.44, max 137.30 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 2.533 s (device 2.532 s), max 131.54 ms
+  footprint: mean (31236.5, 878.5), 95% ellipse 7992 x 892 m at -3.4 deg (22.387 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.62..180.81)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9898%, P(any debris) 0.9841
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9990%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9785%, P(any debris) 0.8896
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.080 s (setup 0.140 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.40 ms, p50 0.05, p99 3.52, max 3.55 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 0.061 s (device 0.060 s), max 3.17 ms
+  footprint: mean (31217.3, 873.9), 95% ellipse 7995 x 895 m at -3.4 deg (22.468 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.58..180.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7545%, P(any debris) 0.9816
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1496%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0697%, P(any debris) 0.8892
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 4.994 s (setup 0.387 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 24.97 ms, p50 0.20, p99 249.50, max 250.37 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=32000 fragments, break-up at alt 20000 | 20 evaluations, 4.855 s (device 4.855 s), max 244.78 ms
+  footprint: mean (31234.1, 878.3), 95% ellipse 7990 x 892 m at -3.4 deg (22.378 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.62..196.86)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9830%, P(any debris) 0.9853
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0015%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9813%, P(any debris) 0.8898
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.128 s (setup 0.141 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.64 ms, p50 0.05, p99 5.87, max 5.95 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=32000 fragments, break-up at alt 20000 | 20 evaluations, 0.109 s (device 0.108 s), max 5.54 ms
+  footprint: mean (31215.6, 874.7), 95% ellipse 7993 x 894 m at -3.4 deg (22.448 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.58..196.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7706%, P(any debris) 0.9827
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2152%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0707%, P(any debris) 0.8902
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 10.146 s (setup 0.648 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 50.73 ms, p50 0.20, p99 508.93, max 510.67 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 10.008 s (device 10.007 s), max 505.49 ms
+  footprint: mean (31230.5, 878.0), 95% ellipse 7989 x 891 m at -3.4 deg (22.373 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.41..196.86)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9534%, P(any debris) 0.9859
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1183%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9843%, P(any debris) 0.8897
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.222 s (setup 0.147 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 1.11 ms, p50 0.05, p99 10.62, max 10.65 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 0.203 s (device 0.203 s), max 10.28 ms
+  footprint: mean (31214.0, 875.3), 95% ellipse 7992 x 896 m at -3.4 deg (22.493 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.43..196.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7603%, P(any debris) 0.9842
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2633%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0388%, P(any debris) 0.8907
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 4.964 s (setup 0.385 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 24.82 ms, p50 0.20, p99 247.53, max 248.07 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=64 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 4.826 s (device 4.825 s), max 242.88 ms
+  footprint: mean (31235.9, 878.4), 95% ellipse 7988 x 891 m at -3.4 deg (22.358 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.11..196.80)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9938%, P(any debris) 0.9980
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0660%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9608%, P(any debris) 0.9821
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.128 s (setup 0.140 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.64 ms, p50 0.05, p99 5.89, max 5.94 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 0.109 s (device 0.108 s), max 5.57 ms
+  footprint: mean (31216.6, 873.7), 95% ellipse 7990 x 894 m at -3.4 deg (22.441 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.52..196.85)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7615%, P(any debris) 0.9972
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1932%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0563%, P(any debris) 0.9849
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 19.692 s (setup 1.121 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 98.46 ms, p50 0.20, p99 985.01, max 1005.18 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=64 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 19.554 s (device 19.553 s), max 999.98 ms
+  footprint: mean (31230.2, 878.0), 95% ellipse 7988 x 891 m at -3.4 deg (22.368 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.11..196.80)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9543%, P(any debris) 0.9981
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1265%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9964%, P(any debris) 0.9840
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.415 s (setup 0.156 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 2.08 ms, p50 0.05, p99 20.26, max 20.31 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 0.396 s (device 0.396 s), max 19.92 ms
+  footprint: mean (31213.7, 875.3), 95% ellipse 7991 x 896 m at -3.4 deg (22.493 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.21..196.85)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7516%, P(any debris) 0.9976
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2366%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0464%, P(any debris) 0.9845
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 19.590 s (setup 1.115 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 97.95 ms, p50 0.20, p99 982.25, max 984.70 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=256 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 19.452 s (device 19.452 s), max 978.95 ms
+  footprint: mean (31235.1, 878.5), 95% ellipse 7990 x 891 m at -3.4 deg (22.358 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.01..196.38)
+  zone 0 (35000, 700, r 1000 m): fragments 17.0290%, P(any debris) 0.9998
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0992%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9805%, P(any debris) 0.9999
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.415 s (setup 0.155 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0015
+  cycle mean 2.07 ms, p50 0.05, p99 20.25, max 20.35 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=256 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 0.395 s (device 0.395 s), max 20.02 ms
+  footprint: mean (31215.8, 873.9), 95% ellipse 7992 x 894 m at -3.4 deg (22.449 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 45.88..196.62)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7648%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2261%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0487%, P(any debris) 0.9999
+-- repeat 2 --
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.351 s (setup 0.156 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 1.75 ms, p50 0.20, p99 16.57, max 17.51 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=1 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.212 s (device 0.212 s), max 11.92 ms
+  footprint: mean (31207.2, 897.9), 95% ellipse 8070 x 896 m at -3.6 deg (22.717 km^2), intact 0.0% | arrival in 71.60 s (sd 13.26, 49.24..134.95)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7000%, P(any debris) 0.1670
+  zone 1 (30000, 1000, r 2000 m): fragments 36.1500%, P(any debris) 0.3615
+  zone 2 (25000, 0, r 2000 m): fragments 6.8000%, P(any debris) 0.0680
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.033 s (setup 0.136 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.16 ms, p50 0.05, p99 1.08, max 1.14 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=1 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.013 s (device 0.013 s), max 0.74 ms
+  footprint: mean (31176.8, 882.8), 95% ellipse 8007 x 900 m at -3.6 deg (22.646 km^2), intact 0.0% | arrival in 71.58 s (sd 13.27, 49.27..134.97)
+  zone 0 (35000, 700, r 1000 m): fragments 15.8500%, P(any debris) 0.1585
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9000%, P(any debris) 0.3490
+  zone 2 (25000, 0, r 2000 m): fragments 7.4500%, P(any debris) 0.0745
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.361 s (setup 0.154 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0016
+  cycle mean 1.80 ms, p50 0.20, p99 17.37, max 17.98 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=2 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.222 s (device 0.222 s), max 12.69 ms
+  footprint: mean (31183.9, 898.7), 95% ellipse 8159 x 905 m at -3.4 deg (23.185 km^2), intact 0.0% | arrival in 71.74 s (sd 13.43, 49.01..141.68)
+  zone 0 (35000, 700, r 1000 m): fragments 16.2250%, P(any debris) 0.3035
+  zone 1 (30000, 1000, r 2000 m): fragments 34.0250%, P(any debris) 0.5585
+  zone 2 (25000, 0, r 2000 m): fragments 7.1250%, P(any debris) 0.1370
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.033 s (setup 0.136 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.17 ms, p50 0.05, p99 1.12, max 1.17 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=2 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.014 s (device 0.014 s), max 0.78 ms
+  footprint: mean (31154.2, 883.4), 95% ellipse 8142 x 895 m at -3.4 deg (22.901 km^2), intact 0.0% | arrival in 71.72 s (sd 13.43, 48.83..142.38)
+  zone 0 (35000, 700, r 1000 m): fragments 15.9250%, P(any debris) 0.2930
+  zone 1 (30000, 1000, r 2000 m): fragments 34.2250%, P(any debris) 0.5615
+  zone 2 (25000, 0, r 2000 m): fragments 7.3000%, P(any debris) 0.1425
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.374 s (setup 0.152 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 1.87 ms, p50 0.20, p99 17.98, max 19.16 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=4 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.236 s (device 0.236 s), max 14.34 ms
+  footprint: mean (31242.3, 888.2), 95% ellipse 8010 x 897 m at -3.4 deg (22.569 km^2), intact 0.0% | arrival in 71.52 s (sd 13.18, 48.56..142.07)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6000%, P(any debris) 0.5145
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7750%, P(any debris) 0.8225
+  zone 2 (25000, 0, r 2000 m): fragments 7.1125%, P(any debris) 0.2605
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.135 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.17 ms, p50 0.05, p99 1.15, max 1.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=4 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.014 s), max 0.87 ms
+  footprint: mean (31213.3, 873.0), 95% ellipse 8041 x 887 m at -3.4 deg (22.409 km^2), intact 0.0% | arrival in 71.50 s (sd 13.18, 48.35..142.35)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4875%, P(any debris) 0.5040
+  zone 1 (30000, 1000, r 2000 m): fragments 34.4375%, P(any debris) 0.8060
+  zone 2 (25000, 0, r 2000 m): fragments 7.1750%, P(any debris) 0.2655
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.377 s (setup 0.152 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.89 ms, p50 0.20, p99 18.02, max 19.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=8 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.239 s (device 0.239 s), max 14.40 ms
+  footprint: mean (31245.3, 886.7), 95% ellipse 8003 x 893 m at -3.4 deg (22.443 km^2), intact 0.0% | arrival in 71.52 s (sd 13.14, 48.09..144.33)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5312%, P(any debris) 0.7440
+  zone 1 (30000, 1000, r 2000 m): fragments 34.6375%, P(any debris) 0.9675
+  zone 2 (25000, 0, r 2000 m): fragments 6.8937%, P(any debris) 0.4410
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.133 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.17 ms, p50 0.05, p99 1.16, max 1.23 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=8 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.015 s), max 0.87 ms
+  footprint: mean (31215.7, 871.5), 95% ellipse 8000 x 888 m at -3.5 deg (22.317 km^2), intact 0.0% | arrival in 71.50 s (sd 13.14, 48.02..145.00)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6062%, P(any debris) 0.7390
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2563%, P(any debris) 0.9710
+  zone 2 (25000, 0, r 2000 m): fragments 6.9875%, P(any debris) 0.4415
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.479 s (setup 0.166 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 2.39 ms, p50 0.20, p99 22.99, max 24.58 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=16 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.341 s (device 0.341 s), max 19.61 ms
+  footprint: mean (31217.4, 889.0), 95% ellipse 8001 x 892 m at -3.4 deg (22.414 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.86..162.30)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7687%, P(any debris) 0.9170
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0281%, P(any debris) 0.9990
+  zone 2 (25000, 0, r 2000 m): fragments 7.0312%, P(any debris) 0.6890
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.035 s (setup 0.141 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.18 ms, p50 0.05, p99 1.25, max 1.26 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=16 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.016 s (device 0.015 s), max 0.90 ms
+  footprint: mean (31187.8, 873.7), 95% ellipse 8005 x 886 m at -3.4 deg (22.276 km^2), intact 0.0% | arrival in 71.60 s (sd 13.16, 47.47..162.43)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4750%, P(any debris) 0.9105
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1562%, P(any debris) 0.9995
+  zone 2 (25000, 0, r 2000 m): fragments 7.2750%, P(any debris) 0.6975
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.596 s (setup 0.155 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 2.98 ms, p50 0.20, p99 29.03, max 29.86 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.458 s (device 0.458 s), max 25.04 ms
+  footprint: mean (31229.7, 889.2), 95% ellipse 7990 x 896 m at -3.4 deg (22.484 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.40..167.66)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7359%, P(any debris) 0.9815
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9875%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9062%, P(any debris) 0.8880
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.036 s (setup 0.127 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.18 ms, p50 0.05, p99 1.28, max 1.29 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.017 s (device 0.017 s), max 0.94 ms
+  footprint: mean (31200.2, 873.9), 95% ellipse 7992 x 886 m at -3.4 deg (22.251 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.11..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5469%, P(any debris) 0.9875
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2141%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1813%, P(any debris) 0.8940
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.910 s (setup 0.169 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 4.55 ms, p50 0.20, p99 44.94, max 46.80 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=64 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.772 s (device 0.772 s), max 41.27 ms
+  footprint: mean (31224.3, 889.1), 95% ellipse 8004 x 894 m at -3.4 deg (22.489 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 46.11..168.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8250%, P(any debris) 0.9975
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1133%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9594%, P(any debris) 0.9805
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.043 s (setup 0.128 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.22 ms, p50 0.05, p99 1.70, max 1.71 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.025 s (device 0.024 s), max 1.33 ms
+  footprint: mean (31194.9, 873.9), 95% ellipse 8005 x 889 m at -3.4 deg (22.352 km^2), intact 0.0% | arrival in 71.57 s (sd 13.17, 46.52..167.79)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4227%, P(any debris) 0.9945
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3055%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1523%, P(any debris) 0.9855
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 1.527 s (setup 0.202 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 7.63 ms, p50 0.20, p99 76.14, max 76.93 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=128 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.389 s (device 1.389 s), max 71.81 ms
+  footprint: mean (31233.7, 888.6), 95% ellipse 8002 x 895 m at -3.4 deg (22.501 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.77..181.13)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9812%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9566%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9254%, P(any debris) 0.9990
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.054 s (setup 0.127 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.27 ms, p50 0.05, p99 2.23, max 2.25 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=128 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.036 s (device 0.035 s), max 1.88 ms
+  footprint: mean (31204.2, 873.3), 95% ellipse 8005 x 889 m at -3.4 deg (22.357 km^2), intact 0.0% | arrival in 71.53 s (sd 13.16, 46.65..180.90)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7500%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1430%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0910%, P(any debris) 0.9995
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 2.660 s (setup 0.259 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 13.30 ms, p50 0.20, p99 132.96, max 133.40 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=256 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 2.522 s (device 2.522 s), max 128.22 ms
+  footprint: mean (31235.6, 888.6), 95% ellipse 7988 x 897 m at -3.4 deg (22.499 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.56..181.58)
+  zone 0 (35000, 700, r 1000 m): fragments 17.0090%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0541%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9314%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.079 s (setup 0.131 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.40 ms, p50 0.05, p99 3.51, max 3.53 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=256 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.061 s (device 0.060 s), max 3.17 ms
+  footprint: mean (31206.2, 873.3), 95% ellipse 7992 x 888 m at -3.4 deg (22.287 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.39..180.90)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6561%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2670%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0980%, P(any debris) 0.9995
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 4.970 s (setup 0.375 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 24.85 ms, p50 0.20, p99 248.55, max 248.73 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=512 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 4.832 s (device 4.831 s), max 243.74 ms
+  footprint: mean (31235.1, 888.4), 95% ellipse 7989 x 896 m at -3.4 deg (22.484 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.27..197.16)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9926%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0270%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9539%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.128 s (setup 0.132 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.64 ms, p50 0.05, p99 5.90, max 5.93 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=512 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.109 s (device 0.109 s), max 5.53 ms
+  footprint: mean (31205.5, 873.1), 95% ellipse 7987 x 888 m at -3.4 deg (22.290 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.33..196.23)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6796%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2927%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0771%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 10.054 s (setup 0.628 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 50.27 ms, p50 0.20, p99 503.74, max 505.02 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=1024 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 9.916 s (device 9.916 s), max 499.84 ms
+  footprint: mean (31234.5, 888.5), 95% ellipse 7988 x 896 m at -3.4 deg (22.490 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.64..196.76)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9801%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1445%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9341%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.222 s (setup 0.147 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 1.11 ms, p50 0.05, p99 10.57, max 10.62 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=1024 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.203 s (device 0.202 s), max 10.21 ms
+  footprint: mean (31205.1, 873.3), 95% ellipse 7990 x 888 m at -3.4 deg (22.283 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.19..197.02)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6991%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3379%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0641%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.374 s (setup 0.153 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 1.87 ms, p50 0.20, p99 17.87, max 19.17 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=250 fragments, break-up at alt 20000 | 20 evaluations, 0.236 s (device 0.235 s), max 14.35 ms
+  footprint: mean (31301.2, 889.2), 95% ellipse 8035 x 895 m at -3.3 deg (22.599 km^2), intact 0.0% | arrival in 71.55 s (sd 13.18, 48.73..142.39)
+  zone 0 (35000, 700, r 1000 m): fragments 17.3500%, P(any debris) 0.9760
+  zone 1 (30000, 1000, r 2000 m): fragments 33.8625%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9375%, P(any debris) 0.8920
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.138 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.17 ms, p50 0.05, p99 1.16, max 1.23 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=250 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.014 s), max 0.87 ms
+  footprint: mean (31211.9, 911.3), 95% ellipse 7992 x 892 m at -3.3 deg (22.404 km^2), intact 0.0% | arrival in 71.50 s (sd 13.18, 48.66..142.51)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7375%, P(any debris) 0.9920
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7500%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9750%, P(any debris) 0.9120
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.377 s (setup 0.153 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 1.88 ms, p50 0.20, p99 18.02, max 19.17 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=500 fragments, break-up at alt 20000 | 20 evaluations, 0.239 s (device 0.239 s), max 14.38 ms
+  footprint: mean (31248.3, 870.0), 95% ellipse 8014 x 899 m at -3.4 deg (22.627 km^2), intact 0.0% | arrival in 71.52 s (sd 13.14, 47.87..144.15)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7063%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 34.5438%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0250%, P(any debris) 0.8920
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.140 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.17 ms, p50 0.05, p99 1.16, max 1.23 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=500 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.014 s), max 0.87 ms
+  footprint: mean (31203.1, 888.6), 95% ellipse 8001 x 893 m at -3.4 deg (22.457 km^2), intact 0.0% | arrival in 71.49 s (sd 13.14, 47.86..144.52)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4250%, P(any debris) 0.9880
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9562%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0750%, P(any debris) 0.9040
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.479 s (setup 0.160 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 2.39 ms, p50 0.20, p99 22.88, max 24.57 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=1000 fragments, break-up at alt 20000 | 20 evaluations, 0.341 s (device 0.340 s), max 19.60 ms
+  footprint: mean (31217.0, 893.5), 95% ellipse 8018 x 902 m at -3.4 deg (22.727 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.46..162.43)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6500%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7313%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0656%, P(any debris) 0.8870
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.035 s (setup 0.137 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.17 ms, p50 0.05, p99 1.26, max 1.26 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=1000 fragments, break-up at alt 20000 | 20 evaluations, 0.016 s (device 0.015 s), max 0.91 ms
+  footprint: mean (31174.2, 877.7), 95% ellipse 8001 x 886 m at -3.4 deg (22.283 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 47.58..162.52)
+  zone 0 (35000, 700, r 1000 m): fragments 16.3375%, P(any debris) 0.9880
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0469%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.3000%, P(any debris) 0.9010
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.596 s (setup 0.163 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 2.98 ms, p50 0.20, p99 29.00, max 29.86 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.458 s (device 0.458 s), max 25.04 ms
+  footprint: mean (31229.7, 889.2), 95% ellipse 7990 x 896 m at -3.4 deg (22.484 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.40..167.66)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7359%, P(any debris) 0.9815
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9875%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9062%, P(any debris) 0.8880
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.036 s (setup 0.137 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.18 ms, p50 0.05, p99 1.28, max 1.30 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.017 s (device 0.017 s), max 0.94 ms
+  footprint: mean (31200.2, 873.9), 95% ellipse 7992 x 886 m at -3.4 deg (22.251 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.11..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5469%, P(any debris) 0.9875
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2141%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1813%, P(any debris) 0.8940
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.910 s (setup 0.182 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 4.55 ms, p50 0.20, p99 44.39, max 47.08 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 0.772 s (device 0.771 s), max 41.56 ms
+  footprint: mean (31226.8, 886.0), 95% ellipse 8011 x 894 m at -3.4 deg (22.509 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 46.62..167.66)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8555%, P(any debris) 0.9835
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9742%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9625%, P(any debris) 0.8845
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.044 s (setup 0.138 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.22 ms, p50 0.05, p99 1.65, max 1.69 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 0.024 s (device 0.024 s), max 1.29 ms
+  footprint: mean (31190.2, 872.7), 95% ellipse 8008 x 891 m at -3.4 deg (22.409 km^2), intact 0.0% | arrival in 71.57 s (sd 13.16, 46.58..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5219%, P(any debris) 0.9828
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2617%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1555%, P(any debris) 0.8962
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 1.523 s (setup 0.213 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 7.61 ms, p50 0.20, p99 75.72, max 76.14 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=8000 fragments, break-up at alt 20000 | 20 evaluations, 1.385 s (device 1.385 s), max 70.73 ms
+  footprint: mean (31232.2, 879.3), 95% ellipse 8007 x 892 m at -3.4 deg (22.425 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.62..180.81)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9844%, P(any debris) 0.9844
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9133%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0039%, P(any debris) 0.8901
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.055 s (setup 0.140 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.28 ms, p50 0.05, p99 2.23, max 2.23 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=8000 fragments, break-up at alt 20000 | 20 evaluations, 0.036 s (device 0.036 s), max 1.87 ms
+  footprint: mean (31210.2, 874.1), 95% ellipse 8010 x 896 m at -3.4 deg (22.547 km^2), intact 0.0% | arrival in 71.54 s (sd 13.16, 46.58..180.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7098%, P(any debris) 0.9822
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0445%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0785%, P(any debris) 0.8910
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 2.671 s (setup 0.271 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 13.36 ms, p50 0.20, p99 133.22, max 134.11 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 2.533 s (device 2.533 s), max 128.83 ms
+  footprint: mean (31236.5, 878.5), 95% ellipse 7992 x 892 m at -3.4 deg (22.387 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.62..180.81)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9898%, P(any debris) 0.9841
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9990%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9785%, P(any debris) 0.8896
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.080 s (setup 0.138 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0015
+  cycle mean 0.40 ms, p50 0.05, p99 3.47, max 3.51 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 0.061 s (device 0.060 s), max 3.16 ms
+  footprint: mean (31217.3, 873.9), 95% ellipse 7995 x 895 m at -3.4 deg (22.468 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.58..180.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7545%, P(any debris) 0.9816
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1496%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0697%, P(any debris) 0.8892
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 5.004 s (setup 0.386 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 25.02 ms, p50 0.20, p99 249.48, max 249.79 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=32000 fragments, break-up at alt 20000 | 20 evaluations, 4.866 s (device 4.865 s), max 244.75 ms
+  footprint: mean (31234.1, 878.3), 95% ellipse 7990 x 892 m at -3.4 deg (22.378 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.62..196.86)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9830%, P(any debris) 0.9853
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0015%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9813%, P(any debris) 0.8898
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.128 s (setup 0.142 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.64 ms, p50 0.05, p99 5.92, max 5.93 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=32000 fragments, break-up at alt 20000 | 20 evaluations, 0.109 s (device 0.109 s), max 5.55 ms
+  footprint: mean (31215.6, 874.7), 95% ellipse 7993 x 894 m at -3.4 deg (22.448 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.58..196.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7706%, P(any debris) 0.9827
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2152%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0707%, P(any debris) 0.8902
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 10.148 s (setup 0.644 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0012
+  cycle mean 50.74 ms, p50 0.20, p99 508.83, max 510.65 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 10.010 s (device 10.010 s), max 504.92 ms
+  footprint: mean (31230.5, 878.0), 95% ellipse 7989 x 891 m at -3.4 deg (22.373 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.41..196.86)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9534%, P(any debris) 0.9859
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1183%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9843%, P(any debris) 0.8897
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.223 s (setup 0.147 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 1.11 ms, p50 0.05, p99 10.60, max 10.77 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 0.203 s (device 0.203 s), max 10.36 ms
+  footprint: mean (31214.0, 875.3), 95% ellipse 7992 x 896 m at -3.4 deg (22.493 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.43..196.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7603%, P(any debris) 0.9842
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2633%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0388%, P(any debris) 0.8907
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 4.974 s (setup 0.384 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 24.87 ms, p50 0.20, p99 248.44, max 249.47 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=64 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 4.836 s (device 4.836 s), max 244.50 ms
+  footprint: mean (31235.9, 878.4), 95% ellipse 7988 x 891 m at -3.4 deg (22.358 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.11..196.80)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9938%, P(any debris) 0.9980
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0660%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9608%, P(any debris) 0.9821
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.128 s (setup 0.143 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.64 ms, p50 0.05, p99 5.88, max 5.91 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 0.108 s (device 0.108 s), max 5.52 ms
+  footprint: mean (31216.6, 873.7), 95% ellipse 7990 x 894 m at -3.4 deg (22.441 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.52..196.85)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7615%, P(any debris) 0.9972
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1932%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0563%, P(any debris) 0.9849
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 19.690 s (setup 1.132 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 98.45 ms, p50 0.20, p99 985.91, max 986.82 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=64 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 19.552 s (device 19.551 s), max 981.48 ms
+  footprint: mean (31230.2, 878.0), 95% ellipse 7988 x 891 m at -3.4 deg (22.368 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.11..196.80)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9543%, P(any debris) 0.9981
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1265%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9964%, P(any debris) 0.9840
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.415 s (setup 0.155 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 2.08 ms, p50 0.05, p99 20.22, max 20.50 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 0.396 s (device 0.396 s), max 20.09 ms
+  footprint: mean (31213.7, 875.3), 95% ellipse 7991 x 896 m at -3.4 deg (22.493 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.21..196.85)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7516%, P(any debris) 0.9976
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2366%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0464%, P(any debris) 0.9845
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 19.603 s (setup 1.117 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 98.02 ms, p50 0.20, p99 979.92, max 998.10 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=256 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 19.465 s (device 19.465 s), max 992.49 ms
+  footprint: mean (31235.1, 878.5), 95% ellipse 7990 x 891 m at -3.4 deg (22.358 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.01..196.38)
+  zone 0 (35000, 700, r 1000 m): fragments 17.0290%, P(any debris) 0.9998
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0992%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9805%, P(any debris) 0.9999
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.415 s (setup 0.159 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0015
+  cycle mean 2.07 ms, p50 0.05, p99 20.23, max 20.29 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=256 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 0.395 s (device 0.395 s), max 19.94 ms
+  footprint: mean (31215.8, 873.9), 95% ellipse 7992 x 894 m at -3.4 deg (22.449 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 45.88..196.62)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7648%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2261%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0487%, P(any debris) 0.9999
+-- repeat 3 --
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.351 s (setup 0.169 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 1.75 ms, p50 0.20, p99 16.57, max 17.50 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=1 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.212 s (device 0.212 s), max 11.91 ms
+  footprint: mean (31207.2, 897.9), 95% ellipse 8070 x 896 m at -3.6 deg (22.717 km^2), intact 0.0% | arrival in 71.60 s (sd 13.26, 49.24..134.95)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7000%, P(any debris) 0.1670
+  zone 1 (30000, 1000, r 2000 m): fragments 36.1500%, P(any debris) 0.3615
+  zone 2 (25000, 0, r 2000 m): fragments 6.8000%, P(any debris) 0.0680
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.032 s (setup 0.141 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.16 ms, p50 0.05, p99 1.08, max 1.14 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=1 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.013 s (device 0.013 s), max 0.74 ms
+  footprint: mean (31176.8, 882.8), 95% ellipse 8007 x 900 m at -3.6 deg (22.646 km^2), intact 0.0% | arrival in 71.58 s (sd 13.27, 49.27..134.97)
+  zone 0 (35000, 700, r 1000 m): fragments 15.8500%, P(any debris) 0.1585
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9000%, P(any debris) 0.3490
+  zone 2 (25000, 0, r 2000 m): fragments 7.4500%, P(any debris) 0.0745
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.360 s (setup 0.148 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.80 ms, p50 0.20, p99 17.37, max 17.98 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=2 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.222 s (device 0.222 s), max 12.69 ms
+  footprint: mean (31183.9, 898.7), 95% ellipse 8159 x 905 m at -3.4 deg (23.185 km^2), intact 0.0% | arrival in 71.74 s (sd 13.43, 49.01..141.68)
+  zone 0 (35000, 700, r 1000 m): fragments 16.2250%, P(any debris) 0.3035
+  zone 1 (30000, 1000, r 2000 m): fragments 34.0250%, P(any debris) 0.5585
+  zone 2 (25000, 0, r 2000 m): fragments 7.1250%, P(any debris) 0.1370
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.033 s (setup 0.128 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.16 ms, p50 0.05, p99 1.12, max 1.16 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=2 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.014 s (device 0.014 s), max 0.78 ms
+  footprint: mean (31154.2, 883.4), 95% ellipse 8142 x 895 m at -3.4 deg (22.901 km^2), intact 0.0% | arrival in 71.72 s (sd 13.43, 48.83..142.38)
+  zone 0 (35000, 700, r 1000 m): fragments 15.9250%, P(any debris) 0.2930
+  zone 1 (30000, 1000, r 2000 m): fragments 34.2250%, P(any debris) 0.5615
+  zone 2 (25000, 0, r 2000 m): fragments 7.3000%, P(any debris) 0.1425
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.374 s (setup 0.145 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.87 ms, p50 0.20, p99 17.97, max 19.16 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=4 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.236 s (device 0.236 s), max 14.34 ms
+  footprint: mean (31242.3, 888.2), 95% ellipse 8010 x 897 m at -3.4 deg (22.569 km^2), intact 0.0% | arrival in 71.52 s (sd 13.18, 48.56..142.07)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6000%, P(any debris) 0.5145
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7750%, P(any debris) 0.8225
+  zone 2 (25000, 0, r 2000 m): fragments 7.1125%, P(any debris) 0.2605
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.033 s (setup 0.126 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0012
+  cycle mean 0.17 ms, p50 0.05, p99 1.15, max 1.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=4 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.014 s), max 0.87 ms
+  footprint: mean (31213.3, 873.0), 95% ellipse 8041 x 887 m at -3.4 deg (22.409 km^2), intact 0.0% | arrival in 71.50 s (sd 13.18, 48.35..142.35)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4875%, P(any debris) 0.5040
+  zone 1 (30000, 1000, r 2000 m): fragments 34.4375%, P(any debris) 0.8060
+  zone 2 (25000, 0, r 2000 m): fragments 7.1750%, P(any debris) 0.2655
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.377 s (setup 0.144 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.89 ms, p50 0.20, p99 18.02, max 19.21 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=8 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.239 s (device 0.239 s), max 14.40 ms
+  footprint: mean (31245.3, 886.7), 95% ellipse 8003 x 893 m at -3.4 deg (22.443 km^2), intact 0.0% | arrival in 71.52 s (sd 13.14, 48.09..144.33)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5312%, P(any debris) 0.7440
+  zone 1 (30000, 1000, r 2000 m): fragments 34.6375%, P(any debris) 0.9675
+  zone 2 (25000, 0, r 2000 m): fragments 6.8937%, P(any debris) 0.4410
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.127 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.17 ms, p50 0.05, p99 1.16, max 1.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=8 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.015 s), max 0.87 ms
+  footprint: mean (31215.7, 871.5), 95% ellipse 8000 x 888 m at -3.5 deg (22.317 km^2), intact 0.0% | arrival in 71.50 s (sd 13.14, 48.02..145.00)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6062%, P(any debris) 0.7390
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2563%, P(any debris) 0.9710
+  zone 2 (25000, 0, r 2000 m): fragments 6.9875%, P(any debris) 0.4415
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.478 s (setup 0.151 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 2.39 ms, p50 0.20, p99 22.96, max 24.56 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=16 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.341 s (device 0.340 s), max 19.61 ms
+  footprint: mean (31217.4, 889.0), 95% ellipse 8001 x 892 m at -3.4 deg (22.414 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.86..162.30)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7687%, P(any debris) 0.9170
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0281%, P(any debris) 0.9990
+  zone 2 (25000, 0, r 2000 m): fragments 7.0312%, P(any debris) 0.6890
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.128 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.17 ms, p50 0.05, p99 1.26, max 1.26 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=16 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.016 s (device 0.015 s), max 0.91 ms
+  footprint: mean (31187.8, 873.7), 95% ellipse 8005 x 886 m at -3.4 deg (22.276 km^2), intact 0.0% | arrival in 71.60 s (sd 13.16, 47.47..162.43)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4750%, P(any debris) 0.9105
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1562%, P(any debris) 0.9995
+  zone 2 (25000, 0, r 2000 m): fragments 7.2750%, P(any debris) 0.6975
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.596 s (setup 0.158 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 2.98 ms, p50 0.20, p99 29.00, max 29.86 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.458 s (device 0.458 s), max 25.04 ms
+  footprint: mean (31229.7, 889.2), 95% ellipse 7990 x 896 m at -3.4 deg (22.484 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.40..167.66)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7359%, P(any debris) 0.9815
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9875%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9062%, P(any debris) 0.8880
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.036 s (setup 0.127 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.18 ms, p50 0.05, p99 1.29, max 1.30 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.017 s (device 0.017 s), max 0.94 ms
+  footprint: mean (31200.2, 873.9), 95% ellipse 7992 x 886 m at -3.4 deg (22.251 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.11..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5469%, P(any debris) 0.9875
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2141%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1813%, P(any debris) 0.8940
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.907 s (setup 0.173 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 4.53 ms, p50 0.20, p99 44.85, max 46.64 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=64 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.769 s (device 0.769 s), max 41.12 ms
+  footprint: mean (31224.3, 889.1), 95% ellipse 8004 x 894 m at -3.4 deg (22.489 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 46.11..168.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8250%, P(any debris) 0.9975
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1133%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9594%, P(any debris) 0.9805
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.043 s (setup 0.129 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.22 ms, p50 0.05, p99 1.66, max 1.69 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.024 s (device 0.024 s), max 1.28 ms
+  footprint: mean (31194.9, 873.9), 95% ellipse 8005 x 889 m at -3.4 deg (22.352 km^2), intact 0.0% | arrival in 71.57 s (sd 13.17, 46.52..167.79)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4227%, P(any debris) 0.9945
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3055%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1523%, P(any debris) 0.9855
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 1.527 s (setup 0.203 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 7.63 ms, p50 0.20, p99 76.57, max 77.54 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=128 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.389 s (device 1.389 s), max 72.02 ms
+  footprint: mean (31233.7, 888.6), 95% ellipse 8002 x 895 m at -3.4 deg (22.501 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.77..181.13)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9812%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9566%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9254%, P(any debris) 0.9990
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.054 s (setup 0.130 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.27 ms, p50 0.05, p99 2.22, max 2.28 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=128 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.036 s (device 0.035 s), max 1.89 ms
+  footprint: mean (31204.2, 873.3), 95% ellipse 8005 x 889 m at -3.4 deg (22.357 km^2), intact 0.0% | arrival in 71.53 s (sd 13.16, 46.65..180.90)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7500%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1430%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0910%, P(any debris) 0.9995
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 2.677 s (setup 0.261 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 13.38 ms, p50 0.20, p99 133.39, max 134.44 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=256 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 2.539 s (device 2.539 s), max 129.11 ms
+  footprint: mean (31235.6, 888.6), 95% ellipse 7988 x 897 m at -3.4 deg (22.499 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.56..181.58)
+  zone 0 (35000, 700, r 1000 m): fragments 17.0090%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0541%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9314%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.079 s (setup 0.131 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.40 ms, p50 0.05, p99 3.48, max 3.56 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=256 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.060 s (device 0.060 s), max 3.15 ms
+  footprint: mean (31206.2, 873.3), 95% ellipse 7992 x 888 m at -3.4 deg (22.287 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.39..180.90)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6561%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2670%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0980%, P(any debris) 0.9995
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 4.971 s (setup 0.373 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 24.86 ms, p50 0.20, p99 248.46, max 249.96 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=512 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 4.834 s (device 4.833 s), max 245.05 ms
+  footprint: mean (31235.1, 888.4), 95% ellipse 7989 x 896 m at -3.4 deg (22.484 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.27..197.16)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9926%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0270%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9539%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.128 s (setup 0.133 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.64 ms, p50 0.05, p99 5.86, max 5.91 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=512 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.109 s (device 0.108 s), max 5.51 ms
+  footprint: mean (31205.5, 873.1), 95% ellipse 7987 x 888 m at -3.4 deg (22.290 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.33..196.23)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6796%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2927%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0771%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 10.035 s (setup 0.623 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 50.18 ms, p50 0.20, p99 503.17, max 504.95 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=1024 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 9.897 s (device 9.897 s), max 499.35 ms
+  footprint: mean (31234.5, 888.5), 95% ellipse 7988 x 896 m at -3.4 deg (22.490 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.64..196.76)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9801%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1445%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9341%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.221 s (setup 0.137 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 1.11 ms, p50 0.05, p99 10.59, max 10.66 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=1024 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.202 s (device 0.202 s), max 10.25 ms
+  footprint: mean (31205.1, 873.3), 95% ellipse 7990 x 888 m at -3.4 deg (22.283 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.19..197.02)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6991%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3379%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0641%, P(any debris) 1.0000
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.373 s (setup 0.145 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.87 ms, p50 0.20, p99 17.88, max 19.15 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=250 fragments, break-up at alt 20000 | 20 evaluations, 0.235 s (device 0.235 s), max 14.35 ms
+  footprint: mean (31301.2, 889.2), 95% ellipse 8035 x 895 m at -3.3 deg (22.599 km^2), intact 0.0% | arrival in 71.55 s (sd 13.18, 48.73..142.39)
+  zone 0 (35000, 700, r 1000 m): fragments 17.3500%, P(any debris) 0.9760
+  zone 1 (30000, 1000, r 2000 m): fragments 33.8625%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9375%, P(any debris) 0.8920
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.033 s (setup 0.128 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.17 ms, p50 0.05, p99 1.15, max 1.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=250 fragments, break-up at alt 20000 | 20 evaluations, 0.014 s (device 0.014 s), max 0.87 ms
+  footprint: mean (31211.9, 911.3), 95% ellipse 7992 x 892 m at -3.3 deg (22.404 km^2), intact 0.0% | arrival in 71.50 s (sd 13.18, 48.66..142.51)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7375%, P(any debris) 0.9920
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7500%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9750%, P(any debris) 0.9120
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.377 s (setup 0.148 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.88 ms, p50 0.20, p99 18.02, max 19.19 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=500 fragments, break-up at alt 20000 | 20 evaluations, 0.239 s (device 0.239 s), max 14.38 ms
+  footprint: mean (31248.3, 870.0), 95% ellipse 8014 x 899 m at -3.4 deg (22.627 km^2), intact 0.0% | arrival in 71.52 s (sd 13.14, 47.87..144.15)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7063%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 34.5438%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0250%, P(any debris) 0.8920
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.126 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.17 ms, p50 0.05, p99 1.16, max 1.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=500 fragments, break-up at alt 20000 | 20 evaluations, 0.015 s (device 0.014 s), max 0.87 ms
+  footprint: mean (31203.1, 888.6), 95% ellipse 8001 x 893 m at -3.4 deg (22.457 km^2), intact 0.0% | arrival in 71.49 s (sd 13.14, 47.86..144.52)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4250%, P(any debris) 0.9880
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9562%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0750%, P(any debris) 0.9040
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.478 s (setup 0.162 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 2.39 ms, p50 0.20, p99 22.86, max 24.61 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=1000 fragments, break-up at alt 20000 | 20 evaluations, 0.341 s (device 0.340 s), max 19.59 ms
+  footprint: mean (31217.0, 893.5), 95% ellipse 8018 x 902 m at -3.4 deg (22.727 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.46..162.43)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6500%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7313%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0656%, P(any debris) 0.8870
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.035 s (setup 0.135 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.18 ms, p50 0.05, p99 1.25, max 1.26 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=1000 fragments, break-up at alt 20000 | 20 evaluations, 0.016 s (device 0.015 s), max 0.91 ms
+  footprint: mean (31174.2, 877.7), 95% ellipse 8001 x 886 m at -3.4 deg (22.283 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 47.58..162.52)
+  zone 0 (35000, 700, r 1000 m): fragments 16.3375%, P(any debris) 0.9880
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0469%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.3000%, P(any debris) 0.9010
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.596 s (setup 0.161 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0015
+  cycle mean 2.98 ms, p50 0.20, p99 29.03, max 29.87 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.458 s (device 0.458 s), max 25.04 ms
+  footprint: mean (31229.7, 889.2), 95% ellipse 7990 x 896 m at -3.4 deg (22.484 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.40..167.66)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7359%, P(any debris) 0.9815
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9875%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9062%, P(any debris) 0.8880
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.036 s (setup 0.137 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.18 ms, p50 0.05, p99 1.28, max 1.30 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.017 s (device 0.017 s), max 0.95 ms
+  footprint: mean (31200.2, 873.9), 95% ellipse 7992 x 886 m at -3.4 deg (22.251 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.11..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5469%, P(any debris) 0.9875
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2141%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1813%, P(any debris) 0.8940
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.909 s (setup 0.180 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 4.55 ms, p50 0.20, p99 44.33, max 48.52 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 0.771 s (device 0.771 s), max 42.97 ms
+  footprint: mean (31226.8, 886.0), 95% ellipse 8011 x 894 m at -3.4 deg (22.509 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 46.62..167.66)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8555%, P(any debris) 0.9835
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9742%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9625%, P(any debris) 0.8845
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.043 s (setup 0.130 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.22 ms, p50 0.05, p99 1.65, max 1.69 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 0.024 s (device 0.024 s), max 1.28 ms
+  footprint: mean (31190.2, 872.7), 95% ellipse 8008 x 891 m at -3.4 deg (22.409 km^2), intact 0.0% | arrival in 71.57 s (sd 13.16, 46.58..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5219%, P(any debris) 0.9828
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2617%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1555%, P(any debris) 0.8962
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 1.528 s (setup 0.203 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 7.64 ms, p50 0.20, p99 75.74, max 76.42 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=8000 fragments, break-up at alt 20000 | 20 evaluations, 1.390 s (device 1.390 s), max 71.21 ms
+  footprint: mean (31232.2, 879.3), 95% ellipse 8007 x 892 m at -3.4 deg (22.425 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.62..180.81)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9844%, P(any debris) 0.9844
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9133%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0039%, P(any debris) 0.8901
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.054 s (setup 0.130 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.27 ms, p50 0.05, p99 2.23, max 2.25 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=8000 fragments, break-up at alt 20000 | 20 evaluations, 0.036 s (device 0.035 s), max 1.89 ms
+  footprint: mean (31210.2, 874.1), 95% ellipse 8010 x 896 m at -3.4 deg (22.547 km^2), intact 0.0% | arrival in 71.54 s (sd 13.16, 46.58..180.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7098%, P(any debris) 0.9822
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0445%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0785%, P(any debris) 0.8910
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 2.672 s (setup 0.260 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 13.36 ms, p50 0.20, p99 133.53, max 134.25 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 2.534 s (device 2.534 s), max 128.53 ms
+  footprint: mean (31236.5, 878.5), 95% ellipse 7992 x 892 m at -3.4 deg (22.387 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.62..180.81)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9898%, P(any debris) 0.9841
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9990%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9785%, P(any debris) 0.8896
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.080 s (setup 0.134 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.40 ms, p50 0.05, p99 3.51, max 3.54 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 0.061 s (device 0.060 s), max 3.17 ms
+  footprint: mean (31217.3, 873.9), 95% ellipse 7995 x 895 m at -3.4 deg (22.468 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.58..180.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7545%, P(any debris) 0.9816
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1496%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0697%, P(any debris) 0.8892
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 5.000 s (setup 0.380 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 25.00 ms, p50 0.20, p99 249.78, max 252.00 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=32000 fragments, break-up at alt 20000 | 20 evaluations, 4.862 s (device 4.862 s), max 246.25 ms
+  footprint: mean (31234.1, 878.3), 95% ellipse 7990 x 892 m at -3.4 deg (22.378 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.62..196.86)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9830%, P(any debris) 0.9853
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0015%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9813%, P(any debris) 0.8898
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.128 s (setup 0.135 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.64 ms, p50 0.05, p99 5.91, max 5.95 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=32000 fragments, break-up at alt 20000 | 20 evaluations, 0.109 s (device 0.109 s), max 5.56 ms
+  footprint: mean (31215.6, 874.7), 95% ellipse 7993 x 894 m at -3.4 deg (22.448 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.58..196.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7706%, P(any debris) 0.9827
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2152%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0707%, P(any debris) 0.8902
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 10.154 s (setup 0.638 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 50.77 ms, p50 0.20, p99 509.02, max 510.23 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=32 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 10.016 s (device 10.016 s), max 504.64 ms
+  footprint: mean (31230.5, 878.0), 95% ellipse 7989 x 891 m at -3.4 deg (22.373 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.41..196.86)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9534%, P(any debris) 0.9859
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1183%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9843%, P(any debris) 0.8897
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.222 s (setup 0.140 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 1.11 ms, p50 0.05, p99 10.62, max 10.69 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=32 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 0.203 s (device 0.203 s), max 10.27 ms
+  footprint: mean (31214.0, 875.3), 95% ellipse 7992 x 896 m at -3.4 deg (22.493 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.43..196.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7603%, P(any debris) 0.9842
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2633%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0388%, P(any debris) 0.8907
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 4.979 s (setup 0.373 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 24.90 ms, p50 0.20, p99 249.82, max 250.80 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=64 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 4.841 s (device 4.841 s), max 245.62 ms
+  footprint: mean (31235.9, 878.4), 95% ellipse 7988 x 891 m at -3.4 deg (22.358 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.11..196.80)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9938%, P(any debris) 0.9980
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0660%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9608%, P(any debris) 0.9821
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.127 s (setup 0.138 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.64 ms, p50 0.05, p99 5.86, max 5.93 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 0.108 s (device 0.108 s), max 5.53 ms
+  footprint: mean (31216.6, 873.7), 95% ellipse 7990 x 894 m at -3.4 deg (22.441 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.52..196.85)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7615%, P(any debris) 0.9972
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1932%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0563%, P(any debris) 0.9849
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 19.692 s (setup 1.112 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 98.46 ms, p50 0.20, p99 986.40, max 989.35 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=64 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 19.554 s (device 19.554 s), max 984.19 ms
+  footprint: mean (31230.2, 878.0), 95% ellipse 7988 x 891 m at -3.4 deg (22.368 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.11..196.80)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9543%, P(any debris) 0.9981
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1265%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9964%, P(any debris) 0.9840
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.415 s (setup 0.148 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 2.07 ms, p50 0.05, p99 20.29, max 20.30 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=64000 fragments, break-up at alt 20000 | 20 evaluations, 0.396 s (device 0.396 s), max 19.95 ms
+  footprint: mean (31213.7, 875.3), 95% ellipse 7991 x 896 m at -3.4 deg (22.493 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.21..196.85)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7516%, P(any debris) 0.9976
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2366%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0464%, P(any debris) 0.9845
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 19.562 s (setup 1.105 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0013
+  cycle mean 97.81 ms, p50 0.20, p99 980.26, max 981.77 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+  debris: K=256 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 19.424 s (device 19.424 s), max 977.01 ms
+  footprint: mean (31235.1, 878.5), 95% ellipse 7990 x 891 m at -3.4 deg (22.358 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.01..196.38)
+  zone 0 (35000, 700, r 1000 m): fragments 17.0290%, P(any debris) 0.9998
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0992%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9805%, P(any debris) 0.9999
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.414 s (setup 0.157 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 2.07 ms, p50 0.05, p99 20.22, max 20.24 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=256 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 0.395 s (device 0.395 s), max 19.84 ms
+  footprint: mean (31215.8, 873.9), 95% ellipse 7992 x 894 m at -3.4 deg (22.449 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 45.88..196.62)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7648%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2261%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0487%, P(any debris) 0.9999
+
+== done: results/debris_gpu_julia_45284.csv (138 runs, 0 failed) ==
+plot:  module load matplotlib/3.7.2-gfbf-2023a && python3 scripts/plot_debris.py --cpu results/debris_cpu_<job>.csv --gpu results/debris_gpu_julia_45284.csv --out results/debris

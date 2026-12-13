@@ -1,0 +1,3 @@
+label,nodes,ranks,threads_per_run,cores,workers,master,tasks,failed,makespan_s,wall_s,runs_per_hour,runs_per_hour_per_core,busy_frac,mean_run_s,core_s_per_run,min_tasks_per_worker,max_tasks_per_worker
+refine,1,32,1,32,32,thread,1848,0,408.436,408.437,16288.5,509.015,0.9942,7.0315,7.0725,56,58
+refine_1e6,1,32,1,32,32,thread,60,0,105.455,105.455,2048.3,64.008,0.9271,52.1411,56.2427,1,2

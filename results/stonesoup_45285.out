@@ -1,0 +1,317 @@
+== Reproducibility record (Stone Soup comparison) ==
+date:        2026-12-13T14:33:55+01:00
+node:        fortran
+job:         45285  cpus=32  phases='setup c ss'
+git commit:  aa5b301  0 uncommitted file(s)
+seeds:       1 2 3 4 5   radars: 3 1   N: 1000 10000 100000 1000000   steps: 200   ensemble: 2000
+  Model name:                              AMD EPYC 9755 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  L3 cache:                                1 GiB (32 instances)
+  NUMA node(s):                            2
+  
+  Currently Loaded Modules:
+    1) GCCcore/12.3.0                     8) libevent/2.1.12-GCCcore-12.3.0
+    2) GCC/12.3.0                         9) UCX/1.14.1-GCCcore-12.3.0
+    3) numactl/2.0.16-GCCcore-12.3.0     10) libfabric/1.18.0-GCCcore-12.3.0
+    4) libxml2/2.11.4-GCCcore-12.3.0     11) PMIx/4.2.4-GCCcore-12.3.0
+    5) libpciaccess/0.17-GCCcore-12.3.0  12) UCC/1.2.0-GCCcore-12.3.0
+    6) hwloc/2.9.1-GCCcore-12.3.0        13) OpenMPI/4.1.5-GCC-12.3.0
+    7) OpenSSL/1.1
+  
+   
+  
+compiler:    gcc (GCC) 12.3.0
+CFLAGS:      -O3 -march=native -std=c11 -Wall -fopenmp   (binaries in build/job_45285/)
+[pf_dump] seed=1 steps=200 radars=3 -> results/ss_world_45285/r3/seed1_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+[pf_dump] seed=2 steps=200 radars=3 -> results/ss_world_45285/r3/seed2_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+[pf_dump] seed=3 steps=200 radars=3 -> results/ss_world_45285/r3/seed3_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+[pf_dump] seed=4 steps=200 radars=3 -> results/ss_world_45285/r3/seed4_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+[pf_dump] seed=5 steps=200 radars=3 -> results/ss_world_45285/r3/seed5_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+[pf_dump] seed=1 steps=200 radars=1 -> results/ss_world_45285/r1/seed1_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+[pf_dump] seed=2 steps=200 radars=1 -> results/ss_world_45285/r1/seed2_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+[pf_dump] seed=3 steps=200 radars=1 -> results/ss_world_45285/r1/seed3_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+[pf_dump] seed=4 steps=200 radars=1 -> results/ss_world_45285/r1/seed4_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+[pf_dump] seed=5 steps=200 radars=1 -> results/ss_world_45285/r1/seed5_{truth,meas,radars,params}.csv (true impact 34920.7, 704.8)
+
+== C: pf_track, threads {1 32}, OMP_PROC_BIND=close OMP_PLACES=cores ==
+   radars=3 done (40 rows)
+   radars=1 done (80 rows)
+
+== Stone Soup: Python + install (full record in results/stonesoup_setup_45285.log) ==
+== Stone Soup setup: 2026-12-13T14:42:47+01:00 on fortran ==
+== module spider Python ==
+          Python/2.7.18-GCCcore-12.2.0-bare
+          Python/3.10.8-GCCcore-12.2.0-bare
+          Python/3.10.8-GCCcore-12.2.0
+          Python/3.11.3-GCCcore-12.3.0
+          Python/3.11.5-GCCcore-13.2.0
+== module spider SciPy-bundle / matplotlib (numpy+scipy without pip) ==
+        SciPy-bundle/2023.02-gfbf-2022b
+        SciPy-bundle/2023.07-gfbf-2023a
+        SciPy-bundle/2023.11-gfbf-2023b
+        matplotlib/3.7.0-gfbf-2022b
+        matplotlib/3.7.0 (E)
+        matplotlib/3.7.2-gfbf-2023a
+        matplotlib/3.7.2 (E)
+        matplotlib/3.8.2-gfbf-2023b
+        matplotlib/3.8.2 (E)
+loaded module: matplotlib/3.7.2-gfbf-2023a
+python3: /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/Python/3.11.3-GCCcore-12.3.0/bin/python3 (Python 3.11.3)
+$ /cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/Python/3.11.3-GCCcore-12.3.0/bin/python3 -m venv --system-site-packages /home/hpca28/venvs/stonesoup
+  -> exit 0
+$ /home/hpca28/venvs/stonesoup/bin/python -m pip install stonesoup==1.9.1
+  -> exit 0
+import check: stonesoup 1.9.1 numpy 1.25.1 scipy 1.11.1
+STONESOUP_INSTALL: ok (venv + pip install stonesoup==1.9.1)
+python:      /home/hpca28/venvs/stonesoup/bin/python (Python 3.11.3)
+== Stone Soup, radars=3: convention + physics checks ==
+[convention check] results/ss_world_45285/r3/seed1: residual / sd per row (el, az, r per radar)
+   mean +0.08 +0.00 -0.20 -0.07 -0.03 -0.01 -0.06 +0.10 +0.01
+   sd   1.00 1.03 1.08 1.02 0.98 1.01 0.86 0.97 0.97
+   max |Stone Soup h - pf_measure h| on the truth: angles 4.44e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+[convention check] results/ss_world_45285/r3/seed2: residual / sd per row (el, az, r per radar)
+   mean +0.03 +0.03 -0.04 +0.04 -0.00 -0.04 +0.00 +0.11 +0.02
+   sd   1.01 0.95 0.99 1.07 0.92 1.05 1.03 0.95 0.91
+   max |Stone Soup h - pf_measure h| on the truth: angles 4.44e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+[convention check] results/ss_world_45285/r3/seed3: residual / sd per row (el, az, r per radar)
+   mean +0.14 +0.01 -0.08 +0.06 -0.08 -0.10 -0.07 -0.06 +0.00
+   sd   0.89 0.90 1.03 1.10 1.03 0.94 1.01 1.02 0.97
+   max |Stone Soup h - pf_measure h| on the truth: angles 4.44e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+[convention check] results/ss_world_45285/r3/seed4: residual / sd per row (el, az, r per radar)
+   mean -0.01 +0.06 -0.10 -0.01 +0.06 +0.01 -0.02 +0.03 -0.05
+   sd   0.99 1.02 0.99 0.98 1.13 0.98 1.00 0.97 1.04
+   max |Stone Soup h - pf_measure h| on the truth: angles 4.44e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+[convention check] results/ss_world_45285/r3/seed5: residual / sd per row (el, az, r per radar)
+   mean -0.14 -0.06 -0.03 +0.05 -0.02 +0.06 +0.09 +0.14 +0.00
+   sd   1.02 0.96 0.95 1.03 1.03 1.00 0.97 1.07 1.05
+   max |Stone Soup h - pf_measure h| on the truth: angles 4.44e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+CHECKS: PASS
+[ss] seed=1 ekf      N=0        scale=1 rep=0 ok: RMSE 41.8 m, final 13.5 m, impact err 152 m (spread 264), 1.06 ms/update [0.3 s]
+[ss] seed=2 ekf      N=0        scale=1 rep=0 ok: RMSE 29.4 m, final 16.1 m, impact err 120 m (spread 267), 1.06 ms/update [0.3 s]
+[ss] seed=3 ekf      N=0        scale=1 rep=0 ok: RMSE 32.0 m, final 20.6 m, impact err 117 m (spread 269), 1.06 ms/update [0.3 s]
+[ss] seed=4 ekf      N=0        scale=1 rep=0 ok: RMSE 36.9 m, final 9.1 m, impact err 87 m (spread 267), 1.07 ms/update [0.3 s]
+[ss] seed=5 ekf      N=0        scale=1 rep=0 ok: RMSE 32.3 m, final 9.2 m, impact err 116 m (spread 265), 1.07 ms/update [0.3 s]
+[ss] seed=1 ukf      N=0        scale=1 rep=0 ok: RMSE 41.8 m, final 13.5 m, impact err 151 m (spread 264), 1.74 ms/update [0.5 s]
+[ss] seed=2 ukf      N=0        scale=1 rep=0 ok: RMSE 29.4 m, final 16.1 m, impact err 120 m (spread 267), 1.74 ms/update [0.5 s]
+[ss] seed=3 ukf      N=0        scale=1 rep=0 ok: RMSE 32.1 m, final 20.5 m, impact err 116 m (spread 269), 1.75 ms/update [0.5 s]
+[ss] seed=4 ukf      N=0        scale=1 rep=0 ok: RMSE 36.9 m, final 9.1 m, impact err 86 m (spread 267), 1.75 ms/update [0.5 s]
+[ss] seed=5 ukf      N=0        scale=1 rep=0 ok: RMSE 32.2 m, final 9.3 m, impact err 116 m (spread 265), 1.77 ms/update [0.5 s]
+[ss] seed=1 pf_rough N=1000     scale=1 rep=0 ok: RMSE 60.5 m, final 48.7 m, impact err 2164 m (spread 5953), 0.96 ms/update [0.3 s]
+[ss] seed=1 pf_rough N=10000    scale=1 rep=0 ok: RMSE 48.5 m, final 29.0 m, impact err 572 m (spread 1487), 3.23 ms/update [0.8 s]
+[ss] seed=1 pf_rough N=100000   scale=1 rep=0 ok: RMSE 43.6 m, final 25.4 m, impact err 455 m (spread 565), 36.66 ms/update [7.5 s]
+[ss] seed=1 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 41.7 m, final 21.1 m, impact err 335 m (spread 370), 393.41 ms/update [80.6 s]
+[ss] seed=2 pf_rough N=1000     scale=1 rep=0 ok: RMSE 62.4 m, final 18.9 m, impact err 523 m (spread 6040), 1.27 ms/update [0.4 s]
+[ss] seed=2 pf_rough N=10000    scale=1 rep=0 ok: RMSE 42.0 m, final 19.3 m, impact err 160 m (spread 1256), 2.93 ms/update [0.7 s]
+[ss] seed=2 pf_rough N=100000   scale=1 rep=0 ok: RMSE 36.0 m, final 18.3 m, impact err 190 m (spread 703), 24.52 ms/update [5.1 s]
+[ss] seed=2 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 32.3 m, final 16.5 m, impact err 158 m (spread 408), 309.78 ms/update [63.5 s]
+[ss] seed=3 pf_rough N=1000     scale=1 rep=0 ok: RMSE 57.2 m, final 29.4 m, impact err 1945 m (spread 7859), 1.33 ms/update [0.4 s]
+[ss] seed=3 pf_rough N=10000    scale=1 rep=0 ok: RMSE 44.1 m, final 29.3 m, impact err 304 m (spread 1846), 3.01 ms/update [0.7 s]
+[ss] seed=3 pf_rough N=100000   scale=1 rep=0 ok: RMSE 36.1 m, final 31.3 m, impact err 229 m (spread 611), 23.50 ms/update [4.9 s]
+[ss] seed=3 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 34.1 m, final 29.2 m, impact err 215 m (spread 379), 311.80 ms/update [64.0 s]
+[ss] seed=4 pf_rough N=1000     scale=1 rep=0 ok: RMSE 57.2 m, final 44.2 m, impact err 3031 m (spread 6382), 1.38 ms/update [0.4 s]
+[ss] seed=4 pf_rough N=10000    scale=1 rep=0 ok: RMSE 46.2 m, final 24.4 m, impact err 1104 m (spread 1753), 3.07 ms/update [0.7 s]
+[ss] seed=4 pf_rough N=100000   scale=1 rep=0 ok: RMSE 41.8 m, final 18.0 m, impact err 153 m (spread 648), 24.74 ms/update [5.2 s]
+[ss] seed=4 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 38.6 m, final 14.4 m, impact err 112 m (spread 409), 316.93 ms/update [65.0 s]
+[ss] seed=5 pf_rough N=1000     scale=1 rep=0 ok: RMSE 55.7 m, final 30.3 m, impact err 1377 m (spread 7789), 1.28 ms/update [0.4 s]
+[ss] seed=5 pf_rough N=10000    scale=1 rep=0 ok: RMSE 43.1 m, final 22.3 m, impact err 711 m (spread 1785), 3.08 ms/update [0.7 s]
+[ss] seed=5 pf_rough N=100000   scale=1 rep=0 ok: RMSE 38.1 m, final 15.1 m, impact err 271 m (spread 610), 24.83 ms/update [5.2 s]
+[ss] seed=5 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 34.9 m, final 13.0 m, impact err 158 m (spread 390), 319.65 ms/update [65.5 s]
+[ss] seed=1 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 170.0 m, final 225.3 m, impact err 918 m (spread 172), 1.10 ms/update [0.3 s]
+[ss] seed=1 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 45.7 m, final 18.6 m, impact err 279 m (spread 314), 3.98 ms/update [0.9 s]
+[ss] seed=1 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 41.5 m, final 15.4 m, impact err 191 m (spread 302), 33.06 ms/update [6.8 s]
+[ss] seed=2 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 39.6 m, final 10.9 m, impact err 95 m (spread 301), 1.18 ms/update [0.3 s]
+[ss] seed=2 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 31.9 m, final 16.0 m, impact err 122 m (spread 316), 3.78 ms/update [0.9 s]
+[ss] seed=2 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 31.3 m, final 17.5 m, impact err 136 m (spread 319), 32.83 ms/update [6.8 s]
+[ss] seed=3 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 110.5 m, final 119.0 m, impact err 307 m (spread 229), 1.32 ms/update [0.4 s]
+[ss] seed=3 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 38.1 m, final 24.0 m, impact err 171 m (spread 308), 3.49 ms/update [0.8 s]
+[ss] seed=3 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 33.2 m, final 23.5 m, impact err 133 m (spread 293), 30.76 ms/update [6.4 s]
+[ss] seed=4 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 75.0 m, final 100.7 m, impact err 538 m (spread 221), 1.23 ms/update [0.4 s]
+[ss] seed=4 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 45.9 m, final 11.8 m, impact err 83 m (spread 288), 3.49 ms/update [0.8 s]
+[ss] seed=4 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 37.1 m, final 11.1 m, impact err 85 m (spread 309), 32.93 ms/update [6.8 s]
+[ss] seed=5 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 35.3 m, final 6.2 m, impact err 11 m (spread 277), 1.20 ms/update [0.4 s]
+[ss] seed=5 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 32.8 m, final 9.5 m, impact err 61 m (spread 307), 3.45 ms/update [0.8 s]
+[ss] seed=5 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 33.1 m, final 10.0 m, impact err 89 m (spread 340), 36.06 ms/update [7.5 s]
+[ss] seed=1 pf_none  N=1000     scale=1 rep=0 ok: RMSE 1232.9 m, final 2063.9 m, impact err 10840 m (spread 85), 0.78 ms/update [0.3 s]
+[ss] seed=1 pf_none  N=10000    scale=1 rep=0 ok: RMSE 399.1 m, final 580.9 m, impact err 2104 m (spread 171), 2.68 ms/update [0.7 s]
+[ss] seed=1 pf_none  N=100000   scale=1 rep=0 ok: RMSE 81.2 m, final 66.0 m, impact err 116 m (spread 213), 23.03 ms/update [4.8 s]
+[ss] seed=2 pf_none  N=1000     scale=1 rep=0 ok: RMSE 365.8 m, final 553.2 m, impact err 1929 m (spread 109), 0.82 ms/update [0.3 s]
+[ss] seed=2 pf_none  N=10000    scale=1 rep=0 ok: RMSE 179.2 m, final 222.9 m, impact err 274 m (spread 167), 2.59 ms/update [0.6 s]
+[ss] seed=2 pf_none  N=100000   scale=1 rep=0 ok: RMSE 37.3 m, final 14.9 m, impact err 100 m (spread 251), 22.61 ms/update [4.8 s]
+[ss] seed=3 pf_none  N=1000     scale=1 rep=0 ok: RMSE 412.4 m, final 628.0 m, impact err 2997 m (spread 115), 0.89 ms/update [0.3 s]
+[ss] seed=3 pf_none  N=10000    scale=1 rep=0 ok: RMSE 59.2 m, final 14.5 m, impact err 488 m (spread 253), 2.55 ms/update [0.6 s]
+[ss] seed=3 pf_none  N=100000   scale=1 rep=0 ok: RMSE 38.3 m, final 18.9 m, impact err 181 m (spread 246), 22.46 ms/update [4.7 s]
+[ss] seed=4 pf_none  N=1000     scale=1 rep=0 ok: RMSE 424.9 m, final 677.5 m, impact err 3583 m (spread 130), 0.94 ms/update [0.3 s]
+[ss] seed=4 pf_none  N=10000    scale=1 rep=0 ok: RMSE 415.5 m, final 692.7 m, impact err 3605 m (spread 135), 2.55 ms/update [0.6 s]
+[ss] seed=4 pf_none  N=100000   scale=1 rep=0 ok: RMSE 42.3 m, final 9.5 m, impact err 182 m (spread 246), 22.63 ms/update [4.8 s]
+[ss] seed=5 pf_none  N=1000     scale=1 rep=0 ok: RMSE 213.4 m, final 309.6 m, impact err 1150 m (spread 173), 0.94 ms/update [0.3 s]
+[ss] seed=5 pf_none  N=10000    scale=1 rep=0 ok: RMSE 117.3 m, final 154.9 m, impact err 425 m (spread 176), 2.46 ms/update [0.6 s]
+[ss] seed=5 pf_none  N=100000   scale=1 rep=0 ok: RMSE 40.0 m, final 14.3 m, impact err 265 m (spread 252), 23.42 ms/update [4.9 s]
+== Stone Soup, radars=1: convention + physics checks ==
+[convention check] results/ss_world_45285/r1/seed1: residual / sd per row (el, az, r per radar)
+   mean +0.08 +0.00 -0.20
+   sd   1.00 1.03 1.08
+   max |Stone Soup h - pf_measure h| on the truth: angles 1.11e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+[convention check] results/ss_world_45285/r1/seed2: residual / sd per row (el, az, r per radar)
+   mean +0.03 +0.03 -0.04
+   sd   1.01 0.95 0.99
+   max |Stone Soup h - pf_measure h| on the truth: angles 1.11e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+[convention check] results/ss_world_45285/r1/seed3: residual / sd per row (el, az, r per radar)
+   mean +0.14 +0.01 -0.08
+   sd   0.89 0.90 1.03
+   max |Stone Soup h - pf_measure h| on the truth: angles 1.11e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+[convention check] results/ss_world_45285/r1/seed4: residual / sd per row (el, az, r per radar)
+   mean -0.01 +0.06 -0.10
+   sd   0.99 1.02 0.99
+   max |Stone Soup h - pf_measure h| on the truth: angles 1.11e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+[convention check] results/ss_world_45285/r1/seed5: residual / sd per row (el, az, r per radar)
+   mean -0.14 -0.06 -0.03
+   sd   1.02 0.96 0.95
+   max |Stone Soup h - pf_measure h| on the truth: angles 1.11e-16 rad, range 2.91e-11 m
+   -> OK
+[physics check] numpy RK4 vs C: truth after 200 updates max diff 0.00e+00, impact point diff 0.00e+00 m -> OK
+CHECKS: PASS
+[ss] seed=1 ekf      N=0        scale=1 rep=0 ok: RMSE 80.7 m, final 76.6 m, impact err 415 m (spread 445), 0.55 ms/update [0.2 s]
+[ss] seed=2 ekf      N=0        scale=1 rep=0 ok: RMSE 65.5 m, final 57.1 m, impact err 510 m (spread 455), 0.55 ms/update [0.2 s]
+[ss] seed=3 ekf      N=0        scale=1 rep=0 ok: RMSE 64.7 m, final 15.7 m, impact err 263 m (spread 452), 0.55 ms/update [0.2 s]
+[ss] seed=4 ekf      N=0        scale=1 rep=0 ok: RMSE 103.4 m, final 28.1 m, impact err 329 m (spread 458), 0.55 ms/update [0.2 s]
+[ss] seed=5 ekf      N=0        scale=1 rep=0 ok: RMSE 76.7 m, final 61.8 m, impact err 297 m (spread 455), 0.56 ms/update [0.2 s]
+[ss] seed=1 ukf      N=0        scale=1 rep=0 ok: RMSE 80.7 m, final 76.6 m, impact err 414 m (spread 445), 0.82 ms/update [0.3 s]
+[ss] seed=2 ukf      N=0        scale=1 rep=0 ok: RMSE 65.3 m, final 56.9 m, impact err 506 m (spread 455), 0.82 ms/update [0.3 s]
+[ss] seed=3 ukf      N=0        scale=1 rep=0 ok: RMSE 64.9 m, final 15.6 m, impact err 264 m (spread 452), 0.83 ms/update [0.3 s]
+[ss] seed=4 ukf      N=0        scale=1 rep=0 ok: RMSE 103.4 m, final 28.3 m, impact err 329 m (spread 458), 0.83 ms/update [0.3 s]
+[ss] seed=5 ukf      N=0        scale=1 rep=0 ok: RMSE 77.0 m, final 61.7 m, impact err 293 m (spread 455), 0.83 ms/update [0.3 s]
+[ss] seed=1 pf_rough N=1000     scale=1 rep=0 ok: RMSE 168.5 m, final 111.3 m, impact err 5939 m (spread 30088), 0.61 ms/update [0.3 s]
+[ss] seed=1 pf_rough N=10000    scale=1 rep=0 ok: RMSE 123.0 m, final 113.0 m, impact err 2816 m (spread 4974), 2.26 ms/update [0.6 s]
+[ss] seed=1 pf_rough N=100000   scale=1 rep=0 ok: RMSE 93.2 m, final 74.2 m, impact err 979 m (spread 1738), 19.78 ms/update [4.2 s]
+[ss] seed=1 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 86.0 m, final 69.4 m, impact err 495 m (spread 1006), 225.81 ms/update [46.7 s]
+[ss] seed=2 pf_rough N=1000     scale=1 rep=0 ok: RMSE 155.5 m, final 59.3 m, impact err 5440 m (spread 25343), 1.05 ms/update [0.4 s]
+[ss] seed=2 pf_rough N=10000    scale=1 rep=0 ok: RMSE 121.8 m, final 79.9 m, impact err 1964 m (spread 5450), 2.11 ms/update [0.5 s]
+[ss] seed=2 pf_rough N=100000   scale=1 rep=0 ok: RMSE 84.9 m, final 90.0 m, impact err 1032 m (spread 1719), 16.96 ms/update [3.6 s]
+[ss] seed=2 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 75.1 m, final 80.1 m, impact err 789 m (spread 855), 210.64 ms/update [43.6 s]
+[ss] seed=3 pf_rough N=1000     scale=1 rep=0 ok: RMSE 137.5 m, final 57.7 m, impact err 3016 m (spread 20230), 1.13 ms/update [0.4 s]
+[ss] seed=3 pf_rough N=10000    scale=1 rep=0 ok: RMSE 91.1 m, final 56.6 m, impact err 1542 m (spread 4679), 1.92 ms/update [0.5 s]
+[ss] seed=3 pf_rough N=100000   scale=1 rep=0 ok: RMSE 71.6 m, final 43.2 m, impact err 560 m (spread 1227), 15.87 ms/update [3.4 s]
+[ss] seed=3 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 70.1 m, final 32.6 m, impact err 385 m (spread 837), 204.20 ms/update [42.4 s]
+[ss] seed=4 pf_rough N=1000     scale=1 rep=0 ok: RMSE 164.6 m, final 201.0 m, impact err 22386 m (spread 38480), 1.02 ms/update [0.4 s]
+[ss] seed=4 pf_rough N=10000    scale=1 rep=0 ok: RMSE 118.3 m, final 111.3 m, impact err 1508 m (spread 4968), 1.98 ms/update [0.5 s]
+[ss] seed=4 pf_rough N=100000   scale=1 rep=0 ok: RMSE 107.1 m, final 79.7 m, impact err 1226 m (spread 1453), 16.80 ms/update [3.6 s]
+[ss] seed=4 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 102.7 m, final 64.6 m, impact err 939 m (spread 885), 215.24 ms/update [44.6 s]
+[ss] seed=5 pf_rough N=1000     scale=1 rep=0 ok: RMSE 160.9 m, final 116.9 m, impact err 10858 m (spread 35872), 0.88 ms/update [0.3 s]
+[ss] seed=5 pf_rough N=10000    scale=1 rep=0 ok: RMSE 111.7 m, final 109.7 m, impact err 1357 m (spread 5971), 2.07 ms/update [0.5 s]
+[ss] seed=5 pf_rough N=100000   scale=1 rep=0 ok: RMSE 90.4 m, final 101.5 m, impact err 1019 m (spread 1530), 16.10 ms/update [3.4 s]
+[ss] seed=5 pf_rough N=1000000  scale=1 rep=0 ok: RMSE 83.7 m, final 88.5 m, impact err 738 m (spread 862), 212.37 ms/update [44.0 s]
+[ss] seed=1 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 108.7 m, final 80.3 m, impact err 480 m (spread 442), 0.62 ms/update [0.2 s]
+[ss] seed=1 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 83.0 m, final 81.9 m, impact err 406 m (spread 509), 2.34 ms/update [0.6 s]
+[ss] seed=1 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 82.8 m, final 74.2 m, impact err 353 m (spread 551), 22.48 ms/update [4.7 s]
+[ss] seed=2 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 88.8 m, final 114.5 m, impact err 1012 m (spread 323), 0.70 ms/update [0.2 s]
+[ss] seed=2 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 67.2 m, final 61.9 m, impact err 555 m (spread 571), 2.26 ms/update [0.6 s]
+[ss] seed=2 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 67.6 m, final 66.7 m, impact err 602 m (spread 547), 21.96 ms/update [4.6 s]
+[ss] seed=3 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 77.8 m, final 37.7 m, impact err 615 m (spread 325), 0.72 ms/update [0.3 s]
+[ss] seed=3 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 69.3 m, final 17.8 m, impact err 405 m (spread 523), 2.04 ms/update [0.5 s]
+[ss] seed=3 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 69.5 m, final 19.6 m, impact err 258 m (spread 525), 20.23 ms/update [4.3 s]
+[ss] seed=4 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 111.8 m, final 32.7 m, impact err 297 m (spread 419), 0.79 ms/update [0.3 s]
+[ss] seed=4 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 103.2 m, final 13.7 m, impact err 300 m (spread 533), 2.20 ms/update [0.6 s]
+[ss] seed=4 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 101.7 m, final 32.8 m, impact err 379 m (spread 531), 22.02 ms/update [4.6 s]
+[ss] seed=5 pf_mcmc  N=1000     scale=1 rep=0 ok: RMSE 86.6 m, final 75.8 m, impact err 452 m (spread 383), 0.75 ms/update [0.3 s]
+[ss] seed=5 pf_mcmc  N=10000    scale=1 rep=0 ok: RMSE 83.1 m, final 68.3 m, impact err 324 m (spread 510), 2.17 ms/update [0.6 s]
+[ss] seed=5 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 79.6 m, final 64.6 m, impact err 312 m (spread 538), 21.17 ms/update [4.5 s]
+[ss] seed=1 pf_none  N=1000     scale=1 rep=0 ok: RMSE 516.3 m, final 859.7 m, impact err 4062 m (spread 178), 0.43 ms/update [0.2 s]
+[ss] seed=1 pf_none  N=10000    scale=1 rep=0 ok: RMSE 135.2 m, final 133.6 m, impact err 242 m (spread 343), 1.71 ms/update [0.5 s]
+[ss] seed=1 pf_none  N=100000   scale=1 rep=0 ok: RMSE 161.1 m, final 196.6 m, impact err 1010 m (spread 304), 15.97 ms/update [3.4 s]
+[ss] seed=2 pf_none  N=1000     scale=1 rep=0 ok: RMSE 413.2 m, final 641.4 m, impact err 2176 m (spread 198), 0.51 ms/update [0.2 s]
+[ss] seed=2 pf_none  N=10000    scale=1 rep=0 ok: RMSE 102.1 m, final 125.0 m, impact err 747 m (spread 339), 1.58 ms/update [0.4 s]
+[ss] seed=2 pf_none  N=100000   scale=1 rep=0 ok: RMSE 63.3 m, final 84.4 m, impact err 741 m (spread 460), 15.63 ms/update [3.4 s]
+[ss] seed=3 pf_none  N=1000     scale=1 rep=0 ok: RMSE 957.6 m, final 1671.9 m, impact err 9764 m (spread 158), 0.59 ms/update [0.2 s]
+[ss] seed=3 pf_none  N=10000    scale=1 rep=0 ok: RMSE 175.0 m, final 303.3 m, impact err 2086 m (spread 265), 1.45 ms/update [0.4 s]
+[ss] seed=3 pf_none  N=100000   scale=1 rep=0 ok: RMSE 83.9 m, final 47.6 m, impact err 825 m (spread 356), 15.71 ms/update [3.4 s]
+[ss] seed=4 pf_none  N=1000     scale=1 rep=0 ok: RMSE 654.8 m, final 1029.0 m, impact err 2810 m (spread 222), 0.57 ms/update [0.2 s]
+[ss] seed=4 pf_none  N=10000    scale=1 rep=0 ok: RMSE 580.7 m, final 882.6 m, impact err 2341 m (spread 202), 1.52 ms/update [0.4 s]
+[ss] seed=4 pf_none  N=100000   scale=1 rep=0 ok: RMSE 113.9 m, final 67.2 m, impact err 186 m (spread 431), 15.56 ms/update [3.3 s]
+[ss] seed=5 pf_none  N=1000     scale=1 rep=0 ok: RMSE 226.7 m, final 404.9 m, impact err 1602 m (spread 252), 0.58 ms/update [0.2 s]
+[ss] seed=5 pf_none  N=10000    scale=1 rep=0 ok: RMSE 133.1 m, final 210.0 m, impact err 1251 m (spread 273), 1.49 ms/update [0.4 s]
+[ss] seed=5 pf_none  N=100000   scale=1 rep=0 ok: RMSE 87.4 m, final 78.2 m, impact err 454 m (spread 361), 15.62 ms/update [3.4 s]
+== Stone Soup stress test: prior x {1 5 20}, radars=3, PF N=100000 ==
+[ss] seed=1 ekf      N=0        scale=1 rep=0 ok: RMSE 41.8 m, final 13.5 m, impact err 152 m (spread 264), 1.05 ms/update [0.3 s]
+[ss] seed=1 ukf      N=0        scale=1 rep=0 ok: RMSE 41.8 m, final 13.5 m, impact err 151 m (spread 264), 1.73 ms/update [0.5 s]
+[ss] seed=1 pf_rough N=100000   scale=1 rep=0 ok: RMSE 43.6 m, final 25.4 m, impact err 455 m (spread 565), 27.08 ms/update [5.6 s]
+[ss] seed=1 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 41.5 m, final 15.4 m, impact err 191 m (spread 302), 32.11 ms/update [6.7 s]
+[ss] seed=2 ekf      N=0        scale=1 rep=0 ok: RMSE 29.4 m, final 16.1 m, impact err 120 m (spread 267), 1.06 ms/update [0.3 s]
+[ss] seed=2 ukf      N=0        scale=1 rep=0 ok: RMSE 29.4 m, final 16.1 m, impact err 120 m (spread 267), 1.74 ms/update [0.5 s]
+[ss] seed=2 pf_rough N=100000   scale=1 rep=0 ok: RMSE 36.0 m, final 18.3 m, impact err 190 m (spread 703), 24.81 ms/update [5.2 s]
+[ss] seed=2 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 31.3 m, final 17.5 m, impact err 136 m (spread 319), 31.99 ms/update [6.6 s]
+[ss] seed=3 ekf      N=0        scale=1 rep=0 ok: RMSE 32.0 m, final 20.6 m, impact err 117 m (spread 269), 1.07 ms/update [0.3 s]
+[ss] seed=3 ukf      N=0        scale=1 rep=0 ok: RMSE 32.1 m, final 20.5 m, impact err 116 m (spread 269), 1.75 ms/update [0.5 s]
+[ss] seed=3 pf_rough N=100000   scale=1 rep=0 ok: RMSE 36.1 m, final 31.3 m, impact err 229 m (spread 611), 23.90 ms/update [5.0 s]
+[ss] seed=3 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 33.2 m, final 23.5 m, impact err 133 m (spread 293), 29.81 ms/update [6.2 s]
+[ss] seed=4 ekf      N=0        scale=1 rep=0 ok: RMSE 36.9 m, final 9.1 m, impact err 87 m (spread 267), 1.07 ms/update [0.3 s]
+[ss] seed=4 ukf      N=0        scale=1 rep=0 ok: RMSE 36.9 m, final 9.1 m, impact err 86 m (spread 267), 1.76 ms/update [0.5 s]
+[ss] seed=4 pf_rough N=100000   scale=1 rep=0 ok: RMSE 41.8 m, final 18.0 m, impact err 153 m (spread 648), 24.47 ms/update [5.1 s]
+[ss] seed=4 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 37.1 m, final 11.1 m, impact err 85 m (spread 309), 29.68 ms/update [6.2 s]
+[ss] seed=5 ekf      N=0        scale=1 rep=0 ok: RMSE 32.3 m, final 9.2 m, impact err 116 m (spread 265), 1.08 ms/update [0.3 s]
+[ss] seed=5 ukf      N=0        scale=1 rep=0 ok: RMSE 32.2 m, final 9.3 m, impact err 116 m (spread 265), 1.77 ms/update [0.5 s]
+[ss] seed=5 pf_rough N=100000   scale=1 rep=0 ok: RMSE 38.1 m, final 15.1 m, impact err 271 m (spread 610), 24.88 ms/update [5.2 s]
+[ss] seed=5 pf_mcmc  N=100000   scale=1 rep=0 ok: RMSE 33.1 m, final 10.0 m, impact err 89 m (spread 340), 35.16 ms/update [7.3 s]
+[ss] seed=1 ekf      N=0        scale=5 rep=0 ok: RMSE 45.1 m, final 13.8 m, impact err 151 m (spread 264), 1.08 ms/update [0.3 s]
+[ss] seed=1 ukf      N=0        scale=5 rep=0 ok: RMSE 45.1 m, final 13.8 m, impact err 151 m (spread 264), 1.77 ms/update [0.5 s]
+[ss] seed=1 pf_rough N=100000   scale=5 rep=0 ok: RMSE 50.7 m, final 26.1 m, impact err 465 m (spread 591), 24.88 ms/update [5.2 s]
+[ss] seed=1 pf_mcmc  N=100000   scale=5 rep=0 ok: RMSE 51.5 m, final 14.5 m, impact err 184 m (spread 302), 30.16 ms/update [6.3 s]
+[ss] seed=2 ekf      N=0        scale=5 rep=0 ok: RMSE 38.7 m, final 15.8 m, impact err 115 m (spread 267), 1.08 ms/update [0.3 s]
+[ss] seed=2 ukf      N=0        scale=5 rep=0 ok: RMSE 38.7 m, final 15.9 m, impact err 115 m (spread 267), 1.77 ms/update [0.5 s]
+[ss] seed=2 pf_rough N=100000   scale=5 rep=0 ok: RMSE 44.2 m, final 17.5 m, impact err 197 m (spread 676), 24.84 ms/update [5.2 s]
+[ss] seed=2 pf_mcmc  N=100000   scale=5 rep=0 ok: RMSE 39.0 m, final 15.7 m, impact err 123 m (spread 316), 33.38 ms/update [6.9 s]
+[ss] seed=3 ekf      N=0        scale=5 rep=0 ok: RMSE 38.1 m, final 20.9 m, impact err 119 m (spread 269), 1.08 ms/update [0.3 s]
+[ss] seed=3 ukf      N=0        scale=5 rep=0 ok: RMSE 38.2 m, final 20.9 m, impact err 118 m (spread 269), 1.77 ms/update [0.5 s]
+[ss] seed=3 pf_rough N=100000   scale=5 rep=0 ok: RMSE 47.5 m, final 32.2 m, impact err 248 m (spread 693), 25.33 ms/update [5.3 s]
+[ss] seed=3 pf_mcmc  N=100000   scale=5 rep=0 ok: RMSE 40.7 m, final 24.8 m, impact err 156 m (spread 298), 32.10 ms/update [6.7 s]
+[ss] seed=4 ekf      N=0        scale=5 rep=0 ok: RMSE 40.6 m, final 9.1 m, impact err 87 m (spread 267), 1.08 ms/update [0.3 s]
+[ss] seed=4 ukf      N=0        scale=5 rep=0 ok: RMSE 40.7 m, final 9.2 m, impact err 86 m (spread 267), 1.77 ms/update [0.5 s]
+[ss] seed=4 pf_rough N=100000   scale=5 rep=0 ok: RMSE 44.8 m, final 18.5 m, impact err 182 m (spread 703), 26.03 ms/update [5.4 s]
+[ss] seed=4 pf_mcmc  N=100000   scale=5 rep=0 ok: RMSE 40.1 m, final 10.8 m, impact err 97 m (spread 309), 34.32 ms/update [7.1 s]
+[ss] seed=5 ekf      N=0        scale=5 rep=0 ok: RMSE 37.2 m, final 8.9 m, impact err 111 m (spread 265), 1.09 ms/update [0.3 s]
+[ss] seed=5 ukf      N=0        scale=5 rep=0 ok: RMSE 37.2 m, final 8.8 m, impact err 110 m (spread 265), 1.78 ms/update [0.5 s]
+[ss] seed=5 pf_rough N=100000   scale=5 rep=0 ok: RMSE 45.3 m, final 15.0 m, impact err 267 m (spread 639), 25.30 ms/update [5.3 s]
+[ss] seed=5 pf_mcmc  N=100000   scale=5 rep=0 ok: RMSE 47.5 m, final 12.2 m, impact err 160 m (spread 309), 33.51 ms/update [6.9 s]
+[ss] seed=1 ekf      N=0        scale=20 rep=0 ok: RMSE 53.9 m, final 14.0 m, impact err 152 m (spread 264), 1.08 ms/update [0.3 s]
+[ss] seed=1 ukf      N=0        scale=20 rep=0 ok: RMSE 53.6 m, final 13.9 m, impact err 149 m (spread 264), 1.78 ms/update [0.5 s]
+[ss] seed=1 pf_rough N=100000   scale=20 rep=0 ok: RMSE 11222.4 m, final 19225.1 m, impact err 77615 m (spread 47), 36.97 ms/update [7.5 s]
+[ss] seed=1 pf_mcmc  N=100000   scale=20 rep=0 error@1:LinAlgError: RMSE nan m, final nan m, impact err nan m (spread nan), 0.00 ms/update [0.1 s]
+[ss] seed=2 ekf      N=0        scale=20 rep=0 ok: RMSE 49.5 m, final 16.1 m, impact err 119 m (spread 267), 1.08 ms/update [0.3 s]
+[ss] seed=2 ukf      N=0        scale=20 rep=0 ok: RMSE 50.1 m, final 15.8 m, impact err 112 m (spread 267), 1.78 ms/update [0.5 s]
+[ss] seed=2 pf_rough N=100000   scale=20 rep=0 ok: RMSE 565.2 m, final 469.2 m, impact err 1423 m (spread 692), 27.96 ms/update [5.8 s]
+[ss] seed=2 pf_mcmc  N=100000   scale=20 rep=0 error@1:LinAlgError: RMSE nan m, final nan m, impact err nan m (spread nan), 0.00 ms/update [0.1 s]
+[ss] seed=3 ekf      N=0        scale=20 rep=0 ok: RMSE 40.8 m, final 20.6 m, impact err 115 m (spread 269), 1.08 ms/update [0.3 s]
+[ss] seed=3 ukf      N=0        scale=20 rep=0 ok: RMSE 42.4 m, final 20.7 m, impact err 116 m (spread 269), 1.77 ms/update [0.5 s]
+[ss] seed=3 pf_rough N=100000   scale=20 rep=0 ok: RMSE 9966.9 m, final 16955.4 m, impact err 70959 m (spread 41), 33.95 ms/update [6.9 s]
+[ss] seed=3 pf_mcmc  N=100000   scale=20 rep=0 ok: RMSE 18754.3 m, final 32466.3 m, impact err 108725 m (spread 8), 70.27 ms/update [14.3 s]
+[ss] seed=4 ekf      N=0        scale=20 rep=0 ok: RMSE 46.3 m, final 8.9 m, impact err 84 m (spread 267), 1.09 ms/update [0.3 s]
+[ss] seed=4 ukf      N=0        scale=20 rep=0 ok: RMSE 44.2 m, final 9.2 m, impact err 85 m (spread 267), 1.78 ms/update [0.5 s]
+[ss] seed=4 pf_rough N=100000   scale=20 rep=0 ok: RMSE 54.7 m, final 18.6 m, impact err 177 m (spread 716), 25.74 ms/update [5.4 s]
+[ss] seed=4 pf_mcmc  N=100000   scale=20 rep=0 ok: RMSE 9817.0 m, final 16747.6 m, impact err 69716 m (spread 22), 56.95 ms/update [11.7 s]
+[ss] seed=5 ekf      N=0        scale=20 rep=0 ok: RMSE 38.7 m, final 8.7 m, impact err 109 m (spread 265), 1.08 ms/update [0.3 s]
+[ss] seed=5 ukf      N=0        scale=20 rep=0 ok: RMSE 38.4 m, final 8.6 m, impact err 107 m (spread 265), 1.77 ms/update [0.5 s]
+[ss] seed=5 pf_rough N=100000   scale=20 rep=0 ok: RMSE 55.4 m, final 15.7 m, impact err 308 m (spread 692), 25.72 ms/update [5.3 s]
+[ss] seed=5 pf_mcmc  N=100000   scale=20 rep=0 ok: RMSE 15483.3 m, final 26734.6 m, impact err 96058 m (spread 19), 67.84 ms/update [13.9 s]
+== Stone Soup done: results/ss_stonesoup_45285.csv (180 rows) ==
+
+== done ==
+plot:  python3 scripts/plot_stonesoup.py --c results/ss_c_45285.csv --ss results/ss_stonesoup_45285.csv --out results/stonesoup_45285

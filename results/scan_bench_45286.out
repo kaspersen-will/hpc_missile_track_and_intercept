@@ -1,0 +1,101 @@
+== Reproducibility record (scan micro-benchmark) ==
+date:        2026-12-13T14:59:25+01:00
+node:        julia
+job:         45286  cpus-per-task=4  gres=gpu:1  CUDA_VISIBLE_DEVICES=0
+git commit:  aa5b301  0 uncommitted file(s)
+nvcc:        Build cuda_12.9.r12.9/compiler.36037853_0
+host cc:     gcc (Debian 14.2.0-19) 14.2.0
+nsys:        NVIDIA Nsight Systems version 2025.3.1.90-253135822126v0
+  
+  Currently Loaded Modules:
+    1) nvhpc/25.7
+  
+   
+  
+  Model name:                              AMD EPYC 9745 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  NUMA node(s):                            2
+name, compute_cap, driver_version, memory.total [MiB], clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W], pcie.link.gen.max, pcie.link.width.max
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 12.0, 580.126.09, 97887 MiB, 2430 MHz, 12481 MHz, 600.00 W, 5, 16
+persistence_mode, clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, utilization.gpu [%]
+Disabled, 180 MHz, 405 MHz, 28, 0 %
+NVFLAGS:     -O3 -std=c++17 -arch=native -Xcompiler -O3   (binary in build/job_45286/)
+
+== 1. scan + select: cub,cub_walk,acc3,blocked,thrust, N = 1e4 3e4 1e5 3e5 1e6 3e6 1e7 3e7 1e8, 20 reps (+3 warm-up), zero_frac=0.01 ==
+[scan_bench] NVIDIA RTX PRO 6000 Blackwell Server Edition, sm_120, 188 SMs, 102.0 GB, CUB 2.8.2, Thrust 2.8.2
+  N=10000      cub       scan   0.0152 ms  select   0.0061 ms  total   0.0214 ms  cdf_err 4.4e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000      cub_walk  scan   0.0158 ms  select   0.0430 ms  total   0.0591 ms  cdf_err 4.4e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000      acc3      scan   0.0406 ms  select   0.0061 ms  total   0.0467 ms  cdf_err 6.7e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000      blocked   scan   0.0162 ms  select   0.0061 ms  total   0.0223 ms  cdf_err 2.2e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000      thrust    scan   0.0190 ms  select   0.0130 ms  total   0.0320 ms  cdf_err 2.2e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000      cpu serial scan + walk 0.153 ms, cpu running-sum cdf_err 2.6e-15
+  N=30000      cub       scan   0.0161 ms  select   0.0061 ms  total   0.0223 ms  cdf_err 4.4e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000      cub_walk  scan   0.0162 ms  select   0.0446 ms  total   0.0602 ms  cdf_err 4.4e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000      acc3      scan   0.0531 ms  select   0.0061 ms  total   0.0592 ms  cdf_err 1.3e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000      blocked   scan   0.0162 ms  select   0.0061 ms  total   0.0223 ms  cdf_err 2.2e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000      thrust    scan   0.0188 ms  select   0.0133 ms  total   0.0323 ms  cdf_err 3.3e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000      cpu serial scan + walk 0.412 ms, cpu running-sum cdf_err 7.1e-15
+  N=100000     cub       scan   0.0153 ms  select   0.0082 ms  total   0.0239 ms  cdf_err 4.4e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=100000     cub_walk  scan   0.0152 ms  select   0.0471 ms  total   0.0622 ms  cdf_err 4.4e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=100000     acc3      scan   0.0531 ms  select   0.0082 ms  total   0.0613 ms  cdf_err 1.4e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=100000     blocked   scan   0.0162 ms  select   0.0082 ms  total   0.0244 ms  cdf_err 2.2e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=100000     thrust    scan   0.0199 ms  select   0.0154 ms  total   0.0353 ms  cdf_err 3.3e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=100000     cpu serial scan + walk 1.384 ms, cpu running-sum cdf_err 1.0e-14
+  N=300000     cub       scan   0.0162 ms  select   0.0184 ms  total   0.0347 ms  cdf_err 5.6e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=300000     cub_walk  scan   0.0162 ms  select   0.0471 ms  total   0.0633 ms  cdf_err 5.6e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=300000     acc3      scan   0.0562 ms  select   0.0184 ms  total   0.0746 ms  cdf_err 1.7e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=300000     blocked   scan   0.0177 ms  select   0.0184 ms  total   0.0362 ms  cdf_err 2.2e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=300000     thrust    scan   0.0214 ms  select   0.0229 ms  total   0.0444 ms  cdf_err 4.4e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=300000     cpu serial scan + walk 4.078 ms, cpu running-sum cdf_err 8.8e-15
+  N=1000000    cub       scan   0.0202 ms  select   0.0450 ms  total   0.0653 ms  cdf_err 4.4e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=1000000    cub_walk  scan   0.0203 ms  select   0.0471 ms  total   0.0674 ms  cdf_err 5.6e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=1000000    acc3      scan   0.0631 ms  select   0.0451 ms  total   0.1082 ms  cdf_err 1.6e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=1000000    blocked   scan   0.0223 ms  select   0.0451 ms  total   0.0674 ms  cdf_err 3.3e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=1000000    thrust    scan   0.0257 ms  select   0.0513 ms  total   0.0770 ms  cdf_err 4.4e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=1000000    cpu serial scan + walk 13.443 ms, cpu running-sum cdf_err 5.6e-14
+  N=3000000    cub       scan   0.0326 ms  select   0.1372 ms  total   0.1698 ms  cdf_err 6.7e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=3000000    cub_walk  scan   0.0326 ms  select   0.0778 ms  total   0.1104 ms  cdf_err 8.9e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=3000000    acc3      scan   0.0910 ms  select   0.1372 ms  total   0.2267 ms  cdf_err 2.2e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=3000000    blocked   scan   0.0428 ms  select   0.1372 ms  total   0.1800 ms  cdf_err 2.2e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=3000000    thrust    scan   0.0390 ms  select   0.1415 ms  total   0.1803 ms  cdf_err 6.7e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=3000000    cpu serial scan + walk 40.128 ms, cpu running-sum cdf_err 1.9e-13
+  N=10000000   cub       scan   0.1034 ms  select   0.4731 ms  total   0.5768 ms  cdf_err 8.9e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   cub_walk  scan   0.1027 ms  select   0.3113 ms  total   0.4136 ms  cdf_err 1.4e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   acc3      scan   0.3547 ms  select   0.4731 ms  total   0.8276 ms  cdf_err 2.3e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   blocked   scan   0.1448 ms  select   0.4751 ms  total   0.6195 ms  cdf_err 2.2e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   thrust    scan   0.1032 ms  select   0.4735 ms  total   0.5763 ms  cdf_err 1.1e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   cpu serial scan + walk 134.168 ms, cpu running-sum cdf_err 5.6e-13
+  N=30000000   cub       scan   0.3219 ms  select   1.4324 ms  total   1.7540 ms  cdf_err 1.2e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000000   cub_walk  scan   0.3182 ms  select   0.8735 ms  total   1.1928 ms  cdf_err 1.2e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000000   acc3      scan   1.3531 ms  select   1.4377 ms  total   2.7917 ms  cdf_err 2.1e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000000   blocked   scan   0.5073 ms  select   1.4540 ms  total   1.9607 ms  cdf_err 2.2e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000000   thrust    scan   0.3153 ms  select   1.4208 ms  total   1.7366 ms  cdf_err 1.8e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=30000000   cpu serial scan + walk 401.786 ms, cpu running-sum cdf_err 2.5e-12
+  N=100000000  cub       scan   1.0775 ms  select   5.0262 ms  total   6.1023 ms  cdf_err 1.9e-15  mismatch 2 (unexplained 0, zero-weight picks 0)  ok
+  N=100000000  cub_walk  scan   1.0768 ms  select   2.4949 ms  total   3.5710 ms  cdf_err 1.7e-15  mismatch 2 (unexplained 0, zero-weight picks 0)  ok
+  N=100000000  acc3      scan   6.0612 ms  select   5.0329 ms  total  11.0941 ms  cdf_err 3.8e-15  mismatch 6 (unexplained 0, zero-weight picks 0)  ok
+  N=100000000  blocked   scan   1.7295 ms  select   5.0565 ms  total   6.7860 ms  cdf_err 2.2e-16  mismatch 1 (unexplained 0, zero-weight picks 0)  ok
+  N=100000000  thrust    scan   1.1351 ms  select   5.0002 ms  total   6.1398 ms  cdf_err 3.3e-15  mismatch 6 (unexplained 0, zero-weight picks 0)  ok
+  N=100000000  cpu serial scan + walk 1347.425 ms, cpu running-sum cdf_err 8.5e-12
+SCAN_BENCH: all variants agree with the CPU reference
+
+== 2. nsys profile --stats=true, N=1e7, 5 reps ==
+WARNING: CPU IP/backtrace sampling not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+WARNING: CPU context switch tracing not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+[scan_bench] NVIDIA RTX PRO 6000 Blackwell Server Edition, sm_120, 188 SMs, 102.0 GB, CUB 2.8.2, Thrust 2.8.2
+  N=10000000   cub       scan   0.1098 ms  select   0.4731 ms  total   0.5810 ms  cdf_err 8.9e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   cub_walk  scan   0.1098 ms  select   0.3093 ms  total   0.4189 ms  cdf_err 1.1e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   acc3      scan   0.3619 ms  select   0.4772 ms  total   0.8390 ms  cdf_err 2.3e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   blocked   scan   0.1484 ms  select   0.4752 ms  total   0.6237 ms  cdf_err 2.2e-16  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   thrust    scan   0.1143 ms  select   0.4748 ms  total   0.5891 ms  cdf_err 1.4e-15  mismatch 0 (unexplained 0, zero-weight picks 0)  ok
+  N=10000000   cpu serial scan + walk 134.422 ms, cpu running-sum cdf_err 5.6e-13
+SCAN_BENCH: all variants agree with the CPU reference
+
+== done: results/scan_bench_julia_45286.csv (45 rows) ==
+plot:  module load matplotlib/3.7.2-gfbf-2023a && python3 scripts/plot_scan_bench.py results/scan_bench_julia_45286.csv [other node's CSV]
