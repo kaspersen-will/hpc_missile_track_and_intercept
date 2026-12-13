@@ -66,10 +66,21 @@ cmp_rows "--radar-file ref3" "$d" "$(OMP_NUM_THREADS=1 "$B/pf_track" $ARGS --see
 echo "== 3. farm rows == standalone pf_track rows =="
 # ref3, ref6, ref12, g0001 x seeds 1-2 = 8 tasks on 3 ranks
 FARM_PF="--particles 5000 --ensemble 300"
-OMP_NUM_THREADS=1 $MPIRUN $NP_FLAG 3 "$B/placement_farm" --layouts "$T/lay.csv" --seeds 1-2 \
-    --pf-args "$FARM_PF" --out "$T/farm.csv" --surrogate "$T/sur.csv" --label check 2>&1 | grep '^\[farm\]' | sed 's/^/  /'
-OMP_NUM_THREADS=1 $MPIRUN $NP_FLAG 2 "$B/placement_farm" --layouts "$T/lay.csv" --seeds 1-2 \
-    --pf-args "$FARM_PF" --out "$T/farm0.csv" --master-works 0 --label check_master_rank 2>&1 | grep '^\[farm\]' | sed 's/^/  /'
+# farm_check <log> <args...>: run the farm, show its [farm] lines; on failure
+# show the launcher's own error instead of dropping it (job 45327)
+farm_check() {
+    local log=$1; shift
+    if OMP_NUM_THREADS=1 $MPIRUN "$@" > "$log" 2>&1; then
+        grep '^\[farm\]' "$log" | sed 's/^/  /' || true
+    else
+        echo "  FAIL  farm launch: $MPIRUN $*"; tail -n 8 "$log" | sed 's/^/    /'; fail=1
+    fi
+}
+touch "$T/farm.csv" "$T/farm0.csv"
+farm_check "$T/farm.log" $NP_FLAG 3 "$B/placement_farm" --layouts "$T/lay.csv" --seeds 1-2 \
+    --pf-args "$FARM_PF" --out "$T/farm.csv" --surrogate "$T/sur.csv" --label check
+farm_check "$T/farm0.log" $NP_FLAG 2 "$B/placement_farm" --layouts "$T/lay.csv" --seeds 1-2 \
+    --pf-args "$FARM_PF" --out "$T/farm0.csv" --master-works 0 --label check_master_rank
 ntask=$(( $(wc -l < "$T/farm.csv") - 1 ))
 [ "$ntask" = 8 ] && echo "  ok    8 rows" || { echo "  FAIL  $ntask rows, want 8"; fail=1; }
 python3 - "$T/lay.csv" > "$T/tasks.txt" <<'EOF'

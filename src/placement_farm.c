@@ -505,7 +505,8 @@ int main(int argc, char **argv) {
         else { if (!rank) farm_usage(); MPI_Abort(MPI_COMM_WORLD, 1); }
     }
     if (!layouts || steps < 1 || (!out_path && !sur_only)) {
-        if (!rank) farm_usage(); MPI_Abort(MPI_COMM_WORLD, 1);
+        if (!rank) farm_usage();
+        MPI_Abort(MPI_COMM_WORLD, 1);
     }
     if (read_layouts(layouts) < 1 || parse_seeds(seeds_s) < 1) {
         if (!rank) fprintf(stderr, "bad --layouts or --seeds\n");
