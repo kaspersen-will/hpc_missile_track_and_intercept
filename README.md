@@ -18,9 +18,9 @@ to keep every update inside a **100 ms deadline** as particle count grows.
 | Communication / computation overlap (`--comm overlap`) | done, jobs 43645 (2 nodes), 43646 (1 node) |
 | Profiling: gprof, STREAM, thread binding / NUMA | done, jobs 43650 (gprof), 43651 / 43652 (NUMA, STREAM) |
 | GPU: CUDA and OpenACC ports (`slurm/gpu_cuda.sh`, `gpu_acc.sh`) | CUDA done on RTX 6000 Ada (44726) and RTX PRO 6000 Blackwell (44727), CPU break-even 43620. OpenACC builds and runs but fails its FP64 weight-stage self-test at N = 1e5 on both GPUs (44728, 44729), so no OpenACC timings |
-| Multiple targets on rank groups (`src/pf_track_mt.c`, `slurm/multitarget.sh`) | done on 1 node, job 44745. 2-node job 45287: MPI (UCX) segfaults on node haskell, only its 1-node rows are valid |
+| Multiple targets on rank groups (`src/pf_track_mt.c`, `slurm/multitarget.sh`) | done: 1 node job 44745, 2 nodes job 45326 (Open MPI ob1/TCP; the earlier 2-node job 45287 hit the cluster's cross-node UCX segfault and is not used) |
 | Debris break-up footprint (`src/pf_debris*.h`, `src/pf_track_cuda_debris.cu`) | done, CPU job 44746, CUDA job 45284 (julia) |
-| Sensor placement (`src/placement_farm.c`): MPI task farm + Cramer-Rao surrogate | done, jobs 44744 (scaling), 44747 (sweep), 45283 (refine). 2-node job 45288 stopped in its check (node haskell, same MPI fault) |
+| Sensor placement (`src/placement_farm.c`): MPI task farm + Cramer-Rao surrogate | done, jobs 44744 (scaling), 44747 (sweep), 45283 (refine). 2-node runs (45288, 45327) stopped inside the correctness check, so there is no 2-node placement result |
 | Library comparison: Stone Soup PF / EKF / UKF; CUB vs Thrust vs hand-written scans | done, jobs 45285 (Stone Soup), 45286 (scans, julia) |
 
 Figures: `results/*.png`. Tables of every experiment: `results/tables/` and `results/*_table.md`.
