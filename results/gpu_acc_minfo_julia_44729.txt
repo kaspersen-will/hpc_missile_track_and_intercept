@@ -1,0 +1,314 @@
+### nvc -O3 -acc=gpu -gpu=ccnative -Minfo=accel  src/pf_track_acc.c
+pa_init:
+     22, include "pf_backend_acc.h"
+         164, Generating present(par[:12],w[:N],p[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             140, #pragma acc loop seq
+             166, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             169, #pragma acc loop seq
+         164, Local memory used for s
+         166, Generating implicit firstprivate(seed)
+         169, Complex loop carried dependence of s,p->s prevents parallelization
+         140, Complex loop carried dependence of par+->,s,par-> prevents parallelization
+pa_predict:
+     22, include "pf_backend_acc.h"
+         187, Generating present(p[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             146, #pragma acc loop seq
+             147, #pragma acc loop seq
+             189, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             191, #pragma acc loop seq
+             193, #pragma acc loop seq
+         187, Local memory used for .inl_.inl_k3_146_1923,.inl_.inl_k2_134_1911,.inl_.inl_k1_120_1898,.inl_.inl_k4_158_1935,s,.inl_.inl_t_132_1910
+         189, Generating implicit firstprivate(qv,seed,t,qp)
+         191, Complex loop carried dependence of p->s,s prevents parallelization
+         193, Complex loop carried dependence of s,p->s prevents parallelization
+         146, Complex loop carried dependence of ->,.inl_.inl_t_132_1910,.inl_.inl_k4_158_1935,.inl_.inl_k3_146_1923,.inl_.inl_k2_134_1911,.inl_.inl_k1_120_1898 prevents parallelization
+         147, Loop carried dependence of s prevents parallelization
+              Loop carried backward dependence of s prevents vectorization
+pa_weight:
+     22, include "pf_backend_acc.h"
+         211, Generating present(meas[:nm],radar[:R],w[:N],p[:N],logw[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             179, #pragma acc loop seq
+                  Generating implicit reduction(+:.inl_lw_1968)
+             182, #pragma acc loop seq
+             214, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+                  Generating reduction(max:maxlw)
+             216, #pragma acc loop seq
+         211, Local memory used for .inl_.inl_m_279_1982,.inl_.inl_.X1407_280_1983,s,.inl_h_1974
+              Generating implicit copy(maxlw) [if not already present]
+         214, Generating implicit firstprivate(lw,off,inv_a2,R,inv_r2)
+         216, Complex loop carried dependence of s,p->s prevents parallelization
+         228, Generating present(w[:N],logw[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             230, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+                  Generating reduction(+:wsum)
+         228, Generating implicit copy(wsum) [if not already present]
+         230, Generating implicit firstprivate(maxlw)
+         231, Generating present(w[:N],p[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             233, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+                  Generating reduction(+:w2,mz,mx,my)
+         231, Generating implicit copy(w2,mz,mx,my) [if not already present]
+         233, Generating implicit firstprivate(wsum)
+         179, Loop is parallelizable
+         182, Loop carried scalar dependence for .inl_.inl_a_281_1987 at line 182
+              Scalar last value needed after loop for .inl_.inl_a_281_1987 at line 182
+pa_resample:
+     22, include "pf_backend_acc.h"
+         254, Generating present(cdf[:N],p[:N],pnew[:N],w[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             199, #pragma acc loop seq
+             259, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+                  Generating reduction(+:m0,m1,m2,m3,m4,m5,q0,q1,q2,q3,q5,q4)
+             263, #pragma acc loop seq
+         254, Local memory used for s
+              Generating implicit copy(m0,m1,m2,m3,m4,m5,q0,q1,q2,q3,q5,q4) [if not already present]
+         259, Generating implicit firstprivate(u0)
+         263, Complex loop carried dependence of p->s,s,pnew->s prevents parallelization
+         281, Generating present(pr[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             192, #pragma acc loop seq
+             283, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             286, #pragma acc loop seq
+             288, #pragma acc loop seq
+         281, Local memory used for s,sdl
+         283, Generating implicit firstprivate(sd0,sd1,sd2,sd3,sd4,sd5,t,seed)
+         286, Complex loop carried dependence of pr->s,s prevents parallelization
+         288, Complex loop carried dependence of s,pr->s prevents parallelization
+         199, Loop carried scalar dependence for .inl_a_1996 at line 199
+              Loop carried scalar dependence for .inl_b_1997 at line 199
+         192, Loop is parallelizable
+pa_impact:
+     22, include "pf_backend_acc.h"
+         301, Generating present(p[:N],cdf[:N])
+              Generating implicit firstprivate(M,m)
+              Generating NVIDIA GPU code
+             212, #pragma acc loop seq
+             214, #pragma acc loop seq
+             215, #pragma acc loop seq
+             305, #pragma acc loop gang, vector(64) /* blockIdx.x threadIdx.x */
+                  Generating reduction(+:hit,sxx,sx,syy,sy)
+         301, Local memory used for .inl_.inl_prev_457_2076,.inl_s_2069,.inl_.inl_.inl_k3_411_487_2105,.inl_.inl_.inl_k2_399_475_2093,.inl_.inl_.inl_k1_385_462_2080,.inl_.inl_.inl_k4_423_499_2117,.inl_.inl_.inl_t_397_474_2092
+              Generating implicit copy(hit,sxx,sx,sy,syy) [if not already present]
+         305, Generating implicit firstprivate(weights_uniform,t,N,seed)
+         212, Loop carried scalar dependence for .inl_.inl_a_449_2064 at line 212
+              Scalar last value needed after loop for .inl_.inl_a_449_2064 at line 212
+              Loop carried scalar dependence for .inl_.inl_b_450_2065 at line 212
+         214, Complex loop carried dependence of .inl_s_2069,.inl_p_2070->s prevents parallelization
+         215, Complex loop carried dependence of .inl_s_2069,->,.inl_.inl_.inl_k1_385_462_2080,.inl_.inl_.inl_t_397_474_2092,.inl_.inl_.inl_k2_399_475_2093,.inl_.inl_.inl_k3_411_487_2105,.inl_.inl_.inl_k4_423_499_2117,.inl_.inl_prev_457_2076 prevents parallelization
+              Loop carried dependence of -> prevents parallelization
+              Loop carried backward dependence of -> prevents vectorization
+pa_end_step:
+     22, include "pf_backend_acc.h"
+pa_teardown:
+     22, include "pf_backend_acc.h"
+         352, Generating exit data delete(p[:N],logw[:N],pnew[:N],s1[:n1],radar[:R],cdf[:N],w[:N],s2[:n2],par[:12],meas[:nm])
+pa_setup:
+     22, include "pf_backend_acc.h"
+         412, Generating enter data create(p[:N],logw[:N],pnew[:N],s1[:n1])
+              Generating enter data copyin(radar[:R])
+              Generating enter data create(cdf[:N],w[:N],s2[:n2])
+              Generating enter data copyin(par[:12],meas[:nm])
+pa_build_cdf:
+     22, include "pf_backend_acc.h"
+          93, Generating present(s1[:n1],w[:N])
+              Generating implicit firstprivate(b,n1)
+              Generating NVIDIA GPU code
+              97, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             101, #pragma acc loop seq
+          97, Generating implicit firstprivate(N)
+         103, Generating present(s1[:n1],s2[:n2])
+              Generating implicit firstprivate(g,n2)
+              Generating NVIDIA GPU code
+             106, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             110, #pragma acc loop seq
+         106, Generating implicit firstprivate(n1)
+         115, Generating present(s2[:n2])
+              Generating implicit firstprivate(n2)
+              Accelerator serial kernel generated
+              Generating NVIDIA GPU code
+             117, #pragma acc for seq
+         118, Generating present(s2[:n2],s1[:n1])
+              Generating implicit firstprivate(g,n2)
+              Generating NVIDIA GPU code
+             121, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             125, #pragma acc loop seq
+         121, Generating implicit firstprivate(n1)
+         126, Generating present(w[:N],s1[:n1],cdf[:N])
+              Generating implicit firstprivate(b,n1)
+              Generating NVIDIA GPU code
+             129, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             133, #pragma acc loop seq
+         129, Generating implicit firstprivate(N)
+pa_upload_state:
+     22, include "pf_backend_acc.h"
+         144, Generating update device(w[:N],p[:N])
+pa_download_state:
+     22, include "pf_backend_acc.h"
+         150, Generating update self(w[:N],p[:N])
+### nvc -O3 -acc=gpu -gpu=ccnative -Minfo=accel -DPF_FP32 src/pf_track_acc.c
+pa_init:
+     22, include "pf_backend_acc.h"
+         164, Generating present(par[:12],w[:N],p[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             140, #pragma acc loop seq
+             166, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             169, #pragma acc loop seq
+         164, Local memory used for s
+         166, Generating implicit firstprivate(seed)
+         169, Complex loop carried dependence of s,p->s prevents parallelization
+         140, Complex loop carried dependence of par+->,s,par-> prevents parallelization
+pa_predict:
+     22, include "pf_backend_acc.h"
+         187, Generating present(p[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             146, #pragma acc loop seq
+             147, #pragma acc loop seq
+             189, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             191, #pragma acc loop seq
+             193, #pragma acc loop seq
+         187, Local memory used for .inl_.inl_k3_146_2023,.inl_.inl_k2_134_2011,.inl_.inl_k1_120_1998,.inl_.inl_k4_158_2035,s,.inl_.inl_t_132_2010
+         189, Generating implicit firstprivate(qv,seed,t,qp)
+         191, Complex loop carried dependence of p->s,s prevents parallelization
+         193, Complex loop carried dependence of s,p->s prevents parallelization
+         146, Complex loop carried dependence of ->,.inl_.inl_t_132_2010,.inl_.inl_k4_158_2035,.inl_.inl_k3_146_2023,.inl_.inl_k2_134_2011,.inl_.inl_k1_120_1998 prevents parallelization
+         147, Loop carried dependence of s prevents parallelization
+              Loop carried backward dependence of s prevents vectorization
+pa_weight:
+     22, include "pf_backend_acc.h"
+         211, Generating present(meas[:nm],radar[:R],w[:N],p[:N],logw[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             179, #pragma acc loop seq
+                  Generating implicit reduction(+:.inl_lw_2068)
+             182, #pragma acc loop seq
+             214, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+                  Generating reduction(max:maxlw)
+             216, #pragma acc loop seq
+         211, Local memory used for .inl_.inl_m_279_2082,.inl_.inl_.X1424_280_2083,s,.inl_h_2074
+              Generating implicit copy(maxlw) [if not already present]
+         214, Generating implicit firstprivate(lw,off,inv_a2,R,inv_r2)
+         216, Complex loop carried dependence of s,p->s prevents parallelization
+         228, Generating present(w[:N],logw[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             230, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+                  Generating reduction(+:wsum)
+         228, Generating implicit copy(wsum) [if not already present]
+         230, Generating implicit firstprivate(maxlw)
+         231, Generating present(w[:N],p[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             233, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+                  Generating reduction(+:w2,mz,mx,my)
+         231, Generating implicit copy(w2,mz,mx,my) [if not already present]
+         233, Generating implicit firstprivate(wsum)
+         179, Loop is parallelizable
+         182, Loop carried scalar dependence for .inl_.inl_a_281_2087 at line 182
+              Scalar last value needed after loop for .inl_.inl_a_281_2087 at line 182
+pa_resample:
+     22, include "pf_backend_acc.h"
+         254, Generating present(cdf[:N],p[:N],pnew[:N],w[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             199, #pragma acc loop seq
+             259, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+                  Generating reduction(+:m0,m1,m2,m3,m4,m5,q0,q1,q2,q3,q5,q4)
+             263, #pragma acc loop seq
+         254, Local memory used for s
+              Generating implicit copy(m0,m1,m2,m3,m4,m5,q0,q1,q2,q3,q5,q4) [if not already present]
+         259, Generating implicit firstprivate(u0)
+         263, Complex loop carried dependence of p->s,s,pnew->s prevents parallelization
+         281, Generating present(pr[:N])
+              Generating implicit firstprivate(N,i)
+              Generating NVIDIA GPU code
+             192, #pragma acc loop seq
+             283, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             286, #pragma acc loop seq
+             288, #pragma acc loop seq
+         281, Local memory used for sdl,s
+         283, Generating implicit firstprivate(sd0,sd1,sd2,sd3,sd4,sd5,t,seed)
+         286, Complex loop carried dependence of pr->s,s prevents parallelization
+         288, Complex loop carried dependence of s,pr->s prevents parallelization
+         199, Loop carried scalar dependence for .inl_a_2096 at line 199
+              Loop carried scalar dependence for .inl_b_2097 at line 199
+         192, Loop is parallelizable
+pa_impact:
+     22, include "pf_backend_acc.h"
+         301, Generating present(p[:N],cdf[:N])
+              Generating implicit firstprivate(M,m)
+              Generating NVIDIA GPU code
+             212, #pragma acc loop seq
+             214, #pragma acc loop seq
+             215, #pragma acc loop seq
+             305, #pragma acc loop gang, vector(64) /* blockIdx.x threadIdx.x */
+                  Generating reduction(+:hit,sxx,sx,syy,sy)
+         301, Local memory used for .inl_.inl_prev_458_2176,.inl_s_2169,.inl_.inl_.inl_k3_412_488_2205,.inl_.inl_.inl_k2_400_476_2193,.inl_.inl_.inl_k1_386_463_2180,.inl_.inl_.inl_k4_424_500_2217,.inl_.inl_.inl_t_398_475_2192
+              Generating implicit copy(hit,sxx,sx,sy,syy) [if not already present]
+         305, Generating implicit firstprivate(weights_uniform,t,N,seed)
+         212, Loop carried scalar dependence for .inl_.inl_a_450_2164 at line 212
+              Scalar last value needed after loop for .inl_.inl_a_450_2164 at line 212
+              Loop carried scalar dependence for .inl_.inl_b_451_2165 at line 212
+         214, Complex loop carried dependence of .inl_s_2169,.inl_p_2170->s prevents parallelization
+         215, Complex loop carried dependence of .inl_s_2169,->,.inl_.inl_.inl_k1_386_463_2180,.inl_.inl_.inl_t_398_475_2192,.inl_.inl_.inl_k2_400_476_2193,.inl_.inl_.inl_k3_412_488_2205,.inl_.inl_.inl_k4_424_500_2217,.inl_.inl_prev_458_2176 prevents parallelization
+              Loop carried dependence of -> prevents parallelization
+              Loop carried backward dependence of -> prevents vectorization
+pa_end_step:
+     22, include "pf_backend_acc.h"
+pa_teardown:
+     22, include "pf_backend_acc.h"
+         352, Generating exit data delete(p[:N],logw[:N],pnew[:N],s1[:n1],radar[:R],cdf[:N],w[:N],s2[:n2],par[:12],meas[:nm])
+pa_setup:
+     22, include "pf_backend_acc.h"
+         412, Generating enter data create(p[:N],logw[:N],pnew[:N],s1[:n1])
+              Generating enter data copyin(radar[:R])
+              Generating enter data create(cdf[:N],w[:N],s2[:n2])
+              Generating enter data copyin(par[:12],meas[:nm])
+pa_build_cdf:
+     22, include "pf_backend_acc.h"
+          93, Generating present(s1[:n1],w[:N])
+              Generating implicit firstprivate(b,n1)
+              Generating NVIDIA GPU code
+              97, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             101, #pragma acc loop seq
+          97, Generating implicit firstprivate(N)
+         103, Generating present(s1[:n1],s2[:n2])
+              Generating implicit firstprivate(g,n2)
+              Generating NVIDIA GPU code
+             106, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             110, #pragma acc loop seq
+         106, Generating implicit firstprivate(n1)
+         115, Generating present(s2[:n2])
+              Generating implicit firstprivate(n2)
+              Accelerator serial kernel generated
+              Generating NVIDIA GPU code
+             117, #pragma acc for seq
+         118, Generating present(s2[:n2],s1[:n1])
+              Generating implicit firstprivate(g,n2)
+              Generating NVIDIA GPU code
+             121, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             125, #pragma acc loop seq
+         121, Generating implicit firstprivate(n1)
+         126, Generating present(w[:N],s1[:n1],cdf[:N])
+              Generating implicit firstprivate(b,n1)
+              Generating NVIDIA GPU code
+             129, #pragma acc loop gang, vector(128) /* blockIdx.x threadIdx.x */
+             133, #pragma acc loop seq
+         129, Generating implicit firstprivate(N)
+pa_upload_state:
+     22, include "pf_backend_acc.h"
+         144, Generating update device(w[:N],p[:N])
+pa_download_state:
+     22, include "pf_backend_acc.h"
+         150, Generating update self(w[:N],p[:N])

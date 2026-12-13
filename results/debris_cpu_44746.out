@@ -1,0 +1,1137 @@
+== Reproducibility record ==
+date:        2026-12-11T15:31:28+01:00
+node:        julia
+job:         44746  cpus-per-task=32  ntasks=1  distribution=default
+git commit:  9b975d3  0 uncommitted file(s)
+compiler:    gcc (GCC) 12.3.0
+  env SLURM_THREADS_PER_CORE=1
+  env SLURM_HINT=nomultithread
+  
+  Currently Loaded Modules:
+    1) GCCcore/12.3.0                     8) libevent/2.1.12-GCCcore-12.3.0
+    2) GCC/12.3.0                         9) UCX/1.14.1-GCCcore-12.3.0
+    3) numactl/2.0.16-GCCcore-12.3.0     10) libfabric/1.18.0-GCCcore-12.3.0
+    4) libxml2/2.11.4-GCCcore-12.3.0     11) PMIx/4.2.4-GCCcore-12.3.0
+    5) libpciaccess/0.17-GCCcore-12.3.0  12) UCC/1.2.0-GCCcore-12.3.0
+    6) hwloc/2.9.1-GCCcore-12.3.0        13) OpenMPI/4.1.5-GCC-12.3.0
+    7) OpenSSL/1.1
+  
+   
+  
+  Model name:                              AMD EPYC 9745 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  L3 cache:                                512 MiB (16 instances)
+  NUMA node(s):                            2
+  NUMA node0 CPU(s):                       0-127,256-383
+  NUMA node1 CPU(s):                       128-255,384-511
+cpuset:      15-19,22-48,271-275,278-304
+mems:        0-1
+-march=native resolves to: znver4
+CFLAGS:      -O3 -march=native -fopenmp -std=c11 -Wall   (binaries in build/job_44746/, built by scripts/check_debris.sh)
+fixed:       N=100000 steps=200 ensemble=2000 seed=12345 repeats=3 zones: 35000,700,1000 30000,1000,2000 25000,0,2000
+
+== 1. scripts/check_debris.sh (unit tests, K=1 bit-identity, stage-off rows, selftest) ==
+building with gcc -O3 -march=native -std=c11 -Wall -fopenmp
+  gcc -O3 -march=native -std=c11 -Wall  src/pf_track_ref.c -> build/job_44746/pf_track_ref
+  gcc -O3 -march=native -std=c11 -Wall -DPF_FP32 src/pf_track_ref.c -> build/job_44746/pf_track_ref_fp32
+  gcc -O3 -march=native -std=c11 -Wall  src/test/test_debris.c -> build/job_44746/test_debris
+src/test/test_debris.c: In function 'test_dv_spread':
+src/test/test_debris.c:141:74: warning: 'toa' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                                                      ~~~~^~~~~
+src/test/test_debris.c:139:22: note: 'toa' was declared here
+  139 |         double x, y, toa, beta;
+      |                      ^~~
+src/test/test_debris.c:141:59: warning: 'y' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                                         ~~^~~
+src/test/test_debris.c:139:19: note: 'y' was declared here
+  139 |         double x, y, toa, beta;
+      |                   ^
+src/test/test_debris.c:141:46: warning: 'x' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                            ~~^~~
+src/test/test_debris.c:139:16: note: 'x' was declared here
+  139 |         double x, y, toa, beta;
+      |                ^
+src/test/test_debris.c: In function 'test_dragfree':
+src/test/test_debris.c:118:20: warning: 'toa' may be used uninitialized [-Wmaybe-uninitialized]
+  118 |     CHECK(fabs(toa - ts) <= dt_b + TOL_T, "toa %.9f vs %.9f", toa, ts);
+      |                    ^
+src/test/test_debris.c:106:18: note: 'toa' was declared here
+  106 |     double x, y, toa, beta;
+      |                  ^~~
+src/test/test_debris.c:119:11: warning: 'y' may be used uninitialized [-Wmaybe-uninitialized]
+  119 |     CHECK(hypot(x - xs, y - ys) <= dt_b * hypot(s[3], s[4]) + TOL_X, "point off by %.4f m",
+      |           ^~~~~
+src/test/test_debris.c:106:15: note: 'y' was declared here
+  106 |     double x, y, toa, beta;
+      |               ^
+src/test/test_debris.c:119:11: warning: 'x' may be used uninitialized [-Wmaybe-uninitialized]
+  119 |     CHECK(hypot(x - xs, y - ys) <= dt_b * hypot(s[3], s[4]) + TOL_X, "point off by %.4f m",
+      |           ^~~~~
+src/test/test_debris.c:106:12: note: 'x' was declared here
+  106 |     double x, y, toa, beta;
+      |            ^
+  gcc -O3 -march=native -std=c11 -Wall -DPF_FP32 src/test/test_debris.c -> build/job_44746/test_debris_fp32
+src/test/test_debris.c: In function 'test_dv_spread':
+src/test/test_debris.c:141:74: warning: 'toa' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                                                      ~~~~^~~~~
+src/test/test_debris.c:139:22: note: 'toa' was declared here
+  139 |         double x, y, toa, beta;
+      |                      ^~~
+src/test/test_debris.c:141:59: warning: 'y' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                                         ~~^~~
+src/test/test_debris.c:139:19: note: 'y' was declared here
+  139 |         double x, y, toa, beta;
+      |                   ^
+src/test/test_debris.c:141:46: warning: 'x' may be used uninitialized [-Wmaybe-uninitialized]
+  141 |         mx += x; my += y; mt += toa; qx += x * x; qy += y * y; qt += toa * toa;
+      |                                            ~~^~~
+src/test/test_debris.c:139:16: note: 'x' was declared here
+  139 |         double x, y, toa, beta;
+      |                ^
+src/test/test_debris.c: In function 'test_dragfree':
+src/test/test_debris.c:114:5: warning: 'toa' may be used uninitialized [-Wmaybe-uninitialized]
+  114 |     printf("  closed form t* = %.6f s, (%.3f, %.3f) m | RK4: t = %.6f s, (%.3f, %.3f) m\n",
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  115 |            ts, xs, ys, toa, x, y);
+      |            ~~~~~~~~~~~~~~~~~~~~~~
+src/test/test_debris.c:106:18: note: 'toa' was declared here
+  106 |     double x, y, toa, beta;
+      |                  ^~~
+src/test/test_debris.c:114:5: warning: 'y' may be used uninitialized [-Wmaybe-uninitialized]
+  114 |     printf("  closed form t* = %.6f s, (%.3f, %.3f) m | RK4: t = %.6f s, (%.3f, %.3f) m\n",
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  115 |            ts, xs, ys, toa, x, y);
+      |            ~~~~~~~~~~~~~~~~~~~~~~
+src/test/test_debris.c:106:15: note: 'y' was declared here
+  106 |     double x, y, toa, beta;
+      |               ^
+src/test/test_debris.c:114:5: warning: 'x' may be used uninitialized [-Wmaybe-uninitialized]
+  114 |     printf("  closed form t* = %.6f s, (%.3f, %.3f) m | RK4: t = %.6f s, (%.3f, %.3f) m\n",
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  115 |            ts, xs, ys, toa, x, y);
+      |            ~~~~~~~~~~~~~~~~~~~~~~
+src/test/test_debris.c:106:12: note: 'x' was declared here
+  106 |     double x, y, toa, beta;
+      |            ^
+  gcc -O3 -march=native -std=c11 -Wall -Wno-unknown-pragmas src/pf_track_acc.c -> build/job_44746/pf_track_acc_host
+== 1. unit tests ==
+  test_debris (fp64)
+  1. K = 1, no spread: fragment == impact member (exact)
+    alt above (immediate)    600/600 members bit-identical (0 landed intact)
+    alt 20 km                600/600 members bit-identical (0 landed intact)
+    alt 1 m                  600/600 members bit-identical (588 landed intact)
+    never (intact)           600/600 members bit-identical (600 landed intact)
+    q 50 kPa                 600/600 members bit-identical (0 landed intact)
+    q never (intact)         600/600 members bit-identical (600 landed intact)
+  2. drag-free, immediate break-up: impact point and arrival vs closed form
+    closed form t* = 44.679612 s, (51699.030, -1701.942) m | RK4: t = 44.679606 s, (51699.015, -1701.941) m
+    interpolation bound 9.16e-06 s (0.023 m along track)
+  3. drag-free, velocity spread: landing mean / sd vs first-order analytic
+    sd x 1895.65 (analytic 1893.56), sd y 892.27 (899.19), sd toa 0.6688 (0.6678) s
+    mean x 51713.64 (51719.90), mean y -1702.58 (-1703.19), mean toa 44.6872 (44.6880)
+  4. triggers: break-up on the first step past the threshold
+    alt 20000: break-up after 296 steps (29.6 s), value 19970.2, previous step 20075.3
+    q 80000: break-up after 216 steps (21.6 s), value 80713.6, previous step 79596.7
+  5. footprint statistics: 95% ellipse of a known cloud, zones
+    a95 2451.5 (2447.7), b95 489.7 (489.5), angle 30.03 (30), toa sd 0.9990 (1)
+  6. CPU stage, K = 1, no spread: sums == cpu_impact sums
+    weights_uniform=0: hits 700, sum x 33808488.183797665 (impact 33808488.183797665)
+    weights_uniform=1: hits 700, sum x 33693355.183273628 (impact 33693355.183273628)
+  17 checks, 0 failed
+  TEST_DEBRIS: PASS
+  TEST_DEBRIS: PASS
+== 2. K = 1, no spread: debris sums == impact sums (1 thread, --debris-verify) ==
+  pf_track_ref       seed 12345  serial   --breakup-alt 20000  ok
+  pf_track_ref       seed 12345  serial   --breakup-q 60000    ok
+  pf_track_ref       seed 12345  parallel --breakup-alt 20000  ok
+  pf_track_ref       seed 12345  parallel --breakup-q 60000    ok
+  pf_track_ref       seed 1      serial   --breakup-alt 20000  ok
+  pf_track_ref       seed 1      serial   --breakup-q 60000    ok
+  pf_track_ref       seed 1      parallel --breakup-alt 20000  ok
+  pf_track_ref       seed 1      parallel --breakup-q 60000    ok
+  pf_track_ref_fp32  seed 12345  serial   --breakup-alt 20000  ok
+  pf_track_ref_fp32  seed 12345  serial   --breakup-q 60000    ok
+  pf_track_ref_fp32  seed 12345  parallel --breakup-alt 20000  ok
+  pf_track_ref_fp32  seed 12345  parallel --breakup-q 60000    ok
+  pf_track_ref_fp32  seed 1      serial   --breakup-alt 20000  ok
+  pf_track_ref_fp32  seed 1      serial   --breakup-q 60000    ok
+  pf_track_ref_fp32  seed 1      parallel --breakup-alt 20000  ok
+  pf_track_ref_fp32  seed 1      parallel --breakup-q 60000    ok
+== 3. stage on leaves the tracker untouched (non-timing columns 1-35, 1 thread) ==
+  seed 12345: ok
+  seed 7: ok
+== 4. CSV header / field counts ==
+  plain --header unchanged (35 columns): ok
+  --fragments: header 65 fields, row 65 fields: ok
+== 5. self-test with the debris rows (4 threads) ==
+  selftest: cpu-omp(parallel resample) vs cpu-omp (fp64), N=30000, 30 updates, 14 resamples, 3 impact ensembles (M=2000)
+    tolerances: state 1e-10 (rel), roughened state 1e-08 (rel), weights 1e-09 (of max w), impact 1e-09 (rel)
+    stage                           max error     out of tol
+    init (state)                    0.000e+00        0 / 30000    ok
+    predict (state)                 0.000e+00        0 / 900000   ok
+    weight (w)                      0.000e+00        0 / 900000   ok
+    weight (ESS, mean)              2.458e-16        0 / 120      ok
+    resample+roughen (state)        1.224e-12        0 / 420000   ok
+    resample (w)                    0.000e+00        0 / 420000   ok
+    impact (mean point, hits)       2.001e-15        0 / 9        ok
+    debris (footprint, toa)         5.115e-15        0 / 24       ok
+    debris (zone counts)            0.000e+00        0 / 3        ok
+    (resample+roughen allows up to 1e-04 x N particles with a different parent:
+     the two CDFs are summed in a different order)
+    (debris: K=8 x M=2000 fragments; zone counts may differ by up to 1e-04 of them,
+     max error = largest count difference)
+  SELFTEST: PASS
+  FP32: SELFTEST: PASS
+== 6. OpenACC back end rejects --fragments ==
+  rejected with: back end openacc has no debris stage (--fragments)
+
+CHECK_DEBRIS: PASS
+
+== 2. sweeps: threads [1 2 4 8 16 32], K [1 2 4 8 16 32 64 128 256], M_d [250 500 1000 2000 4000 8000 16000], triggers [alt:10000 alt:30000 alt:40000 q:50000 q:200000] ==
+-- repeat 1 --
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.241 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.033 (51 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.19 ms, p50 0.71, p99 4.28, max 4.57 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.5 m | impact (34865.5, 675.6) err 62.4 m, spread 613.7 m (true impact 34921, 705)
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 23.497 s (setup 0.000 s, not included) | predict 1.254 | weight 0.807 | resample 0.425 (50 x) | impact 0.959 | h2d 0.0000 | d2h 0.0000
+  cycle mean 117.44 ms, p50 10.31, p99 1072.28, max 1078.45 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34834.5, 654.8) err 99.6 m, spread 593.2 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 20.044 s (device 20.044 s), max 1012.64 ms
+  footprint: mean (31184.0, 874.9), 95% ellipse 7987 x 910 m at -3.4 deg (22.825 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.36..167.53)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4031%, P(any debris) 0.9830
+  zone 1 (30000, 1000, r 2000 m): fragments 35.4781%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1156%, P(any debris) 0.8965
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 11.775 s (setup 0.000 s, not included) | predict 0.627 | weight 0.407 | resample 0.214 (50 x) | impact 0.479 | h2d 0.0000 | d2h 0.0000
+  cycle mean 58.85 ms, p50 5.18, p99 537.16, max 539.39 ms, 90.0% within 100 ms
+  pos RMSE 39.2 m, final 26.2 m | impact (34844.2, 671.7) err 83.3 m, spread 600.7 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 10.043 s (device 10.043 s), max 506.59 ms
+  footprint: mean (31193.4, 891.4), 95% ellipse 8000 x 912 m at -3.4 deg (22.910 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.35..167.61)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5922%, P(any debris) 0.9855
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3984%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0516%, P(any debris) 0.8890
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.941 s (setup 0.000 s, not included) | predict 0.316 | weight 0.206 | resample 0.109 (50 x) | impact 0.241 | h2d 0.0000 | d2h 0.0000
+  cycle mean 29.69 ms, p50 2.61, p99 271.28, max 272.02 ms, 90.0% within 100 ms
+  pos RMSE 39.4 m, final 26.0 m | impact (34867.3, 668.2) err 64.7 m, spread 592.5 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 5.066 s (device 5.066 s), max 255.49 ms
+  footprint: mean (31215.3, 888.0), 95% ellipse 7997 x 911 m at -3.5 deg (22.874 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.45..167.81)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6703%, P(any debris) 0.9845
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1156%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0625%, P(any debris) 0.8870
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 3.024 s (setup 0.000 s, not included) | predict 0.161 | weight 0.108 | resample 0.059 (51 x) | impact 0.123 | h2d 0.0000 | d2h 0.0000
+  cycle mean 15.11 ms, p50 1.35, p99 137.43, max 137.80 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.5 m | impact (34869.6, 672.8) err 60.3 m, spread 599.4 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 2.570 s (device 2.570 s), max 129.33 ms
+  footprint: mean (31217.5, 892.4), 95% ellipse 7993 x 907 m at -3.4 deg (22.784 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.23..167.84)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8000%, P(any debris) 0.9815
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2250%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9984%, P(any debris) 0.8870
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.562 s (setup 0.000 s, not included) | predict 0.088 | weight 0.060 | resample 0.037 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.80 ms, p50 0.74, p99 70.25, max 70.38 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.1 m | impact (34887.5, 661.0) err 55.0 m, spread 593.1 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.311 s (device 1.311 s), max 66.02 ms
+  footprint: mean (31234.3, 881.0), 95% ellipse 7993 x 900 m at -3.4 deg (22.606 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.14..167.47)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9219%, P(any debris) 0.9860
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3766%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0375%, P(any debris) 0.9015
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 46.868 s (setup 0.000 s, not included) | predict 2.486 | weight 1.605 | resample 0.855 (51 x) | impact 1.871 | h2d 0.0000 | d2h 0.0000
+  cycle mean 234.26 ms, p50 20.48, p99 2140.11, max 2149.19 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34856.9, 656.9) err 79.7 m, spread 612.8 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 40.034 s (device 40.034 s), max 2020.71 ms
+  footprint: mean (31205.6, 877.0), 95% ellipse 8005 x 907 m at -3.4 deg (22.809 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.34..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5781%, P(any debris) 0.9850
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2719%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1625%, P(any debris) 0.8885
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.372 s (setup 0.000 s, not included) | predict 0.085 | weight 0.061 | resample 0.038 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.85 ms, p50 0.73, p99 10.89, max 11.17 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.3 m | impact (34864.7, 661.7) err 70.6 m, spread 581.6 m (true impact 34921, 705)
+  debris: K=2 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.124 s (device 0.124 s), max 6.78 ms
+  footprint: mean (31166.9, 891.2), 95% ellipse 8158 x 929 m at -3.4 deg (23.807 km^2), intact 0.0% | arrival in 71.73 s (sd 13.43, 49.10..141.60)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4250%, P(any debris) 0.2990
+  zone 1 (30000, 1000, r 2000 m): fragments 33.7750%, P(any debris) 0.5620
+  zone 2 (25000, 0, r 2000 m): fragments 7.4000%, P(any debris) 0.1435
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.444 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.034 (50 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.21 ms, p50 0.74, p99 14.75, max 15.06 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.3 m | impact (34876.2, 676.8) err 52.6 m, spread 582.8 m (true impact 34921, 705)
+  debris: K=4 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.201 s (device 0.201 s), max 10.74 ms
+  footprint: mean (31236.3, 895.4), 95% ellipse 8013 x 917 m at -3.4 deg (23.077 km^2), intact 0.0% | arrival in 71.51 s (sd 13.18, 48.93..141.89)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5375%, P(any debris) 0.5115
+  zone 1 (30000, 1000, r 2000 m): fragments 34.5250%, P(any debris) 0.8110
+  zone 2 (25000, 0, r 2000 m): fragments 7.0375%, P(any debris) 0.2565
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.619 s (setup 0.000 s, not included) | predict 0.088 | weight 0.062 | resample 0.040 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 3.08 ms, p50 0.77, p99 22.96, max 23.21 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.9 m | impact (34857.1, 652.3) err 82.4 m, spread 594.0 m (true impact 34921, 705)
+  debris: K=8 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.364 s (device 0.364 s), max 18.82 ms
+  footprint: mean (31220.8, 870.2), 95% ellipse 7998 x 907 m at -3.5 deg (22.799 km^2), intact 0.0% | arrival in 71.51 s (sd 13.14, 48.04..144.32)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5687%, P(any debris) 0.7450
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7500%, P(any debris) 0.9685
+  zone 2 (25000, 0, r 2000 m): fragments 6.9125%, P(any debris) 0.4385
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.921 s (setup 0.000 s, not included) | predict 0.084 | weight 0.062 | resample 0.033 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 4.60 ms, p50 0.72, p99 38.51, max 38.59 ms, 100.0% within 100 ms
+  pos RMSE 39.3 m, final 26.3 m | impact (34877.0, 656.9) err 64.8 m, spread 594.1 m (true impact 34921, 705)
+  debris: K=16 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.678 s (device 0.678 s), max 34.37 ms
+  footprint: mean (31211.9, 877.1), 95% ellipse 8012 x 884 m at -3.4 deg (22.248 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.12..162.69)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7469%, P(any debris) 0.9115
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0750%, P(any debris) 0.9995
+  zone 2 (25000, 0, r 2000 m): fragments 7.2125%, P(any debris) 0.6990
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.566 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.038 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.82 ms, p50 0.76, p99 70.23, max 70.64 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.3 m | impact (34880.2, 664.3) err 57.3 m, spread 579.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.312 s (device 1.312 s), max 66.25 ms
+  footprint: mean (31227.6, 884.2), 95% ellipse 7987 x 909 m at -3.4 deg (22.802 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.40..167.35)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6875%, P(any debris) 0.9865
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0781%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9469%, P(any debris) 0.8835
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 2.798 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.032 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 13.98 ms, p50 0.72, p99 132.52, max 132.93 ms, 90.0% within 100 ms
+  pos RMSE 39.8 m, final 26.6 m | impact (34863.2, 663.7) err 70.6 m, spread 580.1 m (true impact 34921, 705)
+  debris: K=64 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 2.557 s (device 2.557 s), max 128.59 ms
+  footprint: mean (31206.3, 883.6), 95% ellipse 8009 x 898 m at -3.5 deg (22.589 km^2), intact 0.0% | arrival in 71.58 s (sd 13.16, 46.73..167.46)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6594%, P(any debris) 0.9980
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2102%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0250%, P(any debris) 0.9850
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.313 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.040 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 26.55 ms, p50 0.76, p99 257.88, max 258.49 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.3 m | impact (34876.0, 662.7) err 61.3 m, spread 589.8 m (true impact 34921, 705)
+  debris: K=128 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 5.057 s (device 5.057 s), max 253.94 ms
+  footprint: mean (31227.4, 882.2), 95% ellipse 8006 x 920 m at -3.4 deg (23.133 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.33..180.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8129%, P(any debris) 0.9995
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9715%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9395%, P(any debris) 0.9980
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 10.292 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.033 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 51.45 ms, p50 0.72, p99 507.92, max 508.83 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.4 m | impact (34859.6, 667.7) err 71.4 m, spread 601.5 m (true impact 34921, 705)
+  debris: K=256 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 10.051 s (device 10.051 s), max 504.48 ms
+  footprint: mean (31214.0, 886.9), 95% ellipse 7996 x 909 m at -3.4 deg (22.846 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.84..180.86)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6656%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1346%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9760%, P(any debris) 1.0000
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.329 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.036 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.64 ms, p50 0.73, p99 8.82, max 9.02 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.5 m | impact (34863.4, 667.1) err 68.5 m, spread 579.7 m (true impact 34921, 705)
+  debris: K=1 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.082 s (device 0.082 s), max 4.65 ms
+  footprint: mean (31188.9, 895.7), 95% ellipse 8063 x 890 m at -3.6 deg (22.533 km^2), intact 0.0% | arrival in 71.59 s (sd 13.26, 49.09..134.85)
+  zone 0 (35000, 700, r 1000 m): fragments 16.3500%, P(any debris) 0.1635
+  zone 1 (30000, 1000, r 2000 m): fragments 35.4000%, P(any debris) 0.3540
+  zone 2 (25000, 0, r 2000 m): fragments 6.5000%, P(any debris) 0.0650
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.574 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.033 (50 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.86 ms, p50 0.72, p99 20.91, max 21.17 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.1 m | impact (34894.2, 663.9) err 48.7 m, spread 587.9 m (true impact 34921, 705)
+  debris: K=32 x M=500 fragments, break-up at alt 20000 | 20 evaluations, 0.332 s (device 0.332 s), max 16.85 ms
+  footprint: mean (31231.8, 896.0), 95% ellipse 7989 x 900 m at -3.5 deg (22.595 km^2), intact 0.0% | arrival in 71.51 s (sd 13.15, 48.29..144.32)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7750%, P(any debris) 0.9880
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2938%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9062%, P(any debris) 0.8800
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.911 s (setup 0.000 s, not included) | predict 0.086 | weight 0.061 | resample 0.038 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 4.55 ms, p50 0.76, p99 37.49, max 37.96 ms, 100.0% within 100 ms
+  pos RMSE 39.9 m, final 26.5 m | impact (34873.6, 663.0) err 62.9 m, spread 589.0 m (true impact 34921, 705)
+  debris: K=32 x M=1000 fragments, break-up at alt 20000 | 20 evaluations, 0.661 s (device 0.661 s), max 33.39 ms
+  footprint: mean (31214.9, 877.2), 95% ellipse 8024 x 896 m at -3.4 deg (22.583 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.55..162.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6875%, P(any debris) 0.9880
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9313%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1656%, P(any debris) 0.8930
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.564 s (setup 0.000 s, not included) | predict 0.090 | weight 0.062 | resample 0.038 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.81 ms, p50 0.75, p99 70.22, max 70.57 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.4 m | impact (34878.8, 667.9) err 55.8 m, spread 608.3 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.311 s (device 1.311 s), max 66.17 ms
+  footprint: mean (31226.4, 887.7), 95% ellipse 8001 x 900 m at -3.4 deg (22.617 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.06..167.47)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7984%, P(any debris) 0.9870
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1828%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1422%, P(any debris) 0.8940
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 2.835 s (setup 0.000 s, not included) | predict 0.083 | weight 0.060 | resample 0.033 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 14.16 ms, p50 0.72, p99 134.58, max 135.09 ms, 90.0% within 100 ms
+  pos RMSE 39.8 m, final 26.1 m | impact (34841.7, 668.9) err 86.8 m, spread 588.0 m (true impact 34921, 705)
+  debris: K=32 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 2.594 s (device 2.594 s), max 130.78 ms
+  footprint: mean (31188.3, 889.9), 95% ellipse 8009 x 904 m at -3.4 deg (22.755 km^2), intact 0.0% | arrival in 71.57 s (sd 13.17, 46.22..167.47)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5078%, P(any debris) 0.9805
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2617%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0914%, P(any debris) 0.8865
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.419 s (setup 0.000 s, not included) | predict 0.090 | weight 0.061 | resample 0.038 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 27.09 ms, p50 0.75, p99 263.96, max 264.57 ms, 90.0% within 100 ms
+  pos RMSE 39.7 m, final 26.5 m | impact (34865.5, 660.8) err 70.5 m, spread 600.1 m (true impact 34921, 705)
+  debris: K=32 x M=8000 fragments, break-up at alt 20000 | 20 evaluations, 5.166 s (device 5.166 s), max 260.19 ms
+  footprint: mean (31211.8, 881.1), 95% ellipse 8013 x 913 m at -3.4 deg (22.973 km^2), intact 0.0% | arrival in 71.54 s (sd 13.16, 46.18..181.38)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7086%, P(any debris) 0.9812
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1043%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0770%, P(any debris) 0.8878
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 10.559 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.034 (51 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 52.79 ms, p50 0.72, p99 522.98, max 523.94 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.3 m | impact (34823.1, 666.9) err 104.7 m, spread 598.4 m (true impact 34921, 705)
+  debris: K=32 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 10.316 s (device 10.316 s), max 519.64 ms
+  footprint: mean (31206.8, 884.6), 95% ellipse 7996 x 907 m at -3.4 deg (22.794 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.12..180.83)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6441%, P(any debris) 0.9809
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3051%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9818%, P(any debris) 0.8866
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.424 s (setup 0.000 s, not included) | predict 0.085 | weight 0.061 | resample 0.036 (50 x) | impact 0.064 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.11 ms, p50 0.74, p99 13.33, max 13.54 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.2 m | impact (34864.5, 673.1) err 64.5 m, spread 579.5 m (true impact 34921, 705)
+  debris: K=32 x M=250 fragments, break-up at alt 20000 | 20 evaluations, 0.176 s (device 0.176 s), max 9.05 ms
+  footprint: mean (31226.3, 879.4), 95% ellipse 8008 x 913 m at -3.4 deg (22.963 km^2), intact 0.0% | arrival in 71.51 s (sd 13.18, 48.58..142.31)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9500%, P(any debris) 0.9960
+  zone 1 (30000, 1000, r 2000 m): fragments 35.5500%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0125%, P(any debris) 0.9000
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.114 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.034 (50 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 5.56 ms, p50 0.72, p99 48.08, max 48.30 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.4 m | impact (34868.3, 664.4) err 66.1 m, spread 590.8 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 10000 | 20 evaluations, 0.871 s (device 0.871 s), max 43.97 ms
+  footprint: mean (33087.4, 771.7), 95% ellipse 4276 x 743 m at -3.2 deg (9.980 km^2), intact 0.0% | arrival in 66.20 s (sd 8.91, 50.10..130.92)
+  zone 0 (35000, 700, r 1000 m): fragments 31.8469%, P(any debris) 0.9875
+  zone 1 (30000, 1000, r 2000 m): fragments 21.5125%, P(any debris) 0.9960
+  zone 2 (25000, 0, r 2000 m): fragments 0.2500%, P(any debris) 0.0780
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.857 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.033 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 9.27 ms, p50 0.72, p99 85.37, max 85.81 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.6 m | impact (34879.0, 659.0) err 61.9 m, spread 605.6 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 30000 | 20 evaluations, 1.615 s (device 1.615 s), max 81.49 ms
+  footprint: mean (30329.3, 933.2), 95% ellipse 9898 x 1176 m at -3.4 deg (36.568 km^2), intact 0.0% | arrival in 73.41 s (sd 14.64, 45.64..182.19)
+  zone 0 (35000, 700, r 1000 m): fragments 12.4297%, P(any debris) 0.9745
+  zone 1 (30000, 1000, r 2000 m): fragments 33.9672%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 9.7984%, P(any debris) 0.9495
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 2.141 s (setup 0.000 s, not included) | predict 0.091 | weight 0.060 | resample 0.038 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 10.70 ms, p50 0.76, p99 99.07, max 99.49 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.4 m | impact (34858.8, 676.1) err 68.3 m, spread 585.8 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 40000 | 20 evaluations, 1.888 s (device 1.888 s), max 95.12 ms
+  footprint: mean (29928.8, 972.6), 95% ellipse 10836 x 1523 m at -3.4 deg (51.852 km^2), intact 0.0% | arrival in 73.98 s (sd 15.14, 45.60..187.18)
+  zone 0 (35000, 700, r 1000 m): fragments 9.7000%, P(any debris) 0.9505
+  zone 1 (30000, 1000, r 2000 m): fragments 32.2016%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 10.1906%, P(any debris) 0.9615
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.934 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.037 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 9.66 ms, p50 0.76, p99 88.66, max 88.86 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.7 m | impact (34877.9, 664.2) err 58.9 m, spread 584.0 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at q 50000 | 20 evaluations, 1.680 s (device 1.680 s), max 84.48 ms
+  footprint: mean (30206.4, 945.7), 95% ellipse 10163 x 1246 m at -3.4 deg (39.786 km^2), intact 0.0% | arrival in 73.61 s (sd 14.82, 45.77..183.86)
+  zone 0 (35000, 700, r 1000 m): fragments 11.6734%, P(any debris) 0.9775
+  zone 1 (30000, 1000, r 2000 m): fragments 33.5000%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 10.0234%, P(any debris) 0.9520
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.600 s (setup 0.000 s, not included) | predict 0.083 | weight 0.060 | resample 0.032 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.99 ms, p50 0.72, p99 72.65, max 72.77 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34877.2, 658.4) err 63.6 m, spread 582.0 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at q 200000 | 20 evaluations, 1.361 s (device 1.361 s), max 68.50 ms
+  footprint: mean (31045.0, 889.4), 95% ellipse 8364 x 937 m at -3.4 deg (24.613 km^2), intact 0.0% | arrival in 71.98 s (sd 13.46, 47.00..171.07)
+  zone 0 (35000, 700, r 1000 m): fragments 15.8406%, P(any debris) 0.9840
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0281%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.7656%, P(any debris) 0.9065
+-- repeat 2 --
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.247 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.037 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.23 ms, p50 0.72, p99 4.36, max 4.68 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.3 m | impact (34871.1, 660.0) err 66.8 m, spread 598.4 m (true impact 34921, 705)
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 11.794 s (setup 0.000 s, not included) | predict 0.628 | weight 0.406 | resample 0.213 (50 x) | impact 0.480 | h2d 0.0000 | d2h 0.0000
+  cycle mean 58.95 ms, p50 5.18, p99 539.18, max 542.41 ms, 90.0% within 100 ms
+  pos RMSE 39.3 m, final 26.3 m | impact (34880.2, 667.7) err 54.9 m, spread 593.8 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 10.061 s (device 10.061 s), max 509.34 ms
+  footprint: mean (31227.6, 887.5), 95% ellipse 7995 x 905 m at -3.4 deg (22.724 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.58..167.76)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8094%, P(any debris) 0.9850
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9875%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9562%, P(any debris) 0.8880
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.940 s (setup 0.000 s, not included) | predict 0.316 | weight 0.206 | resample 0.111 (51 x) | impact 0.241 | h2d 0.0000 | d2h 0.0000
+  cycle mean 29.68 ms, p50 2.61, p99 270.93, max 271.66 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34847.3, 659.1) err 86.4 m, spread 596.0 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 5.063 s (device 5.063 s), max 255.00 ms
+  footprint: mean (31196.2, 879.2), 95% ellipse 7994 x 911 m at -3.4 deg (22.885 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.37..167.89)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4734%, P(any debris) 0.9860
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2172%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0375%, P(any debris) 0.8900
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 3.032 s (setup 0.000 s, not included) | predict 0.164 | weight 0.108 | resample 0.066 (50 x) | impact 0.124 | h2d 0.0000 | d2h 0.0000
+  cycle mean 15.15 ms, p50 1.36, p99 137.45, max 137.84 ms, 90.0% within 100 ms
+  pos RMSE 39.4 m, final 26.0 m | impact (34871.1, 668.5) err 61.5 m, spread 595.8 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 2.568 s (device 2.568 s), max 129.26 ms
+  footprint: mean (31218.8, 888.3), 95% ellipse 7995 x 905 m at -3.4 deg (22.721 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.46..167.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7609%, P(any debris) 0.9840
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1891%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0047%, P(any debris) 0.8825
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.551 s (setup 0.000 s, not included) | predict 0.083 | weight 0.060 | resample 0.033 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.75 ms, p50 0.72, p99 70.18, max 70.20 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.3 m | impact (34871.4, 657.2) err 68.5 m, spread 615.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.311 s (device 1.311 s), max 66.05 ms
+  footprint: mean (31219.3, 877.3), 95% ellipse 8001 x 901 m at -3.4 deg (22.643 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.24..167.88)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7141%, P(any debris) 0.9840
+  zone 1 (30000, 1000, r 2000 m): fragments 35.4156%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0516%, P(any debris) 0.8905
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 46.893 s (setup 0.000 s, not included) | predict 2.487 | weight 1.607 | resample 0.853 (51 x) | impact 1.871 | h2d 0.0000 | d2h 0.0000
+  cycle mean 234.38 ms, p50 20.53, p99 2142.83, max 2145.43 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34856.9, 656.9) err 79.7 m, spread 612.8 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 40.058 s (device 40.058 s), max 2017.39 ms
+  footprint: mean (31205.6, 877.0), 95% ellipse 8005 x 907 m at -3.4 deg (22.809 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.34..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5781%, P(any debris) 0.9850
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2719%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1625%, P(any debris) 0.8885
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 23.510 s (setup 0.000 s, not included) | predict 1.250 | weight 0.809 | resample 0.422 (50 x) | impact 0.959 | h2d 0.0000 | d2h 0.0000
+  cycle mean 117.50 ms, p50 10.31, p99 1072.44, max 1075.26 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34834.5, 654.8) err 99.6 m, spread 593.2 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 20.061 s (device 20.061 s), max 1009.84 ms
+  footprint: mean (31184.0, 874.9), 95% ellipse 7987 x 910 m at -3.4 deg (22.825 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.36..167.53)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4031%, P(any debris) 0.9830
+  zone 1 (30000, 1000, r 2000 m): fragments 35.4781%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1156%, P(any debris) 0.8965
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.446 s (setup 0.000 s, not included) | predict 0.084 | weight 0.062 | resample 0.034 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.22 ms, p50 0.74, p99 14.78, max 14.96 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.6 m | impact (34848.0, 662.5) err 84.1 m, spread 611.8 m (true impact 34921, 705)
+  debris: K=4 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.202 s (device 0.202 s), max 10.65 ms
+  footprint: mean (31209.6, 881.6), 95% ellipse 8039 x 908 m at -3.4 deg (22.921 km^2), intact 0.0% | arrival in 71.50 s (sd 13.18, 48.80..142.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9875%, P(any debris) 0.5155
+  zone 1 (30000, 1000, r 2000 m): fragments 34.6625%, P(any debris) 0.8125
+  zone 2 (25000, 0, r 2000 m): fragments 6.9250%, P(any debris) 0.2545
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.617 s (setup 0.000 s, not included) | predict 0.089 | weight 0.060 | resample 0.039 (50 x) | impact 0.064 | h2d 0.0000 | d2h 0.0000
+  cycle mean 3.07 ms, p50 0.77, p99 22.93, max 23.14 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.3 m | impact (34864.9, 665.3) err 68.3 m, spread 577.9 m (true impact 34921, 705)
+  debris: K=8 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.363 s (device 0.363 s), max 18.76 ms
+  footprint: mean (31228.6, 882.8), 95% ellipse 7997 x 902 m at -3.5 deg (22.651 km^2), intact 0.0% | arrival in 71.51 s (sd 13.14, 48.04..144.32)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7563%, P(any debris) 0.7390
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0375%, P(any debris) 0.9730
+  zone 2 (25000, 0, r 2000 m): fragments 7.0000%, P(any debris) 0.4450
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.920 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.034 (51 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 4.59 ms, p50 0.72, p99 38.27, max 38.63 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.5 m | impact (34825.9, 667.5) err 101.9 m, spread 602.8 m (true impact 34921, 705)
+  debris: K=16 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.678 s (device 0.678 s), max 34.21 ms
+  footprint: mean (31163.5, 887.1), 95% ellipse 8006 x 893 m at -3.4 deg (22.458 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 47.38..162.69)
+  zone 0 (35000, 700, r 1000 m): fragments 16.2031%, P(any debris) 0.9115
+  zone 1 (30000, 1000, r 2000 m): fragments 35.4688%, P(any debris) 0.9995
+  zone 2 (25000, 0, r 2000 m): fragments 7.2281%, P(any debris) 0.6985
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.566 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.038 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.82 ms, p50 0.76, p99 70.34, max 70.51 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.1 m | impact (34892.6, 666.1) err 47.8 m, spread 565.6 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.312 s (device 1.312 s), max 66.14 ms
+  footprint: mean (31239.0, 886.0), 95% ellipse 7978 x 888 m at -3.4 deg (22.248 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.12..167.64)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9203%, P(any debris) 0.9905
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9344%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9500%, P(any debris) 0.8930
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 2.811 s (setup 0.000 s, not included) | predict 0.090 | weight 0.061 | resample 0.038 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 14.05 ms, p50 0.76, p99 132.58, max 133.26 ms, 90.0% within 100 ms
+  pos RMSE 39.7 m, final 26.4 m | impact (34886.3, 671.8) err 47.7 m, spread 587.5 m (true impact 34921, 705)
+  debris: K=64 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 2.557 s (device 2.557 s), max 128.49 ms
+  footprint: mean (31227.9, 891.5), 95% ellipse 8016 x 908 m at -3.4 deg (22.865 km^2), intact 0.0% | arrival in 71.59 s (sd 13.16, 46.13..167.61)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9898%, P(any debris) 0.9980
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0469%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9617%, P(any debris) 0.9785
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.296 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.033 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 26.47 ms, p50 0.72, p99 257.43, max 258.13 ms, 90.0% within 100 ms
+  pos RMSE 39.8 m, final 26.5 m | impact (34888.3, 660.6) err 54.7 m, spread 574.3 m (true impact 34921, 705)
+  debris: K=128 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 5.055 s (device 5.055 s), max 253.59 ms
+  footprint: mean (31239.2, 880.1), 95% ellipse 8006 x 886 m at -3.4 deg (22.285 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.49..180.79)
+  zone 0 (35000, 700, r 1000 m): fragments 17.0949%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9043%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9430%, P(any debris) 0.9990
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 10.306 s (setup 0.000 s, not included) | predict 0.088 | weight 0.061 | resample 0.037 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 51.52 ms, p50 0.75, p99 508.08, max 509.17 ms, 90.0% within 100 ms
+  pos RMSE 39.7 m, final 26.9 m | impact (34870.1, 666.7) err 63.4 m, spread 575.1 m (true impact 34921, 705)
+  debris: K=256 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 10.056 s (device 10.056 s), max 504.93 ms
+  footprint: mean (31223.9, 885.9), 95% ellipse 7989 x 902 m at -3.4 deg (22.641 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.59..181.27)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8287%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1398%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9574%, P(any debris) 1.0000
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.322 s (setup 0.000 s, not included) | predict 0.082 | weight 0.060 | resample 0.033 (51 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.60 ms, p50 0.72, p99 8.68, max 8.93 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.4 m | impact (34852.7, 663.0) err 79.7 m, spread 594.7 m (true impact 34921, 705)
+  debris: K=1 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.082 s (device 0.082 s), max 4.61 ms
+  footprint: mean (31178.6, 891.9), 95% ellipse 8050 x 921 m at -3.5 deg (23.285 km^2), intact 0.0% | arrival in 71.59 s (sd 13.27, 49.40..134.85)
+  zone 0 (35000, 700, r 1000 m): fragments 16.3500%, P(any debris) 0.1635
+  zone 1 (30000, 1000, r 2000 m): fragments 36.0500%, P(any debris) 0.3605
+  zone 2 (25000, 0, r 2000 m): fragments 6.8500%, P(any debris) 0.0685
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.371 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.037 (51 x) | impact 0.064 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.85 ms, p50 0.73, p99 10.94, max 11.13 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.0 m | impact (34841.7, 664.2) err 88.8 m, spread 593.6 m (true impact 34921, 705)
+  debris: K=2 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.124 s (device 0.124 s), max 6.75 ms
+  footprint: mean (31145.3, 893.4), 95% ellipse 8191 x 924 m at -3.5 deg (23.779 km^2), intact 0.0% | arrival in 71.72 s (sd 13.42, 49.04..142.10)
+  zone 0 (35000, 700, r 1000 m): fragments 15.9250%, P(any debris) 0.2885
+  zone 1 (30000, 1000, r 2000 m): fragments 34.2250%, P(any debris) 0.5640
+  zone 2 (25000, 0, r 2000 m): fragments 7.2500%, P(any debris) 0.1425
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.901 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.033 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 4.50 ms, p50 0.72, p99 37.30, max 37.72 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34870.2, 666.0) err 63.7 m, spread 558.8 m (true impact 34921, 705)
+  debris: K=32 x M=1000 fragments, break-up at alt 20000 | 20 evaluations, 0.660 s (device 0.660 s), max 33.27 ms
+  footprint: mean (31198.2, 885.3), 95% ellipse 8004 x 878 m at -3.4 deg (22.066 km^2), intact 0.0% | arrival in 71.61 s (sd 13.16, 47.47..162.68)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7250%, P(any debris) 0.9930
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9281%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.2250%, P(any debris) 0.9010
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.552 s (setup 0.000 s, not included) | predict 0.083 | weight 0.060 | resample 0.033 (51 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.75 ms, p50 0.72, p99 70.21, max 70.52 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.8 m | impact (34848.1, 644.2) err 94.5 m, spread 597.0 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.312 s (device 1.312 s), max 66.19 ms
+  footprint: mean (31196.9, 864.8), 95% ellipse 7992 x 907 m at -3.4 deg (22.784 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.49..167.35)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5734%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 35.4797%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1469%, P(any debris) 0.8950
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 2.850 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.039 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 14.24 ms, p50 0.76, p99 134.86, max 135.23 ms, 90.0% within 100 ms
+  pos RMSE 39.7 m, final 26.6 m | impact (34866.5, 650.5) err 76.7 m, spread 577.1 m (true impact 34921, 705)
+  debris: K=32 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 2.596 s (device 2.596 s), max 130.86 ms
+  footprint: mean (31222.4, 873.3), 95% ellipse 8012 x 905 m at -3.4 deg (22.779 km^2), intact 0.0% | arrival in 71.58 s (sd 13.16, 46.75..167.60)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7391%, P(any debris) 0.9855
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0430%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0680%, P(any debris) 0.8868
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.420 s (setup 0.000 s, not included) | predict 0.087 | weight 0.062 | resample 0.038 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 27.09 ms, p50 0.76, p99 264.01, max 264.88 ms, 90.0% within 100 ms
+  pos RMSE 39.3 m, final 26.7 m | impact (34873.0, 658.8) err 66.3 m, spread 611.8 m (true impact 34921, 705)
+  debris: K=32 x M=8000 fragments, break-up at alt 20000 | 20 evaluations, 5.169 s (device 5.169 s), max 260.50 ms
+  footprint: mean (31221.5, 873.6), 95% ellipse 8012 x 907 m at -3.4 deg (22.837 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.13..181.21)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8320%, P(any debris) 0.9840
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9641%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0129%, P(any debris) 0.8894
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 10.555 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.032 (50 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 52.77 ms, p50 0.72, p99 522.64, max 524.14 ms, 90.0% within 100 ms
+  pos RMSE 39.7 m, final 26.6 m | impact (34825.5, 672.9) err 100.4 m, spread 593.6 m (true impact 34921, 705)
+  debris: K=32 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 10.314 s (device 10.314 s), max 519.83 ms
+  footprint: mean (31193.9, 880.6), 95% ellipse 7993 x 907 m at -3.4 deg (22.764 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.51..180.89)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4736%, P(any debris) 0.9807
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3502%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0680%, P(any debris) 0.8918
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.415 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.032 (50 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.07 ms, p50 0.72, p99 13.19, max 13.37 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.6 m | impact (34884.1, 663.2) err 55.4 m, spread 587.9 m (true impact 34921, 705)
+  debris: K=32 x M=250 fragments, break-up at alt 20000 | 20 evaluations, 0.175 s (device 0.175 s), max 9.00 ms
+  footprint: mean (31264.7, 883.7), 95% ellipse 8004 x 910 m at -3.4 deg (22.893 km^2), intact 0.0% | arrival in 71.52 s (sd 13.18, 48.72..142.32)
+  zone 0 (35000, 700, r 1000 m): fragments 17.1375%, P(any debris) 0.9920
+  zone 1 (30000, 1000, r 2000 m): fragments 34.4250%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.2750%, P(any debris) 0.9000
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.587 s (setup 0.000 s, not included) | predict 0.088 | weight 0.061 | resample 0.038 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.93 ms, p50 0.76, p99 21.21, max 21.49 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.7 m | impact (34894.2, 654.0) err 57.2 m, spread 589.2 m (true impact 34921, 705)
+  debris: K=32 x M=500 fragments, break-up at alt 20000 | 20 evaluations, 0.335 s (device 0.335 s), max 17.01 ms
+  footprint: mean (31252.5, 859.4), 95% ellipse 8010 x 915 m at -3.4 deg (23.024 km^2), intact 0.0% | arrival in 71.52 s (sd 13.14, 47.88..144.55)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6625%, P(any debris) 0.9780
+  zone 1 (30000, 1000, r 2000 m): fragments 34.3687%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1437%, P(any debris) 0.9000
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.129 s (setup 0.000 s, not included) | predict 0.092 | weight 0.061 | resample 0.039 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 5.63 ms, p50 0.77, p99 48.05, max 48.50 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.6 m | impact (34864.7, 652.2) err 76.8 m, spread 598.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 10000 | 20 evaluations, 0.871 s (device 0.871 s), max 44.10 ms
+  footprint: mean (33083.8, 759.7), 95% ellipse 4273 x 770 m at -3.5 deg (10.341 km^2), intact 0.0% | arrival in 66.20 s (sd 8.92, 50.31..131.01)
+  zone 0 (35000, 700, r 1000 m): fragments 31.2672%, P(any debris) 0.9820
+  zone 1 (30000, 1000, r 2000 m): fragments 21.5625%, P(any debris) 0.9975
+  zone 2 (25000, 0, r 2000 m): fragments 0.2188%, P(any debris) 0.0685
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.857 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.033 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 9.28 ms, p50 0.72, p99 85.60, max 85.76 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.1 m | impact (34902.7, 675.1) err 34.7 m, spread 609.5 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 30000 | 20 evaluations, 1.616 s (device 1.616 s), max 81.44 ms
+  footprint: mean (30351.3, 948.6), 95% ellipse 9904 x 1184 m at -3.4 deg (36.851 km^2), intact 0.0% | arrival in 73.42 s (sd 14.64, 45.92..182.43)
+  zone 0 (35000, 700, r 1000 m): fragments 12.6141%, P(any debris) 0.9790
+  zone 1 (30000, 1000, r 2000 m): fragments 33.7313%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 9.6219%, P(any debris) 0.9525
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 2.144 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.041 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 10.71 ms, p50 0.76, p99 99.10, max 99.48 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.7 m | impact (34857.6, 666.5) err 73.8 m, spread 600.5 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 40000 | 20 evaluations, 1.888 s (device 1.888 s), max 95.10 ms
+  footprint: mean (29927.3, 963.4), 95% ellipse 10828 x 1521 m at -3.4 deg (51.731 km^2), intact 0.0% | arrival in 73.98 s (sd 15.14, 45.54..187.11)
+  zone 0 (35000, 700, r 1000 m): fragments 9.9547%, P(any debris) 0.9610
+  zone 1 (30000, 1000, r 2000 m): fragments 32.2891%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 10.3063%, P(any debris) 0.9620
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.921 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.033 (50 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 9.60 ms, p50 0.72, p99 88.70, max 88.96 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.6 m | impact (34899.0, 654.7) err 54.6 m, spread 584.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at q 50000 | 20 evaluations, 1.681 s (device 1.681 s), max 84.64 ms
+  footprint: mean (30226.2, 936.5), 95% ellipse 10173 x 1238 m at -3.4 deg (39.562 km^2), intact 0.0% | arrival in 73.62 s (sd 14.82, 45.86..183.70)
+  zone 0 (35000, 700, r 1000 m): fragments 11.8953%, P(any debris) 0.9715
+  zone 1 (30000, 1000, r 2000 m): fragments 33.3984%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 10.0828%, P(any debris) 0.9585
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.615 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.038 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 8.06 ms, p50 0.76, p99 72.65, max 72.90 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.1 m | impact (34895.9, 660.3) err 50.9 m, spread 581.4 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at q 200000 | 20 evaluations, 1.360 s (device 1.360 s), max 68.41 ms
+  footprint: mean (31062.7, 891.2), 95% ellipse 8368 x 932 m at -3.4 deg (24.494 km^2), intact 0.0% | arrival in 71.99 s (sd 13.46, 47.12..170.72)
+  zone 0 (35000, 700, r 1000 m): fragments 15.9906%, P(any debris) 0.9860
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9469%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.6953%, P(any debris) 0.9185
+-- repeat 3 --
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.239 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.031 (49 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.18 ms, p50 0.72, p99 4.29, max 4.55 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.4 m | impact (34874.0, 673.0) err 56.5 m, spread 568.6 m (true impact 34921, 705)
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.942 s (setup 0.000 s, not included) | predict 0.316 | weight 0.206 | resample 0.111 (51 x) | impact 0.242 | h2d 0.0000 | d2h 0.0000
+  cycle mean 29.69 ms, p50 2.61, p99 271.18, max 273.24 ms, 90.0% within 100 ms
+  pos RMSE 39.4 m, final 26.7 m | impact (34869.6, 658.3) err 69.0 m, spread 610.4 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 5.065 s (device 5.065 s), max 256.35 ms
+  footprint: mean (31217.1, 878.5), 95% ellipse 7998 x 892 m at -3.4 deg (22.425 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.28..167.31)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7641%, P(any debris) 0.9815
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3891%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1000%, P(any debris) 0.8960
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 3.023 s (setup 0.000 s, not included) | predict 0.161 | weight 0.108 | resample 0.058 (51 x) | impact 0.123 | h2d 0.0000 | d2h 0.0000
+  cycle mean 15.10 ms, p50 1.34, p99 137.53, max 137.85 ms, 90.0% within 100 ms
+  pos RMSE 39.5 m, final 26.4 m | impact (34818.0, 679.5) err 105.8 m, spread 599.7 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 2.571 s (device 2.571 s), max 129.29 ms
+  footprint: mean (31168.7, 898.8), 95% ellipse 7995 x 922 m at -3.4 deg (23.145 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 47.33..167.27)
+  zone 0 (35000, 700, r 1000 m): fragments 16.2594%, P(any debris) 0.9845
+  zone 1 (30000, 1000, r 2000 m): fragments 35.5531%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1641%, P(any debris) 0.8965
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.551 s (setup 0.000 s, not included) | predict 0.083 | weight 0.060 | resample 0.033 (50 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.75 ms, p50 0.72, p99 70.12, max 70.22 ms, 100.0% within 100 ms
+  pos RMSE 39.1 m, final 26.8 m | impact (34868.2, 661.2) err 68.2 m, spread 605.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.311 s (device 1.311 s), max 66.07 ms
+  footprint: mean (31216.2, 881.2), 95% ellipse 8001 x 909 m at -3.4 deg (22.845 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.34..167.53)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6625%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2344%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1406%, P(any debris) 0.8945
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 46.905 s (setup 0.000 s, not included) | predict 2.489 | weight 1.612 | resample 0.852 (51 x) | impact 1.870 | h2d 0.0000 | d2h 0.0000
+  cycle mean 234.44 ms, p50 20.54, p99 2141.84, max 2146.42 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34856.9, 656.9) err 79.7 m, spread 612.8 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 40.064 s (device 40.064 s), max 2018.49 ms
+  footprint: mean (31205.6, 877.0), 95% ellipse 8005 x 907 m at -3.4 deg (22.809 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.34..167.99)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5781%, P(any debris) 0.9850
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2719%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1625%, P(any debris) 0.8885
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 23.503 s (setup 0.000 s, not included) | predict 1.250 | weight 0.808 | resample 0.422 (50 x) | impact 0.958 | h2d 0.0000 | d2h 0.0000
+  cycle mean 117.47 ms, p50 10.31, p99 1069.89, max 1075.13 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34834.5, 654.8) err 99.6 m, spread 593.2 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 20.055 s (device 20.055 s), max 1009.81 ms
+  footprint: mean (31184.0, 874.9), 95% ellipse 7987 x 910 m at -3.4 deg (22.825 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 47.36..167.53)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4031%, P(any debris) 0.9830
+  zone 1 (30000, 1000, r 2000 m): fragments 35.4781%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1156%, P(any debris) 0.8965
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 11.806 s (setup 0.000 s, not included) | predict 0.628 | weight 0.406 | resample 0.218 (51 x) | impact 0.480 | h2d 0.0000 | d2h 0.0000
+  cycle mean 59.01 ms, p50 5.18, p99 538.84, max 541.12 ms, 90.0% within 100 ms
+  pos RMSE 39.2 m, final 26.3 m | impact (34857.4, 656.5) err 79.5 m, spread 605.2 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 10.069 s (device 10.069 s), max 508.33 ms
+  footprint: mean (31205.9, 876.7), 95% ellipse 7993 x 905 m at -3.4 deg (22.720 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.23..167.43)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4797%, P(any debris) 0.9815
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2656%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1562%, P(any debris) 0.8940
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.618 s (setup 0.000 s, not included) | predict 0.089 | weight 0.061 | resample 0.040 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 3.08 ms, p50 0.77, p99 22.95, max 23.06 ms, 100.0% within 100 ms
+  pos RMSE 39.3 m, final 26.3 m | impact (34855.9, 666.9) err 75.1 m, spread 581.9 m (true impact 34921, 705)
+  debris: K=8 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.363 s (device 0.363 s), max 18.59 ms
+  footprint: mean (31219.6, 884.3), 95% ellipse 7988 x 901 m at -3.5 deg (22.618 km^2), intact 0.0% | arrival in 71.50 s (sd 13.15, 48.27..144.25)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5125%, P(any debris) 0.7340
+  zone 1 (30000, 1000, r 2000 m): fragments 34.8375%, P(any debris) 0.9685
+  zone 2 (25000, 0, r 2000 m): fragments 6.9125%, P(any debris) 0.4435
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.919 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.032 (50 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 4.59 ms, p50 0.72, p99 38.52, max 38.61 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.7 m | impact (34877.1, 658.5) err 63.6 m, spread 596.5 m (true impact 34921, 705)
+  debris: K=16 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.679 s (device 0.679 s), max 34.38 ms
+  footprint: mean (31211.7, 878.5), 95% ellipse 8011 x 893 m at -3.5 deg (22.477 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.64..162.44)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6781%, P(any debris) 0.9180
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9094%, P(any debris) 0.9970
+  zone 2 (25000, 0, r 2000 m): fragments 7.0625%, P(any debris) 0.6940
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.565 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.038 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.82 ms, p50 0.76, p99 70.21, max 70.53 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.5 m | impact (34868.8, 656.4) err 70.9 m, spread 593.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.311 s (device 1.311 s), max 66.13 ms
+  footprint: mean (31216.7, 876.7), 95% ellipse 7989 x 909 m at -3.4 deg (22.821 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.48..168.00)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5969%, P(any debris) 0.9850
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1141%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1188%, P(any debris) 0.8865
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 2.815 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.040 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 14.06 ms, p50 0.76, p99 132.48, max 133.04 ms, 90.0% within 100 ms
+  pos RMSE 39.6 m, final 26.5 m | impact (34831.1, 672.3) err 95.3 m, spread 595.6 m (true impact 34921, 705)
+  debris: K=64 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 2.557 s (device 2.557 s), max 128.59 ms
+  footprint: mean (31175.7, 891.9), 95% ellipse 8007 x 896 m at -3.4 deg (22.530 km^2), intact 0.0% | arrival in 71.56 s (sd 13.16, 46.57..167.51)
+  zone 0 (35000, 700, r 1000 m): fragments 16.3648%, P(any debris) 0.9970
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3961%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1703%, P(any debris) 0.9860
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.297 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.032 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 26.48 ms, p50 0.72, p99 257.49, max 258.35 ms, 90.0% within 100 ms
+  pos RMSE 39.7 m, final 26.4 m | impact (34885.8, 643.1) err 70.9 m, spread 566.6 m (true impact 34921, 705)
+  debris: K=128 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 5.057 s (device 5.057 s), max 253.79 ms
+  footprint: mean (31236.7, 863.1), 95% ellipse 8000 x 905 m at -3.4 deg (22.757 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.27..181.70)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9215%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9742%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0027%, P(any debris) 0.9995
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 10.311 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.040 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 51.54 ms, p50 0.76, p99 508.02, max 508.94 ms, 90.0% within 100 ms
+  pos RMSE 39.7 m, final 26.5 m | impact (34888.8, 661.9) err 53.4 m, spread 591.3 m (true impact 34921, 705)
+  debris: K=256 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 10.055 s (device 10.055 s), max 504.77 ms
+  footprint: mean (31241.6, 881.3), 95% ellipse 7994 x 906 m at -3.4 deg (22.747 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.46..181.43)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9289%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0172%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9400%, P(any debris) 1.0000
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.323 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.032 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.61 ms, p50 0.72, p99 8.69, max 8.93 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 25.8 m | impact (34858.1, 664.4) err 74.5 m, spread 586.7 m (true impact 34921, 705)
+  debris: K=1 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.082 s (device 0.082 s), max 4.60 ms
+  footprint: mean (31184.4, 893.2), 95% ellipse 8087 x 917 m at -3.5 deg (23.286 km^2), intact 0.0% | arrival in 71.59 s (sd 13.26, 48.93..135.00)
+  zone 0 (35000, 700, r 1000 m): fragments 15.4000%, P(any debris) 0.1540
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0500%, P(any debris) 0.3505
+  zone 2 (25000, 0, r 2000 m): fragments 6.8500%, P(any debris) 0.0685
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.372 s (setup 0.000 s, not included) | predict 0.085 | weight 0.061 | resample 0.037 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.85 ms, p50 0.73, p99 10.95, max 11.22 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34887.1, 658.7) err 57.1 m, spread 608.4 m (true impact 34921, 705)
+  debris: K=2 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.124 s (device 0.124 s), max 6.82 ms
+  footprint: mean (31188.0, 888.4), 95% ellipse 8182 x 923 m at -3.4 deg (23.718 km^2), intact 0.0% | arrival in 71.74 s (sd 13.43, 48.98..141.44)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5250%, P(any debris) 0.3015
+  zone 1 (30000, 1000, r 2000 m): fragments 33.2250%, P(any debris) 0.5530
+  zone 2 (25000, 0, r 2000 m): fragments 7.2750%, P(any debris) 0.1415
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.445 s (setup 0.000 s, not included) | predict 0.084 | weight 0.062 | resample 0.034 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.22 ms, p50 0.74, p99 14.76, max 15.04 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.3 m | impact (34855.0, 661.4) err 78.7 m, spread 609.7 m (true impact 34921, 705)
+  debris: K=4 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 0.201 s (device 0.201 s), max 10.71 ms
+  footprint: mean (31216.2, 880.5), 95% ellipse 8032 x 938 m at -3.4 deg (23.669 km^2), intact 0.0% | arrival in 71.50 s (sd 13.18, 48.82..142.27)
+  zone 0 (35000, 700, r 1000 m): fragments 16.4500%, P(any debris) 0.5070
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7625%, P(any debris) 0.8185
+  zone 2 (25000, 0, r 2000 m): fragments 7.3375%, P(any debris) 0.2650
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.568 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.041 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.83 ms, p50 0.76, p99 70.05, max 70.40 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.2 m | impact (34856.6, 668.6) err 73.6 m, spread 588.8 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 20000 | 20 evaluations, 1.310 s (device 1.310 s), max 66.04 ms
+  footprint: mean (31205.1, 888.4), 95% ellipse 7989 x 903 m at -3.4 deg (22.676 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.27..167.56)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5219%, P(any debris) 0.9835
+  zone 1 (30000, 1000, r 2000 m): fragments 35.3859%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0984%, P(any debris) 0.8895
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 2.836 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.033 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 14.17 ms, p50 0.72, p99 134.69, max 135.18 ms, 90.0% within 100 ms
+  pos RMSE 39.7 m, final 26.6 m | impact (34873.4, 662.9) err 63.2 m, spread 599.2 m (true impact 34921, 705)
+  debris: K=32 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 2.595 s (device 2.595 s), max 130.87 ms
+  footprint: mean (31210.0, 883.4), 95% ellipse 8018 x 915 m at -3.4 deg (23.039 km^2), intact 0.0% | arrival in 71.58 s (sd 13.16, 46.48..167.54)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6617%, P(any debris) 0.9840
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1664%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0453%, P(any debris) 0.8850
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.424 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.038 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 27.11 ms, p50 0.76, p99 264.10, max 264.77 ms, 90.0% within 100 ms
+  pos RMSE 39.2 m, final 26.6 m | impact (34851.5, 658.6) err 83.2 m, spread 586.0 m (true impact 34921, 705)
+  debris: K=32 x M=8000 fragments, break-up at alt 20000 | 20 evaluations, 5.169 s (device 5.169 s), max 260.38 ms
+  footprint: mean (31211.6, 878.8), 95% ellipse 8007 x 903 m at -3.4 deg (22.724 km^2), intact 0.0% | arrival in 71.54 s (sd 13.16, 46.23..181.33)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7687%, P(any debris) 0.9844
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1438%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0789%, P(any debris) 0.8898
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 10.556 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.033 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 52.77 ms, p50 0.72, p99 522.90, max 524.12 ms, 90.0% within 100 ms
+  pos RMSE 39.8 m, final 26.2 m | impact (34875.5, 661.8) err 62.3 m, spread 603.1 m (true impact 34921, 705)
+  debris: K=32 x M=16000 fragments, break-up at alt 20000 | 20 evaluations, 10.314 s (device 10.314 s), max 519.82 ms
+  footprint: mean (31234.0, 883.1), 95% ellipse 7995 x 920 m at -3.4 deg (23.097 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.04..181.20)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9012%, P(any debris) 0.9834
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0242%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9576%, P(any debris) 0.8842
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.415 s (setup 0.000 s, not included) | predict 0.083 | weight 0.060 | resample 0.032 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.06 ms, p50 0.72, p99 13.20, max 13.34 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.2 m | impact (34888.3, 662.3) err 53.5 m, spread 580.2 m (true impact 34921, 705)
+  debris: K=32 x M=250 fragments, break-up at alt 20000 | 20 evaluations, 0.175 s (device 0.175 s), max 9.00 ms
+  footprint: mean (31289.3, 892.7), 95% ellipse 8006 x 894 m at -3.4 deg (22.480 km^2), intact 0.0% | arrival in 71.54 s (sd 13.18, 48.67..142.25)
+  zone 0 (35000, 700, r 1000 m): fragments 17.7375%, P(any debris) 0.9920
+  zone 1 (30000, 1000, r 2000 m): fragments 34.0750%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.8750%, P(any debris) 0.8640
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.588 s (setup 0.000 s, not included) | predict 0.088 | weight 0.061 | resample 0.039 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.93 ms, p50 0.76, p99 21.24, max 21.50 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.8 m | impact (34864.1, 656.6) err 74.3 m, spread 611.2 m (true impact 34921, 705)
+  debris: K=32 x M=500 fragments, break-up at alt 20000 | 20 evaluations, 0.335 s (device 0.335 s), max 17.05 ms
+  footprint: mean (31248.2, 890.2), 95% ellipse 8009 x 902 m at -3.4 deg (22.690 km^2), intact 0.0% | arrival in 71.52 s (sd 13.15, 47.87..144.03)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6937%, P(any debris) 0.9820
+  zone 1 (30000, 1000, r 2000 m): fragments 34.7188%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9688%, P(any debris) 0.8940
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.902 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.033 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 4.50 ms, p50 0.72, p99 37.29, max 37.69 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 27.0 m | impact (34889.9, 656.0) err 57.7 m, spread 579.3 m (true impact 34921, 705)
+  debris: K=32 x M=1000 fragments, break-up at alt 20000 | 20 evaluations, 0.659 s (device 0.659 s), max 33.31 ms
+  footprint: mean (31222.1, 872.9), 95% ellipse 8031 x 894 m at -3.4 deg (22.566 km^2), intact 0.0% | arrival in 71.62 s (sd 13.16, 47.28..162.29)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8313%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 34.8813%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1406%, P(any debris) 0.8940
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.128 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.038 (50 x) | impact 0.062 | h2d 0.0000 | d2h 0.0000
+  cycle mean 5.63 ms, p50 0.76, p99 48.46, max 48.62 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.8 m | impact (34877.0, 649.5) err 70.5 m, spread 576.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 10000 | 20 evaluations, 0.873 s (device 0.873 s), max 44.23 ms
+  footprint: mean (33095.8, 757.0), 95% ellipse 4270 x 744 m at -3.2 deg (9.981 km^2), intact 0.0% | arrival in 66.21 s (sd 8.91, 50.31..131.61)
+  zone 0 (35000, 700, r 1000 m): fragments 31.8672%, P(any debris) 0.9840
+  zone 1 (30000, 1000, r 2000 m): fragments 21.3172%, P(any debris) 0.9980
+  zone 2 (25000, 0, r 2000 m): fragments 0.2391%, P(any debris) 0.0740
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.856 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.032 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 9.27 ms, p50 0.72, p99 85.40, max 85.81 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.3 m | impact (34891.1, 664.5) err 50.0 m, spread 581.6 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 30000 | 20 evaluations, 1.616 s (device 1.616 s), max 81.48 ms
+  footprint: mean (30340.4, 938.5), 95% ellipse 9887 x 1168 m at -3.4 deg (36.277 km^2), intact 0.0% | arrival in 73.41 s (sd 14.64, 45.89..182.23)
+  zone 0 (35000, 700, r 1000 m): fragments 12.4672%, P(any debris) 0.9800
+  zone 1 (30000, 1000, r 2000 m): fragments 33.6750%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 9.8438%, P(any debris) 0.9580
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 2.143 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.038 (50 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 10.71 ms, p50 0.76, p99 99.13, max 99.69 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.4 m | impact (34898.3, 662.0) err 48.2 m, spread 571.1 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at alt 40000 | 20 evaluations, 1.889 s (device 1.889 s), max 95.23 ms
+  footprint: mean (29965.2, 959.3), 95% ellipse 10835 x 1519 m at -3.4 deg (51.710 km^2), intact 0.0% | arrival in 74.00 s (sd 15.14, 45.75..186.79)
+  zone 0 (35000, 700, r 1000 m): fragments 9.9609%, P(any debris) 0.9600
+  zone 1 (30000, 1000, r 2000 m): fragments 32.0734%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 10.2078%, P(any debris) 0.9645
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.937 s (setup 0.000 s, not included) | predict 0.091 | weight 0.061 | resample 0.040 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 9.68 ms, p50 0.76, p99 88.76, max 89.02 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.2 m | impact (34892.7, 652.7) err 59.1 m, spread 608.9 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at q 50000 | 20 evaluations, 1.681 s (device 1.681 s), max 84.55 ms
+  footprint: mean (30220.3, 934.6), 95% ellipse 10183 x 1240 m at -3.4 deg (39.670 km^2), intact 0.0% | arrival in 73.62 s (sd 14.81, 46.11..184.06)
+  zone 0 (35000, 700, r 1000 m): fragments 11.8516%, P(any debris) 0.9725
+  zone 1 (30000, 1000, r 2000 m): fragments 33.3031%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 10.1391%, P(any debris) 0.9670
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.600 s (setup 0.000 s, not included) | predict 0.083 | weight 0.060 | resample 0.033 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 7.99 ms, p50 0.72, p99 72.68, max 72.82 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.4 m | impact (34889.5, 661.0) err 53.7 m, spread 594.6 m (true impact 34921, 705)
+  debris: K=32 x M=2000 fragments, break-up at q 200000 | 20 evaluations, 1.360 s (device 1.360 s), max 68.50 ms
+  footprint: mean (31056.5, 891.9), 95% ellipse 8369 x 939 m at -3.4 deg (24.700 km^2), intact 0.0% | arrival in 71.98 s (sd 13.46, 47.14..170.47)
+  zone 0 (35000, 700, r 1000 m): fragments 15.9531%, P(any debris) 0.9850
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0391%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.7594%, P(any debris) 0.9135
+
+== 3. convergence: K [1 4 16 64 256] x M_d [250 1000 4000 16000], one evaluation (--impact-every 200) ==
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.187 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.035 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 0.92 ms, p50 0.72, p99 1.50, max 5.88 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.5 m | impact (34860.3, 660.3) err 75.0 m, spread 573.6 m (true impact 34921, 705)
+  debris: K=1 x M=250 fragments, break-up at alt 20000 | 1 evaluations, 0.002 s (device 0.002 s), max 2.43 ms
+  footprint: mean (31615.9, 901.4), 95% ellipse 7967 x 925 m at -3.1 deg (23.144 km^2), intact 0.0% | arrival in 70.23 s (sd 12.76, 49.42..119.05)
+  zone 0 (35000, 700, r 1000 m): fragments 19.2000%, P(any debris) 0.1920
+  zone 1 (30000, 1000, r 2000 m): fragments 30.0000%, P(any debris) 0.3000
+  zone 2 (25000, 0, r 2000 m): fragments 6.0000%, P(any debris) 0.0600
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.183 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.033 (51 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 0.91 ms, p50 0.71, p99 1.38, max 6.19 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.7 m | impact (34853.1, 655.0) err 83.9 m, spread 605.2 m (true impact 34921, 705)
+  debris: K=1 x M=1000 fragments, break-up at alt 20000 | 1 evaluations, 0.003 s (device 0.003 s), max 2.79 ms
+  footprint: mean (31372.8, 873.2), 95% ellipse 8079 x 907 m at -3.5 deg (23.033 km^2), intact 0.0% | arrival in 70.87 s (sd 13.26, 49.46..128.40)
+  zone 0 (35000, 700, r 1000 m): fragments 17.3000%, P(any debris) 0.1730
+  zone 1 (30000, 1000, r 2000 m): fragments 32.6000%, P(any debris) 0.3260
+  zone 2 (25000, 0, r 2000 m): fragments 6.9000%, P(any debris) 0.0690
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.193 s (setup 0.000 s, not included) | predict 0.084 | weight 0.062 | resample 0.036 (51 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 0.96 ms, p50 0.72, p99 1.95, max 10.65 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.5 m | impact (34868.3, 653.6) err 73.2 m, spread 611.2 m (true impact 34921, 705)
+  debris: K=1 x M=4000 fragments, break-up at alt 20000 | 1 evaluations, 0.007 s (device 0.007 s), max 7.20 ms
+  footprint: mean (31176.3, 886.4), 95% ellipse 8165 x 937 m at -3.4 deg (24.026 km^2), intact 0.0% | arrival in 71.74 s (sd 13.43, 48.84..141.95)
+  zone 0 (35000, 700, r 1000 m): fragments 16.2250%, P(any debris) 0.1623
+  zone 1 (30000, 1000, r 2000 m): fragments 33.9750%, P(any debris) 0.3397
+  zone 2 (25000, 0, r 2000 m): fragments 7.3250%, P(any debris) 0.0732
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.206 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.032 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.02 ms, p50 0.71, p99 1.41, max 30.48 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34876.8, 662.2) err 61.2 m, spread 583.0 m (true impact 34921, 705)
+  debris: K=1 x M=16000 fragments, break-up at alt 20000 | 1 evaluations, 0.027 s (device 0.027 s), max 27.08 ms
+  footprint: mean (31241.7, 872.2), 95% ellipse 7974 x 900 m at -3.5 deg (22.545 km^2), intact 0.0% | arrival in 71.52 s (sd 13.15, 48.06..144.67)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6500%, P(any debris) 0.1665
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9625%, P(any debris) 0.3496
+  zone 2 (25000, 0, r 2000 m): fragments 7.1000%, P(any debris) 0.0710
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.181 s (setup 0.000 s, not included) | predict 0.082 | weight 0.060 | resample 0.032 (49 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 0.90 ms, p50 0.71, p99 1.51, max 5.83 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.2 m | impact (34874.3, 658.1) err 65.8 m, spread 565.2 m (true impact 34921, 705)
+  debris: K=4 x M=250 fragments, break-up at alt 20000 | 1 evaluations, 0.002 s (device 0.002 s), max 2.44 ms
+  footprint: mean (31406.8, 862.2), 95% ellipse 8128 x 945 m at -3.6 deg (24.129 km^2), intact 0.0% | arrival in 70.88 s (sd 13.24, 49.25..128.46)
+  zone 0 (35000, 700, r 1000 m): fragments 17.9000%, P(any debris) 0.5600
+  zone 1 (30000, 1000, r 2000 m): fragments 32.6000%, P(any debris) 0.8200
+  zone 2 (25000, 0, r 2000 m): fragments 6.8000%, P(any debris) 0.2480
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.190 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.036 (51 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 0.94 ms, p50 0.72, p99 1.51, max 8.49 ms, 100.0% within 100 ms
+  pos RMSE 39.5 m, final 26.6 m | impact (34850.7, 659.5) err 83.3 m, spread 592.3 m (true impact 34921, 705)
+  debris: K=4 x M=1000 fragments, break-up at alt 20000 | 1 evaluations, 0.005 s (device 0.005 s), max 5.04 ms
+  footprint: mean (31170.1, 884.8), 95% ellipse 8171 x 890 m at -3.4 deg (22.856 km^2), intact 0.0% | arrival in 71.73 s (sd 13.43, 49.00..141.62)
+  zone 0 (35000, 700, r 1000 m): fragments 17.1000%, P(any debris) 0.5140
+  zone 1 (30000, 1000, r 2000 m): fragments 34.1750%, P(any debris) 0.8110
+  zone 2 (25000, 0, r 2000 m): fragments 7.4000%, P(any debris) 0.2690
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.203 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.035 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.01 ms, p50 0.72, p99 1.44, max 22.60 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.5 m | impact (34899.1, 654.1) err 55.0 m, spread 591.7 m (true impact 34921, 705)
+  debris: K=4 x M=4000 fragments, break-up at alt 20000 | 1 evaluations, 0.019 s (device 0.019 s), max 19.15 ms
+  footprint: mean (31264.4, 873.3), 95% ellipse 8000 x 914 m at -3.5 deg (22.966 km^2), intact 0.0% | arrival in 71.53 s (sd 13.15, 47.86..144.51)
+  zone 0 (35000, 700, r 1000 m): fragments 16.8062%, P(any debris) 0.5092
+  zone 1 (30000, 1000, r 2000 m): fragments 34.3250%, P(any debris) 0.8157
+  zone 2 (25000, 0, r 2000 m): fragments 6.9375%, P(any debris) 0.2500
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.253 s (setup 0.000 s, not included) | predict 0.082 | weight 0.060 | resample 0.032 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.26 ms, p50 0.71, p99 1.37, max 77.09 ms, 100.0% within 100 ms
+  pos RMSE 39.2 m, final 26.3 m | impact (34880.9, 659.0) err 60.6 m, spread 579.6 m (true impact 34921, 705)
+  debris: K=4 x M=16000 fragments, break-up at alt 20000 | 1 evaluations, 0.074 s (device 0.074 s), max 73.70 ms
+  footprint: mean (31223.5, 885.6), 95% ellipse 7983 x 896 m at -3.4 deg (22.468 km^2), intact 0.0% | arrival in 71.56 s (sd 13.13, 47.39..168.02)
+  zone 0 (35000, 700, r 1000 m): fragments 17.0359%, P(any debris) 0.5152
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1844%, P(any debris) 0.8212
+  zone 2 (25000, 0, r 2000 m): fragments 7.0422%, P(any debris) 0.2521
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.184 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.032 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 0.91 ms, p50 0.72, p99 1.51, max 7.99 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.2 m | impact (34869.6, 674.6) err 59.3 m, spread 596.3 m (true impact 34921, 705)
+  debris: K=16 x M=250 fragments, break-up at alt 20000 | 1 evaluations, 0.005 s (device 0.005 s), max 4.60 ms
+  footprint: mean (31161.9, 889.1), 95% ellipse 8171 x 918 m at -3.4 deg (23.558 km^2), intact 0.0% | arrival in 71.73 s (sd 13.42, 49.16..141.50)
+  zone 0 (35000, 700, r 1000 m): fragments 16.1250%, P(any debris) 0.9360
+  zone 1 (30000, 1000, r 2000 m): fragments 34.3250%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.5250%, P(any debris) 0.7280
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.202 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.036 (51 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.00 ms, p50 0.72, p99 1.51, max 20.52 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.0 m | impact (34873.2, 658.5) err 66.3 m, spread 613.3 m (true impact 34921, 705)
+  debris: K=16 x M=1000 fragments, break-up at alt 20000 | 1 evaluations, 0.017 s (device 0.017 s), max 17.01 ms
+  footprint: mean (31238.0, 883.0), 95% ellipse 8024 x 905 m at -3.4 deg (22.810 km^2), intact 0.0% | arrival in 71.52 s (sd 13.14, 48.00..144.86)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6500%, P(any debris) 0.9100
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0000%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0187%, P(any debris) 0.6820
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.250 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.035 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.24 ms, p50 0.72, p99 1.50, max 69.11 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.3 m | impact (34876.6, 671.7) err 55.2 m, spread 596.8 m (true impact 34921, 705)
+  debris: K=16 x M=4000 fragments, break-up at alt 20000 | 1 evaluations, 0.066 s (device 0.066 s), max 65.67 ms
+  footprint: mean (31219.3, 886.3), 95% ellipse 7987 x 905 m at -3.4 deg (22.719 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.44..167.75)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7266%, P(any debris) 0.9153
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2266%, P(any debris) 0.9978
+  zone 2 (25000, 0, r 2000 m): fragments 7.0266%, P(any debris) 0.6843
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.441 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.032 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.20 ms, p50 0.71, p99 1.55, max 264.62 ms, 99.5% within 100 ms
+  pos RMSE 39.7 m, final 26.5 m | impact (34892.0, 662.0) err 51.5 m, spread 591.9 m (true impact 34921, 705)
+  debris: K=16 x M=16000 fragments, break-up at alt 20000 | 1 evaluations, 0.261 s (device 0.261 s), max 261.23 ms
+  footprint: mean (31237.9, 882.6), 95% ellipse 8012 x 898 m at -3.4 deg (22.601 km^2), intact 0.0% | arrival in 71.55 s (sd 13.16, 46.56..180.77)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9941%, P(any debris) 0.9172
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0297%, P(any debris) 0.9985
+  zone 2 (25000, 0, r 2000 m): fragments 6.9543%, P(any debris) 0.6780
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.196 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.032 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 0.97 ms, p50 0.71, p99 1.39, max 19.78 ms, 100.0% within 100 ms
+  pos RMSE 39.7 m, final 26.4 m | impact (34864.2, 660.3) err 71.9 m, spread 554.1 m (true impact 34921, 705)
+  debris: K=64 x M=250 fragments, break-up at alt 20000 | 1 evaluations, 0.016 s (device 0.016 s), max 16.39 ms
+  footprint: mean (31226.8, 879.5), 95% ellipse 8011 x 916 m at -3.6 deg (23.055 km^2), intact 0.0% | arrival in 71.51 s (sd 13.14, 48.02..144.42)
+  zone 0 (35000, 700, r 1000 m): fragments 16.5625%, P(any debris) 0.9960
+  zone 1 (30000, 1000, r 2000 m): fragments 34.6125%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0250%, P(any debris) 0.9800
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.249 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.035 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.23 ms, p50 0.72, p99 1.67, max 67.19 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.5 m | impact (34882.0, 656.4) err 61.9 m, spread 551.6 m (true impact 34921, 705)
+  debris: K=64 x M=1000 fragments, break-up at alt 20000 | 1 evaluations, 0.064 s (device 0.064 s), max 63.75 ms
+  footprint: mean (31234.4, 878.9), 95% ellipse 7981 x 883 m at -3.4 deg (22.142 km^2), intact 0.0% | arrival in 71.57 s (sd 13.13, 47.17..167.68)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9047%, P(any debris) 0.9980
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1469%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1094%, P(any debris) 0.9880
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.433 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.032 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.16 ms, p50 0.72, p99 1.51, max 256.43 ms, 99.5% within 100 ms
+  pos RMSE 39.6 m, final 26.8 m | impact (34872.7, 658.2) err 66.9 m, spread 582.5 m (true impact 34921, 705)
+  debris: K=64 x M=4000 fragments, break-up at alt 20000 | 1 evaluations, 0.253 s (device 0.253 s), max 253.03 ms
+  footprint: mean (31219.4, 874.9), 95% ellipse 8010 x 896 m at -3.4 deg (22.556 km^2), intact 0.0% | arrival in 71.54 s (sd 13.16, 46.18..181.17)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9652%, P(any debris) 0.9982
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9992%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0687%, P(any debris) 0.9822
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.195 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.035 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 5.97 ms, p50 0.72, p99 1.65, max 1013.86 ms, 99.5% within 100 ms
+  pos RMSE 39.8 m, final 26.6 m | impact (34881.3, 648.3) err 68.8 m, spread 591.0 m (true impact 34921, 705)
+  debris: K=64 x M=16000 fragments, break-up at alt 20000 | 1 evaluations, 1.010 s (device 1.010 s), max 1010.42 ms
+  footprint: mean (31232.8, 874.1), 95% ellipse 7988 x 897 m at -3.4 deg (22.515 km^2), intact 0.0% | arrival in 71.54 s (sd 13.13, 46.63..197.10)
+  zone 0 (35000, 700, r 1000 m): fragments 16.9134%, P(any debris) 0.9978
+  zone 1 (30000, 1000, r 2000 m): fragments 35.0266%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9964%, P(any debris) 0.9831
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.249 s (setup 0.000 s, not included) | predict 0.084 | weight 0.062 | resample 0.036 (51 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 1.24 ms, p50 0.72, p99 1.51, max 66.80 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.1 m | impact (34859.1, 664.6) err 73.5 m, spread 587.4 m (true impact 34921, 705)
+  debris: K=256 x M=250 fragments, break-up at alt 20000 | 1 evaluations, 0.063 s (device 0.063 s), max 63.37 ms
+  footprint: mean (31166.6, 885.1), 95% ellipse 7979 x 907 m at -3.5 deg (22.728 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 47.32..167.86)
+  zone 0 (35000, 700, r 1000 m): fragments 16.1844%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.4453%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.1516%, P(any debris) 1.0000
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 0.431 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.032 (49 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 2.14 ms, p50 0.71, p99 1.52, max 254.52 ms, 99.5% within 100 ms
+  pos RMSE 39.5 m, final 26.8 m | impact (34855.2, 663.9) err 77.2 m, spread 564.3 m (true impact 34921, 705)
+  debris: K=256 x M=1000 fragments, break-up at alt 20000 | 1 evaluations, 0.251 s (device 0.251 s), max 251.11 ms
+  footprint: mean (31211.4, 885.7), 95% ellipse 7998 x 908 m at -3.4 deg (22.812 km^2), intact 0.0% | arrival in 71.54 s (sd 13.16, 46.48..181.41)
+  zone 0 (35000, 700, r 1000 m): fragments 16.7820%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.1441%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0082%, P(any debris) 1.0000
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 1.183 s (setup 0.000 s, not included) | predict 0.082 | weight 0.061 | resample 0.033 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 5.91 ms, p50 0.72, p99 1.43, max 1006.20 ms, 99.5% within 100 ms
+  pos RMSE 39.5 m, final 26.2 m | impact (34892.0, 664.1) err 49.8 m, spread 577.2 m (true impact 34921, 705)
+  debris: K=256 x M=4000 fragments, break-up at alt 20000 | 1 evaluations, 1.003 s (device 1.003 s), max 1002.80 ms
+  footprint: mean (31242.9, 881.8), 95% ellipse 7988 x 903 m at -3.4 deg (22.650 km^2), intact 0.0% | arrival in 71.55 s (sd 13.13, 46.55..196.98)
+  zone 0 (35000, 700, r 1000 m): fragments 17.0414%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 34.9919%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.9196%, P(any debris) 0.9998
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 4.192 s (setup 0.000 s, not included) | predict 0.084 | weight 0.061 | resample 0.035 (50 x) | impact 0.003 | h2d 0.0000 | d2h 0.0000
+  cycle mean 20.95 ms, p50 0.72, p99 1.50, max 4010.90 ms, 99.5% within 100 ms
+  pos RMSE 39.7 m, final 26.7 m | impact (34856.7, 668.3) err 73.6 m, spread 579.5 m (true impact 34921, 705)
+  debris: K=256 x M=16000 fragments, break-up at alt 20000 | 1 evaluations, 4.007 s (device 4.007 s), max 4007.46 ms
+  footprint: mean (31209.8, 881.7), 95% ellipse 7988 x 911 m at -3.4 deg (22.875 km^2), intact 0.0% | arrival in 71.53 s (sd 13.13, 46.06..196.87)
+  zone 0 (35000, 700, r 1000 m): fragments 16.6703%, P(any debris) 1.0000
+  zone 1 (30000, 1000, r 2000 m): fragments 35.2370%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 7.0219%, P(any debris) 1.0000
+
+== 4. map: K=64 M_d=4000, fragment impacts -> results/debris_map_44746.csv ==
+[cpu-omp cpu fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=parallel
+  total 5.337 s (setup 0.000 s, not included) | predict 0.083 | weight 0.061 | resample 0.033 (51 x) | impact 0.063 | h2d 0.0000 | d2h 0.0000
+  cycle mean 26.68 ms, p50 0.72, p99 259.68, max 260.48 ms, 90.0% within 100 ms
+  pos RMSE 39.7 m, final 25.8 m | impact (34882.5, 670.1) err 51.6 m, spread 611.8 m (true impact 34921, 705)
+  debris: K=64 x M=4000 fragments, break-up at alt 20000 | 20 evaluations, 5.096 s (device 5.096 s), max 255.89 ms
+  footprint: mean (31254.9, 890.4), 95% ellipse 8015 x 915 m at -3.4 deg (23.047 km^2), intact 0.0% | arrival in 71.56 s (sd 13.16, 46.53..180.75)
+  zone 0 (35000, 700, r 1000 m): fragments 17.1125%, P(any debris) 0.9990
+  zone 1 (30000, 1000, r 2000 m): fragments 34.8879%, P(any debris) 1.0000
+  zone 2 (25000, 0, r 2000 m): fragments 6.8762%, P(any debris) 0.9832
+
+== done: results/debris_cpu_44746.csv (102 runs), results/debris_cpu_off_44746.csv (3), 0 failed ==
+plot:  module load matplotlib/3.7.2-gfbf-2023a && python3 scripts/plot_debris.py --cpu results/debris_cpu_44746.csv --off results/debris_cpu_off_44746.csv --map results/debris_map_44746.csv --out results/debris

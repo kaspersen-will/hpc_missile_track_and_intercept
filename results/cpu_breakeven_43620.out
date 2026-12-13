@@ -1,0 +1,110 @@
+== Reproducibility record ==
+date:        2026-12-07T20:26:58+01:00
+node:        fortran
+job:         43620  cpus-per-task=32
+git commit:  128d6f0  0 uncommitted file(s)
+compiler:    gcc (GCC) 12.3.0
+  
+  Currently Loaded Modules:
+    1) GCCcore/12.3.0                     8) libevent/2.1.12-GCCcore-12.3.0
+    2) GCC/12.3.0                         9) UCX/1.14.1-GCCcore-12.3.0
+    3) numactl/2.0.16-GCCcore-12.3.0     10) libfabric/1.18.0-GCCcore-12.3.0
+    4) libxml2/2.11.4-GCCcore-12.3.0     11) PMIx/4.2.4-GCCcore-12.3.0
+    5) libpciaccess/0.17-GCCcore-12.3.0  12) UCC/1.2.0-GCCcore-12.3.0
+    6) hwloc/2.9.1-GCCcore-12.3.0        13) OpenMPI/4.1.5-GCC-12.3.0
+    7) OpenSSL/1.1
+  
+   
+  
+  Model name:                              AMD EPYC 9755 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  L3 cache:                                1 GiB (32 instances)
+  NUMA node(s):                            2
+CFLAGS:      -O3 -march=native -fopenmp -std=c11 -Wall   (binaries in build/job_43620/)
+[pf_track] threads=32 N=10000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.085 s | predict 0.009 | weight 0.013 | resample 0.007 (68 x) | impact 0.055
+  cycle mean 0.42 ms, max 3.55 ms, 100.0% within 100 ms
+  pos RMSE 43.9 m, final 24.8 m | impact err 49.3 m, spread 1358.2 m (true impact 34921, 705)
+[pf_track] threads=32 N=30000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.113 s | predict 0.023 | weight 0.022 | resample 0.013 (61 x) | impact 0.055
+  cycle mean 0.56 ms, max 3.39 ms, 100.0% within 100 ms
+  pos RMSE 41.5 m, final 25.2 m | impact err 88.4 m, spread 966.3 m (true impact 34921, 705)
+[pf_track] threads=32 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.212 s | predict 0.073 | weight 0.055 | resample 0.028 (50 x) | impact 0.055
+  cycle mean 1.05 ms, max 4.04 ms, 100.0% within 100 ms
+  pos RMSE 39.9 m, final 26.8 m | impact err 64.4 m, spread 581.8 m (true impact 34921, 705)
+[pf_track] threads=32 N=300000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.492 s | predict 0.216 | weight 0.148 | resample 0.071 (46 x) | impact 0.055
+  cycle mean 2.45 ms, max 6.33 ms, 100.0% within 100 ms
+  pos RMSE 38.7 m, final 27.3 m | impact err 58.9 m, spread 477.5 m (true impact 34921, 705)
+[pf_track] threads=32 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 1.477 s | predict 0.718 | weight 0.473 | resample 0.224 (45 x) | impact 0.056
+  cycle mean 7.35 ms, max 13.37 ms, 100.0% within 100 ms
+  pos RMSE 37.9 m, final 27.4 m | impact err 71.7 m, spread 421.8 m (true impact 34921, 705)
+[pf_track] threads=32 N=3000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 4.330 s | predict 2.157 | weight 1.440 | resample 0.658 (41 x) | impact 0.059
+  cycle mean 21.57 ms, max 38.30 ms, 100.0% within 100 ms
+  pos RMSE 37.5 m, final 27.5 m | impact err 91.6 m, spread 378.3 m (true impact 34921, 705)
+[pf_track] threads=32 N=10000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 14.524 s | predict 7.187 | weight 5.217 | resample 1.992 (36 x) | impact 0.077
+  cycle mean 72.36 ms, max 123.79 ms, 82.0% within 100 ms
+  pos RMSE 37.3 m, final 27.7 m | impact err 112.8 m, spread 321.0 m (true impact 34921, 705)
+[pf_track] threads=32 N=10000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.084 s | predict 0.009 | weight 0.013 | resample 0.007 (68 x) | impact 0.055
+  cycle mean 0.42 ms, max 3.27 ms, 100.0% within 100 ms
+  pos RMSE 43.9 m, final 24.8 m | impact err 59.5 m, spread 1350.1 m (true impact 34921, 705)
+[pf_track] threads=32 N=30000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.113 s | predict 0.023 | weight 0.022 | resample 0.013 (62 x) | impact 0.055
+  cycle mean 0.56 ms, max 3.38 ms, 100.0% within 100 ms
+  pos RMSE 41.8 m, final 25.8 m | impact err 34.6 m, spread 1049.3 m (true impact 34921, 705)
+[pf_track] threads=32 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.213 s | predict 0.073 | weight 0.055 | resample 0.028 (50 x) | impact 0.055
+  cycle mean 1.06 ms, max 4.02 ms, 100.0% within 100 ms
+  pos RMSE 39.8 m, final 26.4 m | impact err 61.2 m, spread 581.0 m (true impact 34921, 705)
+[pf_track] threads=32 N=300000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.496 s | predict 0.216 | weight 0.148 | resample 0.075 (48 x) | impact 0.055
+  cycle mean 2.47 ms, max 6.34 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 26.7 m | impact err 50.4 m, spread 482.3 m (true impact 34921, 705)
+[pf_track] threads=32 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 1.485 s | predict 0.719 | weight 0.472 | resample 0.232 (46 x) | impact 0.056
+  cycle mean 7.39 ms, max 13.47 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact err 59.7 m, spread 426.7 m (true impact 34921, 705)
+[pf_track] threads=32 N=3000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 4.321 s | predict 2.155 | weight 1.437 | resample 0.652 (41 x) | impact 0.060
+  cycle mean 21.52 ms, max 38.42 ms, 100.0% within 100 ms
+  pos RMSE 37.5 m, final 27.4 m | impact err 84.6 m, spread 363.5 m (true impact 34921, 705)
+[pf_track] threads=32 N=10000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 14.472 s | predict 7.206 | weight 5.143 | resample 1.989 (36 x) | impact 0.080
+  cycle mean 72.09 ms, max 123.82 ms, 82.0% within 100 ms
+  pos RMSE 37.3 m, final 27.7 m | impact err 113.0 m, spread 319.6 m (true impact 34921, 705)
+[pf_track] threads=32 N=10000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.085 s | predict 0.009 | weight 0.013 | resample 0.007 (66 x) | impact 0.055
+  cycle mean 0.42 ms, max 3.28 ms, 100.0% within 100 ms
+  pos RMSE 44.1 m, final 24.9 m | impact err 51.8 m, spread 1238.8 m (true impact 34921, 705)
+[pf_track] threads=32 N=30000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.114 s | predict 0.023 | weight 0.022 | resample 0.013 (62 x) | impact 0.055
+  cycle mean 0.57 ms, max 3.39 ms, 100.0% within 100 ms
+  pos RMSE 41.4 m, final 24.8 m | impact err 23.8 m, spread 1043.0 m (true impact 34921, 705)
+[pf_track] threads=32 N=100000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.212 s | predict 0.073 | weight 0.055 | resample 0.028 (50 x) | impact 0.055
+  cycle mean 1.05 ms, max 4.02 ms, 100.0% within 100 ms
+  pos RMSE 39.4 m, final 26.4 m | impact err 76.2 m, spread 583.6 m (true impact 34921, 705)
+[pf_track] threads=32 N=300000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 0.498 s | predict 0.217 | weight 0.148 | resample 0.076 (48 x) | impact 0.055
+  cycle mean 2.48 ms, max 6.37 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 27.1 m | impact err 59.8 m, spread 484.4 m (true impact 34921, 705)
+[pf_track] threads=32 N=1000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 1.486 s | predict 0.719 | weight 0.473 | resample 0.232 (46 x) | impact 0.056
+  cycle mean 7.40 ms, max 13.44 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.3 m | impact err 69.6 m, spread 422.4 m (true impact 34921, 705)
+[pf_track] threads=32 N=3000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 4.315 s | predict 2.153 | weight 1.435 | resample 0.651 (41 x) | impact 0.059
+  cycle mean 21.49 ms, max 43.85 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.5 m | impact err 85.4 m, spread 367.8 m (true impact 34921, 705)
+[pf_track] threads=32 N=10000000 steps=200 radars=3 ensemble=2000 resample=parallel
+  total 14.432 s | predict 7.167 | weight 5.162 | resample 1.972 (36 x) | impact 0.080
+  cycle mean 71.90 ms, max 124.56 ms, 82.0% within 100 ms
+  pos RMSE 37.3 m, final 27.8 m | impact err 113.8 m, spread 322.0 m (true impact 34921, 705)
+== done: results/cpu_breakeven_43620.csv (21 runs) ==

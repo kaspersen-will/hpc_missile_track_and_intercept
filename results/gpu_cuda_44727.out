@@ -1,0 +1,490 @@
+== Reproducibility record (cuda) ==
+date:        2026-12-11T20:34:34+01:00
+node:        julia
+job:         44727  cpus-per-task=8  gres=gpu:1  CUDA_VISIBLE_DEVICES=0
+git commit:  9b975d3  0 uncommitted file(s)
+nvcc:        Build cuda_12.9.r12.9/compiler.36037853_0
+nvc:         nvc 25.7-0 64-bit target on x86-64 Linux -tp znver5 
+host cc:     gcc (Debian 14.2.0-19) 14.2.0
+nsys:        NVIDIA Nsight Systems version 2025.3.1.90-253135822126v0
+  
+  Currently Loaded Modules:
+    1) nvhpc/25.7
+  
+   
+  
+  Model name:                              AMD EPYC 9745 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  NUMA node(s):                            2
+name, compute_cap, driver_version, memory.total [MiB], clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W], pcie.link.gen.max, pcie.link.width.max
+NVIDIA RTX PRO 6000 Blackwell Server Edition, 12.0, 580.126.09, 97887 MiB, 2430 MHz, 12481 MHz, 600.00 W, 5, 16
+persistence_mode, clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, utilization.gpu [%]
+Disabled, 180 MHz, 12481 MHz, 56, 0 %
+NVFLAGS:     -O3 -std=c++17 -arch=native -Xcompiler -O3
+CFLAGS:      -O3 -march=native -fopenmp -std=c11 -Wall   (binaries in build/job_44727/)
+
+real	0m14.065s
+user	0m6.238s
+sys	0m0.939s
+
+== 1a. CPU side: shared code reproduces pf_track ==
+building the OpenACC back end as plain C (pragmas ignored): gcc -O3 -std=c11 -Wall -Wno-unknown-pragmas
+== 1. pf_track_ref vs pf_track, 1 thread (n_resample, rmse, final err, impact err, spread) ==
+  serial   pf_track 61,41.87,25.90,113.45,1026.55,serial               ref 61,41.87,25.90,113.45,1026.55,serial               ok
+  parallel pf_track 61,41.87,25.90,113.45,1026.55,parallel             ref 61,41.87,25.90,113.45,1026.55,parallel             ok
+== 2. selftest harness (FP64, 4 threads) ==
+selftest: cpu-omp(parallel resample) vs cpu-omp (fp64), N=50000, 40 updates, 15 resamples, 4 impact ensembles (M=2000)
+  tolerances: state 1e-10 (rel), roughened state 1e-08 (rel), weights 1e-09 (of max w), impact 1e-09 (rel)
+  stage                           max error     out of tol
+  init (state)                    0.000e+00        0 / 50000    ok
+  predict (state)                 0.000e+00        0 / 2000000  ok
+  weight (w)                      3.175e-16        0 / 2000000  ok
+  weight (ESS, mean)              4.134e-16        0 / 160      ok
+  resample+roughen (state)        1.016e-12        0 / 750000   ok
+  resample (w)                    0.000e+00        0 / 750000   ok
+  impact (mean point, hits)       2.120e-16        0 / 12       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+SELFTEST: PASS
+== 3. FP32 CPU build: selftest + one run ==
+SELFTEST: PASS
+== 4. OpenACC back end, pragmas ignored (host logic), vs CPU back end at 4 threads ==
+selftest: openacc vs cpu-omp (fp64), N=20000, 40 updates, 17 resamples, 4 impact ensembles (M=2000)
+  tolerances: state 1e-10 (rel), roughened state 1e-08 (rel), weights 1e-09 (of max w), impact 1e-09 (rel)
+  stage                           max error     out of tol
+  init (state)                    0.000e+00        0 / 20000    ok
+  predict (state)                 0.000e+00        0 / 800000   ok
+  weight (w)                      6.710e-15        0 / 800000   ok
+  weight (ESS, mean)              1.985e-14        0 / 160      ok
+  resample+roughen (state)        3.493e-10        0 / 340000   ok
+  resample (w)                    0.000e+00        0 / 340000   ok
+  impact (mean point, hits)       2.255e-15        0 / 12       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+SELFTEST: PASS
+SELFTEST: PASS
+
+CHECK_REF: PASS
+
+== 1b. GPU (cuda) vs CPU back end, every stage, same inputs (FP64) ==
+selftest: cuda vs cpu-omp (fp64), N=100000, 60 updates, 21 resamples, 6 impact ensembles (M=2000)
+  tolerances: state 1e-10 (rel), roughened state 1e-08 (rel), weights 1e-09 (of max w), impact 1e-09 (rel)
+  stage                           max error     out of tol
+  init (state)                    7.192e-16        0 / 100000   ok
+  predict (state)                 2.220e-16        0 / 6000000  ok
+  weight (w)                      2.701e-12        0 / 6000000  ok
+  weight (ESS, mean)              6.713e-14        0 / 240      ok
+  resample+roughen (state)        7.375e-10        0 / 2100000  ok
+  resample (w)                    0.000e+00        0 / 2100000  ok
+  impact (mean point, hits)       3.354e-15        0 / 18       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+SELFTEST: PASS
+== 1c. same, FP32 build (CPU float vs GPU float) ==
+selftest: cuda vs cpu-omp (fp32), N=100000, 60 updates, 21 resamples, 6 impact ensembles (M=2000)
+  tolerances: state 1e-04 (rel), roughened state 1e-04 (rel), weights 1e-02 (of max w), impact 1e-04 (rel)
+  stage                           max error     out of tol
+  init (state)                    2.495e-07        0 / 100000   ok
+  predict (state)                 1.192e-07        0 / 6000000  ok
+  weight (w)                      1.604e-03        0 / 6000000  ok
+  weight (ESS, mean)              1.247e-05        0 / 240      ok
+  resample+roughen (state)        2.320e-07        0 / 2100000  ok
+  resample (w)                    0.000e+00        0 / 2100000  ok
+  impact (mean point, hits)       6.509e-07        0 / 18       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+SELFTEST: PASS
+
+== 1d. end to end: pf_track (1, 2, 4, 8 threads) vs pf_track_cuda, same seed ==
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.138 s (setup 0.248 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.69 ms, p50 0.20, p99 5.54, max 5.74 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.019 s (setup 0.134 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.10 ms, p50 0.05, p99 0.40, max 0.42 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.139 s (setup 0.234 s, not included) | predict 0.017 | weight 0.020 | resample 0.007 (58 x) | impact 0.091 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.69 ms, p50 0.20, p99 5.42, max 5.66 ms, 100.0% within 100 ms
+  pos RMSE 43.9 m, final 25.3 m | impact (35346.6, 753.6) err 428.7 m, spread 581.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.019 s (setup 0.183 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (52 x) | impact 0.006 | h2d 0.0000 | d2h 0.0006
+  cycle mean 0.09 ms, p50 0.05, p99 0.41, max 0.43 ms, 100.0% within 100 ms
+  pos RMSE 43.0 m, final 24.7 m | impact (35356.7, 744.1) err 437.8 m, spread 535.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.139 s (setup 0.229 s, not included) | predict 0.017 | weight 0.020 | resample 0.007 (57 x) | impact 0.092 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.70 ms, p50 0.20, p99 5.59, max 5.71 ms, 100.0% within 100 ms
+  pos RMSE 35.7 m, final 18.5 m | impact (35078.5, 767.2) err 169.7 m, spread 686.3 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.020 s (setup 0.142 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (60 x) | impact 0.006 | h2d 0.0000 | d2h 0.0011
+  cycle mean 0.10 ms, p50 0.05, p99 0.40, max 0.44 ms, 100.0% within 100 ms
+  pos RMSE 36.1 m, final 19.0 m | impact (35103.7, 770.8) err 194.6 m, spread 719.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.368 s (setup 0.235 s, not included) | predict 0.117 | weight 0.123 | resample 0.030 (46 x) | impact 0.094 | h2d 0.0000 | d2h 0.0010
+  cycle mean 1.84 ms, p50 1.22, p99 6.64, max 7.05 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.152 s, not included) | predict 0.004 | weight 0.015 | resample 0.007 (46 x) | impact 0.006 | h2d 0.0000 | d2h 0.0006
+  cycle mean 0.17 ms, p50 0.10, p99 0.49, max 0.52 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact (34931.8, 633.7) err 71.9 m, spread 428.2 m (true impact 34921, 705)
+| backend | precision | N | seed | metric | CPU mean (n) [min, max] | GPU | dist. to band | allowed | |
+|---|---|---|---|---|---|---|---|---|---|
+| cuda | fp64 | 100000 | 12345 | rmse_pos_m | 39.61 (4) [39.55, 39.67] | 39.64 | 0.00 | 1.19 | ok |
+| cuda | fp64 | 100000 | 12345 | impact_err_m | 80.96 (4) [69.26, 99.60] | 52.05 | 17.21 | 89.27 | ok |
+| cuda | fp64 | 100000 | 12345 | impact_spread_m | 595.15 (4) [580.56, 612.80] | 574.94 | 5.62 | 59.52 | ok |
+| cuda | fp64 | 100000 | 12345 | n_resample | 50.75 (4) [50.00, 51.00] | 50.00 | 0.00 | 5.08 | ok |
+| cuda | fp32 | 100000 | 12345 | rmse_pos_m | 39.61 (4) [39.55, 39.67] | 39.60 | 0.00 | 1.19 | ok |
+| cuda | fp32 | 100000 | 12345 | impact_err_m | 80.96 (4) [69.26, 99.60] | 86.25 | 0.00 | 89.27 | ok |
+| cuda | fp32 | 100000 | 12345 | impact_spread_m | 595.15 (4) [580.56, 612.80] | 582.53 | 0.00 | 59.52 | ok |
+| cuda | fp32 | 100000 | 12345 | n_resample | 50.75 (4) [50.00, 51.00] | 50.00 | 0.00 | 5.08 | ok |
+| cuda | fp64 | 100000 | 1 | rmse_pos_m | 43.73 (4) [43.23, 44.32] | 43.91 | 0.00 | 1.31 | ok |
+| cuda | fp64 | 100000 | 1 | impact_err_m | 455.62 (4) [439.83, 470.40] | 428.74 | 11.09 | 86.60 | ok |
+| cuda | fp64 | 100000 | 1 | impact_spread_m | 577.33 (4) [568.78, 588.70] | 581.90 | 0.00 | 57.73 | ok |
+| cuda | fp64 | 100000 | 1 | n_resample | 56.50 (4) [56.00, 58.00] | 58.00 | 0.00 | 5.65 | ok |
+| cuda | fp32 | 100000 | 1 | rmse_pos_m | 43.73 (4) [43.23, 44.32] | 43.02 | 0.21 | 1.31 | ok |
+| cuda | fp32 | 100000 | 1 | impact_err_m | 455.62 (4) [439.83, 470.40] | 437.79 | 2.04 | 86.60 | ok |
+| cuda | fp32 | 100000 | 1 | impact_spread_m | 577.33 (4) [568.78, 588.70] | 535.56 | 33.22 | 57.73 | ok |
+| cuda | fp32 | 100000 | 1 | n_resample | 56.50 (4) [56.00, 58.00] | 52.00 | 4.00 | 5.65 | ok |
+| cuda | fp64 | 100000 | 2 | rmse_pos_m | 36.13 (4) [36.08, 36.25] | 35.68 | 0.40 | 1.08 | ok |
+| cuda | fp64 | 100000 | 2 | impact_err_m | 185.53 (4) [135.97, 237.59] | 169.75 | 0.00 | 105.87 | ok |
+| cuda | fp64 | 100000 | 2 | impact_spread_m | 705.83 (4) [685.41, 715.41] | 686.34 | 0.00 | 70.58 | ok |
+| cuda | fp64 | 100000 | 2 | n_resample | 59.00 (4) [59.00, 59.00] | 57.00 | 2.00 | 5.90 | ok |
+| cuda | fp32 | 100000 | 2 | rmse_pos_m | 36.13 (4) [36.08, 36.25] | 36.14 | 0.00 | 1.08 | ok |
+| cuda | fp32 | 100000 | 2 | impact_err_m | 185.53 (4) [135.97, 237.59] | 194.58 | 0.00 | 105.87 | ok |
+| cuda | fp32 | 100000 | 2 | impact_spread_m | 705.83 (4) [685.41, 715.41] | 719.50 | 4.09 | 70.58 | ok |
+| cuda | fp32 | 100000 | 2 | n_resample | 59.00 (4) [59.00, 59.00] | 60.00 | 1.00 | 5.90 | ok |
+| cuda | fp64 | 1000000 | 12345 | rmse_pos_m | 38.02 (4) [37.88, 38.12] | 37.96 | 0.00 | 1.14 | ok |
+| cuda | fp64 | 1000000 | 12345 | impact_err_m | 72.81 (4) [67.08, 76.79] | 83.31 | 6.52 | 64.58 | ok |
+| cuda | fp64 | 1000000 | 12345 | impact_spread_m | 430.54 (4) [425.54, 435.77] | 425.07 | 0.47 | 43.05 | ok |
+| cuda | fp64 | 1000000 | 12345 | n_resample | 45.75 (4) [45.00, 46.00] | 46.00 | 0.00 | 4.58 | ok |
+| cuda | fp32 | 1000000 | 12345 | rmse_pos_m | 38.02 (4) [37.88, 38.12] | 38.15 | 0.03 | 1.14 | ok |
+| cuda | fp32 | 1000000 | 12345 | impact_err_m | 72.81 (4) [67.08, 76.79] | 71.88 | 0.00 | 64.58 | ok |
+| cuda | fp32 | 1000000 | 12345 | impact_spread_m | 430.54 (4) [425.54, 435.77] | 428.23 | 0.00 | 43.05 | ok |
+| cuda | fp32 | 1000000 | 12345 | n_resample | 45.75 (4) [45.00, 46.00] | 46.00 | 0.00 | 4.58 | ok |
+
+END-TO-END CHECK: PASS
+
+== 2. sweep: N = 10000 30000 100000 300000 1000000 3000000 10000000, 3 repeats ==
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.121 s (setup 0.143 s, not included) | predict 0.006 | weight 0.009 | resample 0.005 (66 x) | impact 0.098 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.60 ms, p50 0.09, p99 5.66, max 5.76 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.9 m | impact (34928.2, 724.4) err 21.0 m, spread 1256.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.019 s (setup 0.143 s, not included) | predict 0.001 | weight 0.005 | resample 0.003 (66 x) | impact 0.006 | h2d 0.0000 | d2h 0.0009
+  cycle mean 0.09 ms, p50 0.05, p99 0.41, max 0.42 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.2 m | impact (34908.7, 738.5) err 35.8 m, spread 1164.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.119 s (setup 0.153 s, not included) | predict 0.006 | weight 0.010 | resample 0.004 (61 x) | impact 0.096 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.60 ms, p50 0.09, p99 5.64, max 5.74 ms, 100.0% within 100 ms
+  pos RMSE 41.7 m, final 25.9 m | impact (34814.0, 681.5) err 109.2 m, spread 981.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.018 s (setup 0.137 s, not included) | predict 0.001 | weight 0.005 | resample 0.003 (60 x) | impact 0.006 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.09 ms, p50 0.04, p99 0.40, max 0.42 ms, 100.0% within 100 ms
+  pos RMSE 42.3 m, final 25.5 m | impact (34883.8, 661.7) err 56.7 m, spread 919.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.143 s (setup 0.147 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.095 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.71 ms, p50 0.20, p99 5.72, max 5.93 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.020 s (setup 0.143 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0012
+  cycle mean 0.10 ms, p50 0.05, p99 0.41, max 0.43 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 0.185 s (setup 0.148 s, not included) | predict 0.018 | weight 0.020 | resample 0.006 (50 x) | impact 0.095 | h2d 0.0204 | d2h 0.0210
+  cycle mean 0.92 ms, p50 0.41, p99 5.94, max 6.15 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.192 s (setup 0.153 s, not included) | predict 0.039 | weight 0.042 | resample 0.012 (49 x) | impact 0.095 | h2d 0.0000 | d2h 0.0009
+  cycle mean 0.96 ms, p50 0.42, p99 5.92, max 6.15 ms, 100.0% within 100 ms
+  pos RMSE 38.5 m, final 26.5 m | impact (34880.9, 649.6) err 68.0 m, spread 513.8 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.023 s (setup 0.135 s, not included) | predict 0.002 | weight 0.009 | resample 0.004 (47 x) | impact 0.006 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.11 ms, p50 0.06, p99 0.44, max 0.47 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 27.3 m | impact (34910.2, 644.7) err 61.0 m, spread 470.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.367 s (setup 0.157 s, not included) | predict 0.116 | weight 0.123 | resample 0.030 (46 x) | impact 0.094 | h2d 0.0000 | d2h 0.0010
+  cycle mean 1.84 ms, p50 1.21, p99 6.61, max 7.05 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.144 s, not included) | predict 0.004 | weight 0.015 | resample 0.007 (46 x) | impact 0.006 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.17 ms, p50 0.11, p99 0.48, max 0.51 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact (34931.8, 633.7) err 71.9 m, spread 428.2 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 0.762 s (setup 0.165 s, not included) | predict 0.117 | weight 0.124 | resample 0.030 (46 x) | impact 0.094 | h2d 0.1951 | d2h 0.1979
+  cycle mean 3.80 ms, p50 3.18, p99 8.57, max 9.01 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.896 s (setup 0.155 s, not included) | predict 0.347 | weight 0.372 | resample 0.077 (41 x) | impact 0.094 | h2d 0.0000 | d2h 0.0011
+  cycle mean 4.48 ms, p50 3.61, p99 9.31, max 10.23 ms, 100.0% within 100 ms
+  pos RMSE 37.5 m, final 27.5 m | impact (34977.1, 632.7) err 91.6 m, spread 369.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.067 s (setup 0.151 s, not included) | predict 0.010 | weight 0.033 | resample 0.014 (40 x) | impact 0.006 | h2d 0.0000 | d2h 0.0006
+  cycle mean 0.33 ms, p50 0.23, p99 0.62, max 0.89 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.6 m | impact (34971.7, 629.8) err 90.7 m, spread 358.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 2.702 s (setup 0.174 s, not included) | predict 1.143 | weight 1.228 | resample 0.226 (36 x) | impact 0.096 | h2d 0.0000 | d2h 0.0010
+  cycle mean 13.51 ms, p50 11.88, p99 18.23, max 23.17 ms, 100.0% within 100 ms
+  pos RMSE 37.3 m, final 27.8 m | impact (35014.3, 627.3) err 121.5 m, spread 319.8 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.268 s (setup 0.144 s, not included) | predict 0.058 | weight 0.152 | resample 0.046 (36 x) | impact 0.007 | h2d 0.0000 | d2h 0.0010
+  cycle mean 1.34 ms, p50 1.08, p99 2.48, max 2.75 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.7 m | impact (35016.4, 626.3) err 123.8 m, spread 321.2 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 6.614 s (setup 0.319 s, not included) | predict 1.147 | weight 1.229 | resample 0.226 (36 x) | impact 0.096 | h2d 1.9421 | d2h 1.9657
+  cycle mean 33.00 ms, p50 31.38, p99 37.76, max 37.90 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35009.4, 621.4) err 121.7 m, spread 320.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.120 s (setup 0.156 s, not included) | predict 0.006 | weight 0.009 | resample 0.005 (66 x) | impact 0.097 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.60 ms, p50 0.09, p99 5.67, max 5.76 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.9 m | impact (34928.2, 724.4) err 21.0 m, spread 1256.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.018 s (setup 0.152 s, not included) | predict 0.001 | weight 0.005 | resample 0.003 (66 x) | impact 0.006 | h2d 0.0000 | d2h 0.0006
+  cycle mean 0.09 ms, p50 0.04, p99 0.41, max 0.42 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.2 m | impact (34908.7, 738.5) err 35.8 m, spread 1164.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.119 s (setup 0.150 s, not included) | predict 0.006 | weight 0.010 | resample 0.004 (61 x) | impact 0.096 | h2d 0.0000 | d2h 0.0008
+  cycle mean 0.60 ms, p50 0.09, p99 5.68, max 5.72 ms, 100.0% within 100 ms
+  pos RMSE 41.7 m, final 25.9 m | impact (34814.0, 681.5) err 109.2 m, spread 981.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.018 s (setup 0.153 s, not included) | predict 0.001 | weight 0.005 | resample 0.003 (60 x) | impact 0.006 | h2d 0.0000 | d2h 0.0006
+  cycle mean 0.09 ms, p50 0.04, p99 0.40, max 0.41 ms, 100.0% within 100 ms
+  pos RMSE 42.3 m, final 25.5 m | impact (34883.8, 661.7) err 56.7 m, spread 919.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.142 s (setup 0.163 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.095 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.71 ms, p50 0.20, p99 5.75, max 5.95 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.020 s (setup 0.150 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0011
+  cycle mean 0.10 ms, p50 0.05, p99 0.41, max 0.42 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 0.185 s (setup 0.152 s, not included) | predict 0.018 | weight 0.020 | resample 0.006 (50 x) | impact 0.095 | h2d 0.0203 | d2h 0.0210
+  cycle mean 0.92 ms, p50 0.41, p99 5.94, max 6.12 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.191 s (setup 0.162 s, not included) | predict 0.039 | weight 0.042 | resample 0.012 (49 x) | impact 0.095 | h2d 0.0000 | d2h 0.0010
+  cycle mean 0.96 ms, p50 0.42, p99 5.91, max 6.09 ms, 100.0% within 100 ms
+  pos RMSE 38.5 m, final 26.5 m | impact (34880.9, 649.6) err 68.0 m, spread 513.8 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.023 s (setup 0.147 s, not included) | predict 0.002 | weight 0.009 | resample 0.004 (47 x) | impact 0.006 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.11 ms, p50 0.06, p99 0.44, max 0.47 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 27.3 m | impact (34910.2, 644.7) err 61.0 m, spread 470.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.367 s (setup 0.154 s, not included) | predict 0.116 | weight 0.123 | resample 0.030 (46 x) | impact 0.094 | h2d 0.0000 | d2h 0.0010
+  cycle mean 1.84 ms, p50 1.22, p99 6.61, max 7.05 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.148 s, not included) | predict 0.004 | weight 0.015 | resample 0.007 (46 x) | impact 0.006 | h2d 0.0000 | d2h 0.0006
+  cycle mean 0.17 ms, p50 0.10, p99 0.48, max 0.52 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact (34931.8, 633.7) err 71.9 m, spread 428.2 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 0.763 s (setup 0.167 s, not included) | predict 0.117 | weight 0.124 | resample 0.030 (46 x) | impact 0.094 | h2d 0.1960 | d2h 0.1981
+  cycle mean 3.81 ms, p50 3.18, p99 8.57, max 9.01 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.894 s (setup 0.170 s, not included) | predict 0.346 | weight 0.372 | resample 0.076 (41 x) | impact 0.094 | h2d 0.0000 | d2h 0.0010
+  cycle mean 4.47 ms, p50 3.61, p99 9.31, max 10.20 ms, 100.0% within 100 ms
+  pos RMSE 37.5 m, final 27.5 m | impact (34977.1, 632.7) err 91.6 m, spread 369.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.067 s (setup 0.157 s, not included) | predict 0.010 | weight 0.033 | resample 0.014 (40 x) | impact 0.006 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.33 ms, p50 0.23, p99 0.62, max 0.89 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.6 m | impact (34971.7, 629.8) err 90.7 m, spread 358.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 2.698 s (setup 0.175 s, not included) | predict 1.141 | weight 1.227 | resample 0.225 (36 x) | impact 0.096 | h2d 0.0000 | d2h 0.0011
+  cycle mean 13.49 ms, p50 11.86, p99 18.20, max 23.17 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35009.4, 621.4) err 121.7 m, spread 320.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.268 s (setup 0.156 s, not included) | predict 0.058 | weight 0.152 | resample 0.047 (36 x) | impact 0.007 | h2d 0.0000 | d2h 0.0010
+  cycle mean 1.34 ms, p50 1.08, p99 2.46, max 2.75 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.7 m | impact (35016.4, 626.3) err 123.8 m, spread 321.2 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 6.613 s (setup 0.322 s, not included) | predict 1.145 | weight 1.226 | resample 0.226 (36 x) | impact 0.096 | h2d 1.9456 | d2h 1.9657
+  cycle mean 32.99 ms, p50 31.38, p99 37.83, max 37.89 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35009.4, 621.4) err 121.7 m, spread 320.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.120 s (setup 0.154 s, not included) | predict 0.006 | weight 0.009 | resample 0.005 (66 x) | impact 0.097 | h2d 0.0000 | d2h 0.0006
+  cycle mean 0.60 ms, p50 0.09, p99 5.65, max 5.76 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.9 m | impact (34928.2, 724.4) err 21.0 m, spread 1256.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.018 s (setup 0.138 s, not included) | predict 0.001 | weight 0.005 | resample 0.003 (66 x) | impact 0.006 | h2d 0.0000 | d2h 0.0006
+  cycle mean 0.09 ms, p50 0.04, p99 0.41, max 0.42 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.2 m | impact (34908.7, 738.5) err 35.8 m, spread 1164.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.120 s (setup 0.306 s, not included) | predict 0.006 | weight 0.009 | resample 0.004 (61 x) | impact 0.096 | h2d 0.0000 | d2h 0.0010
+  cycle mean 0.60 ms, p50 0.09, p99 5.63, max 5.72 ms, 100.0% within 100 ms
+  pos RMSE 41.7 m, final 25.9 m | impact (34814.0, 681.5) err 109.2 m, spread 981.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.018 s (setup 0.145 s, not included) | predict 0.001 | weight 0.005 | resample 0.003 (60 x) | impact 0.006 | h2d 0.0000 | d2h 0.0007
+  cycle mean 0.09 ms, p50 0.05, p99 0.40, max 0.41 ms, 100.0% within 100 ms
+  pos RMSE 42.3 m, final 25.5 m | impact (34883.8, 661.7) err 56.7 m, spread 919.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.143 s (setup 0.217 s, not included) | predict 0.017 | weight 0.020 | resample 0.006 (50 x) | impact 0.095 | h2d 0.0000 | d2h 0.0012
+  cycle mean 0.72 ms, p50 0.20, p99 5.71, max 5.93 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.020 s (setup 0.156 s, not included) | predict 0.001 | weight 0.006 | resample 0.003 (50 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.10 ms, p50 0.05, p99 0.41, max 0.43 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 0.185 s (setup 0.157 s, not included) | predict 0.018 | weight 0.020 | resample 0.006 (50 x) | impact 0.095 | h2d 0.0203 | d2h 0.0210
+  cycle mean 0.92 ms, p50 0.41, p99 5.95, max 6.15 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.192 s (setup 0.150 s, not included) | predict 0.039 | weight 0.042 | resample 0.012 (49 x) | impact 0.095 | h2d 0.0000 | d2h 0.0010
+  cycle mean 0.96 ms, p50 0.42, p99 5.91, max 6.10 ms, 100.0% within 100 ms
+  pos RMSE 38.5 m, final 26.5 m | impact (34880.9, 649.6) err 68.0 m, spread 513.8 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.023 s (setup 0.146 s, not included) | predict 0.002 | weight 0.009 | resample 0.004 (47 x) | impact 0.006 | h2d 0.0000 | d2h 0.0008
+  cycle mean 0.11 ms, p50 0.07, p99 0.44, max 0.47 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 27.3 m | impact (34910.2, 644.7) err 61.0 m, spread 470.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.362 s (setup 0.155 s, not included) | predict 0.115 | weight 0.121 | resample 0.029 (46 x) | impact 0.093 | h2d 0.0000 | d2h 0.0009
+  cycle mean 1.81 ms, p50 1.21, p99 6.58, max 7.03 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.139 s, not included) | predict 0.004 | weight 0.015 | resample 0.007 (46 x) | impact 0.006 | h2d 0.0000 | d2h 0.0006
+  cycle mean 0.17 ms, p50 0.10, p99 0.47, max 0.51 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact (34931.8, 633.7) err 71.9 m, spread 428.2 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 0.763 s (setup 0.187 s, not included) | predict 0.117 | weight 0.123 | resample 0.030 (46 x) | impact 0.094 | h2d 0.1969 | d2h 0.1980
+  cycle mean 3.81 ms, p50 3.18, p99 8.61, max 8.99 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.865 s (setup 0.157 s, not included) | predict 0.334 | weight 0.360 | resample 0.074 (41 x) | impact 0.091 | h2d 0.0000 | d2h 0.0009
+  cycle mean 4.32 ms, p50 3.48, p99 9.26, max 9.85 ms, 100.0% within 100 ms
+  pos RMSE 37.5 m, final 27.5 m | impact (34977.1, 632.7) err 91.6 m, spread 369.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.064 s (setup 0.151 s, not included) | predict 0.010 | weight 0.032 | resample 0.014 (40 x) | impact 0.006 | h2d 0.0000 | d2h 0.0008
+  cycle mean 0.32 ms, p50 0.22, p99 0.62, max 0.84 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.6 m | impact (34971.7, 629.8) err 90.7 m, spread 358.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 2.604 s (setup 0.173 s, not included) | predict 1.099 | weight 1.187 | resample 0.217 (36 x) | impact 0.092 | h2d 0.0000 | d2h 0.0012
+  cycle mean 13.02 ms, p50 11.44, p99 17.54, max 23.15 ms, 100.0% within 100 ms
+  pos RMSE 37.3 m, final 27.8 m | impact (35014.3, 627.3) err 121.5 m, spread 319.8 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp32] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.267 s (setup 0.143 s, not included) | predict 0.058 | weight 0.152 | resample 0.045 (36 x) | impact 0.007 | h2d 0.0000 | d2h 0.0011
+  cycle mean 1.33 ms, p50 1.08, p99 2.40, max 2.61 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35002.4, 624.6) err 114.4 m, spread 315.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 6.515 s (setup 0.303 s, not included) | predict 1.099 | weight 1.187 | resample 0.217 (36 x) | impact 0.092 | h2d 1.9440 | d2h 1.9658
+  cycle mean 32.50 ms, p50 30.94, p99 37.13, max 38.33 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35009.4, 621.4) err 121.7 m, spread 320.6 m (true impact 34921, 705)
+== sweep done: results/gpu_cuda_julia_44727.csv (51 runs), 718 nvidia-smi samples ==
+
+== 3. nsys profile --stats=true, N=1000000, transfer resident ==
+WARNING: CPU IP/backtrace sampling not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+WARNING: CPU context switch tracing not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+nsys,1,1000000,200,3,2000,10,12345,0.355228,0.111963,0.118989,0.028892,0.091294,46,1.776,6.851,1.0000,37.96,27.45,83.31,425.07,gpu-scan,cuda,NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120,fp64,resident,0.289449,0.000000,0.000944,0.000,0.010,1.171,6.374,34959.97,631.29
+[cuda NVIDIA RTX PRO 6000 Blackwell Server Edition sm_120 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.355 s (setup 0.289 s, not included) | predict 0.112 | weight 0.119 | resample 0.029 (46 x) | impact 0.091 | h2d 0.0000 | d2h 0.0009
+  cycle mean 1.78 ms, p50 1.17, p99 6.37, max 6.85 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+Collecting data...
+Generating '/var/tmp/nsys-report-2d6c.qdstrm'
+[1/8] [0%                          ] nsys_gpu_cuda_julia_44727.nsys-rep[1/8] [0%                          ] nsys_gpu_cuda_julia_44727.nsys-rep[1/8] [=====29%                    ] nsys_gpu_cuda_julia_44727.nsys-rep[1/8] [============57%             ] nsys_gpu_cuda_julia_44727.nsys-rep[1/8] [====================85%     ] nsys_gpu_cuda_julia_44727.nsys-rep[1/8] [=====================87%    ] nsys_gpu_cuda_julia_44727.nsys-rep[1/8] [======================90%   ] nsys_gpu_cuda_julia_44727.nsys-rep[1/8] [========================100%] nsys_gpu_cuda_julia_44727.nsys-rep[1/8] [========================100%] nsys_gpu_cuda_julia_44727.nsys-rep
+[2/8] [0%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [1%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [2%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [3%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [4%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [5%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [6%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [7%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [8%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [9%                          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [10%                         ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [11%                         ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [12%                         ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [13%                         ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [14%                         ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=15%                        ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=16%                        ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=17%                        ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==18%                       ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==19%                       ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==20%                       ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==21%                       ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===22%                      ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===23%                      ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===24%                      ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [====25%                     ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [====26%                     ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [====27%                     ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [====28%                     ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=====29%                    ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=====30%                    ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=====31%                    ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=====32%                    ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [======33%                   ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [======34%                   ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [======35%                   ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=======36%                  ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=======37%                  ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=======38%                  ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=======39%                  ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [========40%                 ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [========41%                 ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [========42%                 ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=========43%                ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=========44%                ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=========45%                ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=========46%                ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==========47%               ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==========48%               ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==========49%               ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===========50%              ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===========51%              ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===========52%              ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===========53%              ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [============54%             ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [============55%             ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [============56%             ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [============57%             ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=============58%            ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=============59%            ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=============60%            ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==============61%           ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==============62%           ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==============63%           ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==============64%           ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===============65%          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===============66%          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===============67%          ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [================68%         ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [================69%         ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [================70%         ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [================71%         ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=================72%        ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=================73%        ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=================74%        ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==================75%       ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==================76%       ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==================77%       ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [==================78%       ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===================79%      ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===================80%      ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===================81%      ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [===================82%      ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [====================83%     ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [====================84%     ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [====================85%     ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=====================86%    ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=====================87%    ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=====================88%    ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=====================89%    ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [======================90%   ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [======================91%   ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [======================92%   ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=======================93%  ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=======================94%  ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=======================95%  ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [=======================96%  ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [========================97% ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [========================98% ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [========================99% ] nsys_gpu_cuda_julia_44727.sqlite[2/8] [========================100%] nsys_gpu_cuda_julia_44727.sqlite[2/8] [========================100%] nsys_gpu_cuda_julia_44727.sqlite
+[3/8] Executing 'nvtx_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)   Style                 Range               
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  -------  ----------------------------------
+    100.0           685341         66   10384.0    9523.0      8461     44591       4481.3  PushPop  CCCL:cub::DeviceScan::InclusiveSum
+
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)       Name     
+ --------  ---------------  ---------  ----------  ----------  --------  ---------  -----------  --------------
+     91.4        972063712         58  16759719.2  10068114.0    171495  138831772   26439285.4  poll          
+      8.3         88366184        529    167043.8      8211.0      1121    9941431     537117.0  ioctl         
+      0.1           965227         26     37124.1      6764.5      1642     517871     100648.5  mmap64        
+      0.0           337154         17     19832.6      6519.0      1432     180999      42460.6  mmap          
+      0.0           252035          9     28003.9     10394.0      8262     156134      48175.7  sem_timedwait 
+      0.0           241062         26      9271.6      3810.0      1061      38613      10795.9  fopen         
+      0.0           235455         44      5351.3      2553.5      1092      27819       6174.7  open64        
+      0.0           196550          2     98275.0     98275.0     79039     117511      27203.8  pthread_create
+      0.0            73892          7     10556.0      9563.0      1903      34267      11198.9  munmap        
+      0.0            55146          1     55146.0     55146.0     55146      55146          0.0  fgets         
+      0.0            41626          7      5946.6      1832.0      1362      22220       7772.4  write         
+      0.0            40099         13      3084.5      2083.0      1082       7110       2199.1  fclose        
+      0.0            35438          2     17719.0     17719.0     16432      19006       1820.1  socket        
+      0.0            34226         11      3111.5      2042.0      1071       8211       2208.2  close         
+      0.0            30052          5      6010.4      6489.0      1242       9513       3251.7  open          
+      0.0            23813          2     11906.5     11906.5     10084      13729       2577.4  fread         
+      0.0            23473          3      7824.3      9833.0      1743      11897       5366.7  pipe2         
+      0.0            20137          1     20137.0     20137.0     20137      20137          0.0  connect       
+      0.0            17693          9      1965.9      2063.0      1081       3114        571.5  fcntl         
+      0.0            16933          5      3386.6      2674.0      1272       6318       2062.6  read          
+      0.0            14720          1     14720.0     14720.0     14720      14720          0.0  fflush        
+      0.0             6068          1      6068.0      6068.0      6068       6068          0.0  bind          
+      0.0             5759          2      2879.5      2879.5      1853       3906       1451.7  fwrite        
+      0.0             2974          1      2974.0      2974.0      2974       2974          0.0  listen        
+      0.0             1041          1      1041.0      1041.0      1041       1041          0.0  dup           
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls  Avg (ns)   Med (ns)   Min (ns)  Max (ns)   StdDev (ns)                Name               
+ --------  ---------------  ---------  ---------  ---------  --------  ---------  -----------  ---------------------------------
+     69.4        327527962        222  1475351.2  1134447.0   1121991    6198812    1055385.4  cudaEventSynchronize             
+     22.4        105607720         11  9600701.8    31454.0      1642  105406855   31775310.9  cudaMalloc                       
+      5.7         26805868        201   133362.5     1332.0      1092     624468     249873.8  cudaDeviceSynchronize            
+      1.2          5786922       1837     3150.2     2754.0      2323     291791       6878.3  cudaLaunchKernel                 
+      0.4          1765865          1  1765865.0  1765865.0   1765865    1765865          0.0  cudaGetDeviceProperties_v2_v12000
+      0.3          1565232       1162     1347.0     1281.0      1072       8212        366.5  cudaEventRecord                  
+      0.2           752333         11    68393.9    46383.0      1942     285382      88625.8  cudaFree                         
+      0.1           612161          1   612161.0   612161.0    612161     612161          0.0  cudaMallocHost                   
+      0.1           448899        222     2022.1     1927.5      1812       8812        498.6  cudaMemcpyAsync                  
+      0.1           425062          2   212531.0   212531.0      7119     417943     290496.4  cudaMemcpy                       
+      0.1           327280          1   327280.0   327280.0    327280     327280          0.0  cudaFreeHost                     
+      0.0             8539         14      609.9      260.5       210       3655        913.2  cudaEventCreate                  
+      0.0             6480         14      462.9      220.5       170       3054        752.3  cudaEventDestroy                 
+      0.0             1953          1     1953.0     1953.0      1953       1953          0.0  cuModuleGetLoadingMode           
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     31.5        111698768        201   555715.3   555296.0    554784    577728       2651.9  k_predict(State *, long, unsigned long, int, double, double)                                        
+     29.8        105982818        201   527277.7   526816.0    526464    551168       2756.9  k_loglik(const State *, const double *, double *, long, const Vec3_d *, const Meas_d *, int, double…
+     27.1         96339559         21  4587598.0  4528289.0   3788674   5630082     552938.9  k_impact(const State *, const double *, long, int, unsigned long, int, long, double *)              
+      6.6         23554634         47   501162.4   500097.0    499360    518016       3863.1  k_roughen(State *, long, const double *, unsigned long, int)                                        
+      1.5          5452453        201    27126.6    27104.0     27008     28576        148.8  k_exp_sum(const double *, double *, long, const double *, double *)                                 
+      1.1          4019424        201    19997.1    20000.0     19840     21024        113.0  k_normalise(double *, const State *, long, const double *, double *)                                
+      1.1          3738432         47    79541.1    79360.0     78368     82912        814.6  k_resample(const State *, State *, double *, const double *, long, double, double *)                
+      0.3          1061536          2   530768.0   530768.0    529344    532192       2013.8  k_init(State *, double *, long, Real6, Real6, unsigned long)                                        
+      0.2           838176         66    12699.6    12704.0     12224     13216        203.9  void cub::CUB_200802_SM_1200::DeviceScanKernel<cub::CUB_200802_SM_1200::detail::scan::policy_hub<do…
+      0.2           717216        201     3568.2     3552.0      3520      3744         29.9  void k_final_sum<(int)4>(const double *, int, double *)                                             
+      0.1           419745        201     2088.3     2080.0      2048      2208         20.8  void k_final_sum<(int)1>(const double *, int, double *)                                             
+      0.1           416160         47     8854.5     8832.0      8736      9216         84.4  void k_final_sum<(int)12>(const double *, int, double *)                                            
+      0.1           364384        201     1812.9     1824.0      1760      1888         22.1  k_final_max(const double *, int, double *)                                                          
+      0.1           281056         47     5979.9     5952.0      5920      6592        106.1  k_sd(const double *, long, double, double *)                                                        
+      0.0            65248         21     3107.0     3104.0      3072      3200         24.6  void k_final_sum<(int)5>(const double *, int, double *)                                             
+      0.0            51936         66      786.9      800.0       736       832         21.7  void cub::CUB_200802_SM_1200::DeviceScanInitKernel<cub::CUB_200802_SM_1200::ScanTileState<double, (…
+      0.0            51840         66      785.5      800.0       736       832         23.9  k_set_last(double *, long)                                                                          
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  --------  --------  --------  --------  -----------  ----------------------------
+     98.6            92256    222     415.6     384.0       352       768         57.5  [CUDA memcpy Device-to-Host]
+      1.4             1280      2     640.0     640.0       480       800        226.3  [CUDA memcpy Host-to-Device]
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+      0.014      2     0.007     0.007     0.000     0.014        0.010  [CUDA memcpy Host-to-Device]
+      0.010    222     0.000     0.000     0.000     0.000        0.000  [CUDA memcpy Device-to-Host]
+
+Generated:
+	/home/hpca28/hpc_missile_track_and_intercept/results/nsys_gpu_cuda_julia_44727.nsys-rep
+	/home/hpca28/hpc_missile_track_and_intercept/results/nsys_gpu_cuda_julia_44727.sqlite
+
+== done: results/gpu_cuda_julia_44727.csv ==
+plot:  module load matplotlib/3.7.2-gfbf-2023a && python3 scripts/plot_gpu.py results/gpu_cuda_julia_44727.csv
+       (CUDA and OpenACC together: pass both CSVs, see REPRODUCE.md section 4)

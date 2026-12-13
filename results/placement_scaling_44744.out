@@ -1,0 +1,333 @@
+== Reproducibility record ==
+date:        2026-12-11T14:43:35+01:00
+job:         44744  nodes=1 (julia)  ntasks=32  cpus-per-task=1
+batch host:  julia
+git commit:  9b975d3  0 uncommitted file(s)
+compiler:    gcc (GCC) 12.3.0
+mpicc:       gcc -I/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/include -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -L/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/OpenMPI/4.1.5-GCC-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/hwloc/2.9.1-GCCcore-12.3.0/lib -Wl,-rpath -Wl,/cvmfs/software.eessi.io/versions/2023.06/software/linux/x86_64/amd/zen2/software/libevent/2.1.12-GCCcore-12.3.0/lib -Wl,--enable-new-dtags -lmpi
+mpirun:      mpirun (Open MPI) 4.1.5
+slurm:       slurm-wlm 24.11.5
+MPI layers:  btl: ofi  btl: smcuda  btl: self  btl: tcp  btl: vader  mtl: psm2  mtl: ofi  pml: v  pml: monitoring  pml: cm  pml: ucx  pml: ob1  
+IB devices:  
+  env OMP_PLACES=cores
+  env SLURM_THREADS_PER_CORE=1
+  env OMP_PROC_BIND=close
+  env OMPI_MCA_hwloc_base_use_hwthreads_as_cpus=1
+  env UCX_TLS=tcp,sm,self
+  env OMPI_MCA_plm_slurm_args=--external-launcher
+  env SLURM_HINT=nomultithread
+  
+  Currently Loaded Modules:
+    1) GCCcore/12.3.0                     8) libevent/2.1.12-GCCcore-12.3.0
+    2) GCC/12.3.0                         9) UCX/1.14.1-GCCcore-12.3.0
+    3) numactl/2.0.16-GCCcore-12.3.0     10) libfabric/1.18.0-GCCcore-12.3.0
+    4) libxml2/2.11.4-GCCcore-12.3.0     11) PMIx/4.2.4-GCCcore-12.3.0
+    5) libpciaccess/0.17-GCCcore-12.3.0  12) UCC/1.2.0-GCCcore-12.3.0
+    6) hwloc/2.9.1-GCCcore-12.3.0        13) OpenMPI/4.1.5-GCC-12.3.0
+    7) OpenSSL/1.1
+  
+   
+  
+  Model name:                              AMD EPYC 9745 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  L3 cache:                                512 MiB (16 instances)
+  NUMA node(s):                            2
+  NUMA node0 CPU(s):                       0-127,256-383
+  NUMA node1 CPU(s):                       128-255,384-511
+per node (model | gcc -march=native resolves to):
+  julia: AMD EPYC 9745 128-Core Processor | znver4
+CFLAGS:      -O3 -march=native -fopenmp -std=c11 -Wall   (binaries in build/job_44744/)
+src/placement_farm.c: In function 'main':
+src/placement_farm.c:508:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  508 |         if (!rank) farm_usage(); MPI_Abort(MPI_COMM_WORLD, 1);
+      |         ^~
+src/placement_farm.c:508:34: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  508 |         if (!rank) farm_usage(); MPI_Abort(MPI_COMM_WORLD, 1);
+      |                                  ^~~~~~~~~
+== correctness: scripts/check_placement.sh ==
+== 1. default pf_track unchanged vs e7c9c11 (1 thread) ==
+  ok    --header
+  ok    resample=serial radars=3
+  ok    resample=serial radars=6
+  ok    resample=serial radars=12
+  ok    resample=parallel radars=3
+  ok    resample=parallel radars=6
+  ok    resample=parallel radars=12
+== 2. explicit ref3 layout == default ==
+  ok    --radars-at ref3
+  ok    --radar-file ref3
+== 3. farm rows == standalone pf_track rows ==
+  [farm] surrogate: 4 layouts in 0.00 s -> /var/tmp/check_placement.Pcg7fU/sur.csv
+  [farm] check: 4 layouts x 2 seeds = 8 tasks (running 8), 3 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+  [farm] check: 8 runs (0 failed) in 1.90 s: 15158 runs/h, 5052.6 runs/h/core, busy 88.7%, mean run 0.632 s, tasks per worker 2..3
+  [farm] check_master_rank: 4 layouts x 2 seeds = 8 tasks (running 8), 2 ranks x 1 threads on 1 node(s), master rank 0 only, MPI thread level 2
+  [farm] check_master_rank: 8 runs (0 failed) in 5.04 s: 5709 runs/h, 2854.3 runs/h/core, busy 99.9%, mean run 0.630 s, tasks per worker 8..8
+  ok    8 rows
+  ok    ref3 seed 1 (farm rank 0)
+  ok    ref3 seed 1 (dedicated master)
+  ok    ref3 seed 2 (farm rank 1)
+  ok    ref3 seed 2 (dedicated master)
+  ok    ref6 seed 1 (farm rank 1)
+  ok    ref6 seed 1 (dedicated master)
+  ok    ref6 seed 2 (farm rank 2)
+  ok    ref6 seed 2 (dedicated master)
+  ok    ref12 seed 1 (farm rank 2)
+  ok    ref12 seed 1 (dedicated master)
+  ok    ref12 seed 2 (farm rank 0)
+  ok    ref12 seed 2 (dedicated master)
+  ok    g0001 seed 1 (farm rank 0)
+  ok    g0001 seed 1 (dedicated master)
+  ok    g0001 seed 2 (farm rank 1)
+  ok    g0001 seed 2 (dedicated master)
+== 4. surrogate: crlb_rmse_m falls with radar count ==
+  ok    ref3 37.9 > ref6 27.7 > ref12 20.4 m
+
+CHECK_PLACEMENT: PASS
+configs:      1:1x1 1:2x1 1:4x1 1:8x1 1:16x1 1:32x1 1:1x2 1:2x2 1:4x2 1:8x2 1:16x2 1:1x4 1:2x4 1:4x4 1:8x4 1:1x8 1:2x8 1:4x8
+workload:    4 runs per core, --particles 100000 --ensemble 2000 --resample parallel --steps 200, layouts results/placement_scaling_44744_layouts.csv
+== launcher + binding probe (1n x 1r x 32t) ==
+    host=julia rank=0 ncpu=64 ncores=32 cores=15;16;17;18;19;22;23;24;25;26;27;28;29;30;33;34;128;129;130;131;132;133;134;135;136;137;138;139;140;141;142;143 numa=0;1
+  binding 1n x 1r x 32t via srun_cores: OK
+  using srun_cores
+== binding check, every configuration ==
+    host=julia rank=0 ncpu=2 ncores=1 cores=15 numa=0
+  binding 1n x 1r x 1t via srun_cores: OK
+    host=julia rank=0 ncpu=2 ncores=1 cores=15 numa=0
+    host=julia rank=1 ncpu=2 ncores=1 cores=128 numa=1
+  binding 1n x 2r x 1t via srun_cores: OK
+    host=julia rank=0 ncpu=2 ncores=1 cores=15 numa=0
+    host=julia rank=1 ncpu=2 ncores=1 cores=128 numa=1
+    host=julia rank=2 ncpu=2 ncores=1 cores=16 numa=0
+    host=julia rank=3 ncpu=2 ncores=1 cores=129 numa=1
+  binding 1n x 4r x 1t via srun_cores: OK
+    host=julia rank=0 ncpu=2 ncores=1 cores=15 numa=0
+    host=julia rank=1 ncpu=2 ncores=1 cores=128 numa=1
+    host=julia rank=2 ncpu=2 ncores=1 cores=16 numa=0
+    host=julia rank=3 ncpu=2 ncores=1 cores=129 numa=1
+    host=julia rank=4 ncpu=2 ncores=1 cores=17 numa=0
+    host=julia rank=5 ncpu=2 ncores=1 cores=130 numa=1
+    host=julia rank=6 ncpu=2 ncores=1 cores=18 numa=0
+    host=julia rank=7 ncpu=2 ncores=1 cores=131 numa=1
+  binding 1n x 8r x 1t via srun_cores: OK
+    host=julia rank=0 ncpu=2 ncores=1 cores=15 numa=0
+    host=julia rank=1 ncpu=2 ncores=1 cores=128 numa=1
+    host=julia rank=2 ncpu=2 ncores=1 cores=16 numa=0
+    host=julia rank=3 ncpu=2 ncores=1 cores=129 numa=1
+    host=julia rank=4 ncpu=2 ncores=1 cores=17 numa=0
+    host=julia rank=5 ncpu=2 ncores=1 cores=130 numa=1
+    host=julia rank=6 ncpu=2 ncores=1 cores=18 numa=0
+    host=julia rank=7 ncpu=2 ncores=1 cores=131 numa=1
+    host=julia rank=8 ncpu=2 ncores=1 cores=19 numa=0
+    host=julia rank=9 ncpu=2 ncores=1 cores=132 numa=1
+    host=julia rank=10 ncpu=2 ncores=1 cores=22 numa=0
+    host=julia rank=11 ncpu=2 ncores=1 cores=133 numa=1
+    host=julia rank=12 ncpu=2 ncores=1 cores=23 numa=0
+    host=julia rank=13 ncpu=2 ncores=1 cores=134 numa=1
+    host=julia rank=14 ncpu=2 ncores=1 cores=24 numa=0
+    host=julia rank=15 ncpu=2 ncores=1 cores=135 numa=1
+  binding 1n x 16r x 1t via srun_cores: OK
+    host=julia rank=0 ncpu=2 ncores=1 cores=15 numa=0
+    host=julia rank=1 ncpu=2 ncores=1 cores=128 numa=1
+    host=julia rank=2 ncpu=2 ncores=1 cores=16 numa=0
+    host=julia rank=3 ncpu=2 ncores=1 cores=129 numa=1
+    host=julia rank=4 ncpu=2 ncores=1 cores=17 numa=0
+    host=julia rank=5 ncpu=2 ncores=1 cores=130 numa=1
+    host=julia rank=6 ncpu=2 ncores=1 cores=18 numa=0
+    host=julia rank=7 ncpu=2 ncores=1 cores=131 numa=1
+    host=julia rank=8 ncpu=2 ncores=1 cores=19 numa=0
+    host=julia rank=9 ncpu=2 ncores=1 cores=132 numa=1
+    host=julia rank=10 ncpu=2 ncores=1 cores=22 numa=0
+    host=julia rank=11 ncpu=2 ncores=1 cores=133 numa=1
+    host=julia rank=12 ncpu=2 ncores=1 cores=23 numa=0
+    host=julia rank=13 ncpu=2 ncores=1 cores=134 numa=1
+    host=julia rank=14 ncpu=2 ncores=1 cores=24 numa=0
+    host=julia rank=15 ncpu=2 ncores=1 cores=135 numa=1
+    host=julia rank=16 ncpu=2 ncores=1 cores=25 numa=0
+    host=julia rank=17 ncpu=2 ncores=1 cores=136 numa=1
+    host=julia rank=18 ncpu=2 ncores=1 cores=26 numa=0
+    host=julia rank=19 ncpu=2 ncores=1 cores=137 numa=1
+    host=julia rank=20 ncpu=2 ncores=1 cores=27 numa=0
+    host=julia rank=21 ncpu=2 ncores=1 cores=138 numa=1
+    host=julia rank=22 ncpu=2 ncores=1 cores=28 numa=0
+    host=julia rank=23 ncpu=2 ncores=1 cores=139 numa=1
+    host=julia rank=24 ncpu=2 ncores=1 cores=29 numa=0
+    host=julia rank=25 ncpu=2 ncores=1 cores=140 numa=1
+    host=julia rank=26 ncpu=2 ncores=1 cores=30 numa=0
+    host=julia rank=27 ncpu=2 ncores=1 cores=141 numa=1
+    host=julia rank=28 ncpu=2 ncores=1 cores=33 numa=0
+    host=julia rank=29 ncpu=2 ncores=1 cores=142 numa=1
+    host=julia rank=30 ncpu=2 ncores=1 cores=34 numa=0
+    host=julia rank=31 ncpu=2 ncores=1 cores=143 numa=1
+  binding 1n x 32r x 1t via srun_cores: OK
+    host=julia rank=0 ncpu=4 ncores=2 cores=15;16 numa=0
+  binding 1n x 1r x 2t via srun_cores: OK
+    host=julia rank=0 ncpu=4 ncores=2 cores=15;16 numa=0
+    host=julia rank=1 ncpu=4 ncores=2 cores=128;129 numa=1
+  binding 1n x 2r x 2t via srun_cores: OK
+    host=julia rank=0 ncpu=4 ncores=2 cores=15;16 numa=0
+    host=julia rank=1 ncpu=4 ncores=2 cores=128;129 numa=1
+    host=julia rank=2 ncpu=4 ncores=2 cores=17;18 numa=0
+    host=julia rank=3 ncpu=4 ncores=2 cores=130;131 numa=1
+  binding 1n x 4r x 2t via srun_cores: OK
+    host=julia rank=0 ncpu=4 ncores=2 cores=15;16 numa=0
+    host=julia rank=1 ncpu=4 ncores=2 cores=128;129 numa=1
+    host=julia rank=2 ncpu=4 ncores=2 cores=17;18 numa=0
+    host=julia rank=3 ncpu=4 ncores=2 cores=130;131 numa=1
+    host=julia rank=4 ncpu=4 ncores=2 cores=19;22 numa=0
+    host=julia rank=5 ncpu=4 ncores=2 cores=132;133 numa=1
+    host=julia rank=6 ncpu=4 ncores=2 cores=23;24 numa=0
+    host=julia rank=7 ncpu=4 ncores=2 cores=134;135 numa=1
+  binding 1n x 8r x 2t via srun_cores: OK
+    host=julia rank=0 ncpu=4 ncores=2 cores=15;16 numa=0
+    host=julia rank=1 ncpu=4 ncores=2 cores=128;129 numa=1
+    host=julia rank=2 ncpu=4 ncores=2 cores=17;18 numa=0
+    host=julia rank=3 ncpu=4 ncores=2 cores=130;131 numa=1
+    host=julia rank=4 ncpu=4 ncores=2 cores=19;22 numa=0
+    host=julia rank=5 ncpu=4 ncores=2 cores=132;133 numa=1
+    host=julia rank=6 ncpu=4 ncores=2 cores=23;24 numa=0
+    host=julia rank=7 ncpu=4 ncores=2 cores=134;135 numa=1
+    host=julia rank=8 ncpu=4 ncores=2 cores=25;26 numa=0
+    host=julia rank=9 ncpu=4 ncores=2 cores=136;137 numa=1
+    host=julia rank=10 ncpu=4 ncores=2 cores=27;28 numa=0
+    host=julia rank=11 ncpu=4 ncores=2 cores=138;139 numa=1
+    host=julia rank=12 ncpu=4 ncores=2 cores=29;30 numa=0
+    host=julia rank=13 ncpu=4 ncores=2 cores=140;141 numa=1
+    host=julia rank=14 ncpu=4 ncores=2 cores=33;34 numa=0
+    host=julia rank=15 ncpu=4 ncores=2 cores=142;143 numa=1
+  binding 1n x 16r x 2t via srun_cores: OK
+    host=julia rank=0 ncpu=8 ncores=4 cores=15;16;17;18 numa=0
+  binding 1n x 1r x 4t via srun_cores: OK
+    host=julia rank=0 ncpu=8 ncores=4 cores=15;16;17;18 numa=0
+    host=julia rank=1 ncpu=8 ncores=4 cores=128;129;130;131 numa=1
+  binding 1n x 2r x 4t via srun_cores: OK
+    host=julia rank=0 ncpu=8 ncores=4 cores=15;16;17;18 numa=0
+    host=julia rank=1 ncpu=8 ncores=4 cores=128;129;130;131 numa=1
+    host=julia rank=2 ncpu=8 ncores=4 cores=19;22;23;24 numa=0
+    host=julia rank=3 ncpu=8 ncores=4 cores=132;133;134;135 numa=1
+  binding 1n x 4r x 4t via srun_cores: OK
+    host=julia rank=0 ncpu=8 ncores=4 cores=15;16;17;18 numa=0
+    host=julia rank=1 ncpu=8 ncores=4 cores=128;129;130;131 numa=1
+    host=julia rank=2 ncpu=8 ncores=4 cores=19;22;23;24 numa=0
+    host=julia rank=3 ncpu=8 ncores=4 cores=132;133;134;135 numa=1
+    host=julia rank=4 ncpu=8 ncores=4 cores=25;26;27;28 numa=0
+    host=julia rank=5 ncpu=8 ncores=4 cores=136;137;138;139 numa=1
+    host=julia rank=6 ncpu=8 ncores=4 cores=29;30;33;34 numa=0
+    host=julia rank=7 ncpu=8 ncores=4 cores=140;141;142;143 numa=1
+  binding 1n x 8r x 4t via srun_cores: OK
+    host=julia rank=0 ncpu=16 ncores=8 cores=15;16;17;18;19;22;23;24 numa=0
+  binding 1n x 1r x 8t via srun_cores: OK
+    host=julia rank=0 ncpu=16 ncores=8 cores=15;16;17;18;19;22;23;24 numa=0
+    host=julia rank=1 ncpu=16 ncores=8 cores=128;129;130;131;132;133;134;135 numa=1
+  binding 1n x 2r x 8t via srun_cores: OK
+    host=julia rank=0 ncpu=16 ncores=8 cores=15;16;17;18;19;22;23;24 numa=0
+    host=julia rank=1 ncpu=16 ncores=8 cores=128;129;130;131;132;133;134;135 numa=1
+    host=julia rank=2 ncpu=16 ncores=8 cores=25;26;27;28;29;30;33;34 numa=0
+    host=julia rank=3 ncpu=16 ncores=8 cores=136;137;138;139;140;141;142;143 numa=1
+  binding 1n x 4r x 8t via srun_cores: OK
+== repeat 1/2 ==
+[farm] thr_t1_c2_n1: 423 layouts x 100 seeds = 42300 tasks (running 8), 2 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c2_n1: 8 runs (0 failed) in 32.16 s: 895 runs/h, 447.7 runs/h/core, busy 94.5%, mean run 7.600 s, tasks per worker 4..4
+[farm] thr_t1_c4_n1: 423 layouts x 100 seeds = 42300 tasks (running 16), 4 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c4_n1: 16 runs (0 failed) in 31.87 s: 1807 runs/h, 451.8 runs/h/core, busy 90.3%, mean run 7.193 s, tasks per worker 4..4
+[farm] thr_t1_c8_n1: 423 layouts x 100 seeds = 42300 tasks (running 32), 8 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c8_n1: 32 runs (0 failed) in 31.86 s: 3616 runs/h, 452.0 runs/h/core, busy 88.3%, mean run 7.037 s, tasks per worker 4..4
+[farm] thr_t1_c16_n1: 423 layouts x 100 seeds = 42300 tasks (running 64), 16 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c16_n1: 64 runs (0 failed) in 32.20 s: 7155 runs/h, 447.2 runs/h/core, busy 87.0%, mean run 7.006 s, tasks per worker 4..4
+[farm] thr_t1_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 128), 32 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c32_n1: 128 runs (0 failed) in 32.25 s: 14290 runs/h, 446.6 runs/h/core, busy 87.4%, mean run 7.047 s, tasks per worker 4..4
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c2_n1: 423 layouts x 100 seeds = 42300 tasks (running 8), 1 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c2_n1: 8 runs (0 failed) in 30.77 s: 936 runs/h, 468.0 runs/h/core, busy 100.0%, mean run 3.846 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c4_n1: 423 layouts x 100 seeds = 42300 tasks (running 16), 2 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c4_n1: 16 runs (0 failed) in 30.04 s: 1918 runs/h, 479.4 runs/h/core, busy 96.8%, mean run 3.635 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c8_n1: 423 layouts x 100 seeds = 42300 tasks (running 32), 4 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c8_n1: 32 runs (0 failed) in 29.94 s: 3848 runs/h, 481.0 runs/h/core, busy 94.9%, mean run 3.552 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c16_n1: 423 layouts x 100 seeds = 42300 tasks (running 64), 8 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c16_n1: 64 runs (0 failed) in 29.93 s: 7697 runs/h, 481.1 runs/h/core, busy 94.2%, mean run 3.526 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 128), 16 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c32_n1: 128 runs (0 failed) in 30.24 s: 15236 runs/h, 476.1 runs/h/core, busy 93.9%, mean run 3.550 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[farm] thr_t4_c4_n1: 423 layouts x 100 seeds = 42300 tasks (running 16), 1 ranks x 4 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t4_c4_n1: 16 runs (0 failed) in 29.36 s: 1962 runs/h, 490.5 runs/h/core, busy 100.0%, mean run 1.835 s, tasks per worker 16..16
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[farm] thr_t4_c8_n1: 423 layouts x 100 seeds = 42300 tasks (running 32), 2 ranks x 4 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t4_c8_n1: 32 runs (0 failed) in 29.05 s: 3966 runs/h, 495.7 runs/h/core, busy 98.3%, mean run 1.784 s, tasks per worker 16..16
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[farm] thr_t4_c16_n1: 423 layouts x 100 seeds = 42300 tasks (running 64), 4 ranks x 4 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t4_c16_n1: 64 runs (0 failed) in 28.99 s: 7947 runs/h, 496.7 runs/h/core, busy 97.6%, mean run 1.769 s, tasks per worker 16..16
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[farm] thr_t4_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 128), 8 ranks x 4 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t4_c32_n1: 128 runs (0 failed) in 29.18 s: 15791 runs/h, 493.5 runs/h/core, busy 97.8%, mean run 1.784 s, tasks per worker 16..16
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[farm] thr_t8_c8_n1: 423 layouts x 100 seeds = 42300 tasks (running 32), 1 ranks x 8 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t8_c8_n1: 32 runs (0 failed) in 28.93 s: 3982 runs/h, 497.7 runs/h/core, busy 100.0%, mean run 0.904 s, tasks per worker 32..32
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[farm] thr_t8_c16_n1: 423 layouts x 100 seeds = 42300 tasks (running 64), 2 ranks x 8 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t8_c16_n1: 64 runs (0 failed) in 28.76 s: 8010 runs/h, 500.6 runs/h/core, busy 99.2%, mean run 0.892 s, tasks per worker 32..32
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[farm] thr_t8_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 128), 4 ranks x 8 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t8_c32_n1: 128 runs (0 failed) in 29.21 s: 15773 runs/h, 492.9 runs/h/core, busy 98.8%, mean run 0.902 s, tasks per worker 31..33
+[farm] thr_t1_c1_n1: 423 layouts x 100 seeds = 42300 tasks (running 4), 1 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c1_n1: 4 runs (0 failed) in 33.64 s: 428 runs/h, 428.0 runs/h/core, busy 100.0%, mean run 8.410 s, tasks per worker 4..4
+== repeat 2/2 ==
+[farm] thr_t1_c4_n1: 423 layouts x 100 seeds = 42300 tasks (running 16), 4 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c4_n1: 16 runs (0 failed) in 31.86 s: 1808 runs/h, 451.9 runs/h/core, busy 90.4%, mean run 7.198 s, tasks per worker 4..4
+[farm] thr_t1_c8_n1: 423 layouts x 100 seeds = 42300 tasks (running 32), 8 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c8_n1: 32 runs (0 failed) in 31.82 s: 3620 runs/h, 452.5 runs/h/core, busy 88.5%, mean run 7.041 s, tasks per worker 4..4
+[farm] thr_t1_c16_n1: 423 layouts x 100 seeds = 42300 tasks (running 64), 16 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c16_n1: 64 runs (0 failed) in 32.25 s: 7144 runs/h, 446.5 runs/h/core, busy 86.9%, mean run 7.008 s, tasks per worker 4..4
+[farm] thr_t1_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 128), 32 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c32_n1: 128 runs (0 failed) in 32.41 s: 14217 runs/h, 444.3 runs/h/core, busy 86.8%, mean run 7.034 s, tasks per worker 4..4
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c2_n1: 423 layouts x 100 seeds = 42300 tasks (running 8), 1 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c2_n1: 8 runs (0 failed) in 30.85 s: 933 runs/h, 466.7 runs/h/core, busy 100.0%, mean run 3.857 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c4_n1: 423 layouts x 100 seeds = 42300 tasks (running 16), 2 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c4_n1: 16 runs (0 failed) in 30.12 s: 1912 runs/h, 478.1 runs/h/core, busy 96.8%, mean run 3.644 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c8_n1: 423 layouts x 100 seeds = 42300 tasks (running 32), 4 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c8_n1: 32 runs (0 failed) in 29.91 s: 3851 runs/h, 481.4 runs/h/core, busy 95.0%, mean run 3.554 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c16_n1: 423 layouts x 100 seeds = 42300 tasks (running 64), 8 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c16_n1: 64 runs (0 failed) in 29.87 s: 7712 runs/h, 482.0 runs/h/core, busy 94.4%, mean run 3.526 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (2 > 1). Job step may never run.
+[farm] thr_t2_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 128), 16 ranks x 2 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t2_c32_n1: 128 runs (0 failed) in 30.60 s: 15060 runs/h, 470.6 runs/h/core, busy 93.0%, mean run 3.558 s, tasks per worker 8..8
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[farm] thr_t4_c4_n1: 423 layouts x 100 seeds = 42300 tasks (running 16), 1 ranks x 4 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t4_c4_n1: 16 runs (0 failed) in 29.35 s: 1963 runs/h, 490.7 runs/h/core, busy 100.0%, mean run 1.834 s, tasks per worker 16..16
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[farm] thr_t4_c8_n1: 423 layouts x 100 seeds = 42300 tasks (running 32), 2 ranks x 4 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t4_c8_n1: 32 runs (0 failed) in 29.06 s: 3964 runs/h, 495.6 runs/h/core, busy 98.3%, mean run 1.786 s, tasks per worker 16..16
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[farm] thr_t4_c16_n1: 423 layouts x 100 seeds = 42300 tasks (running 64), 4 ranks x 4 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t4_c16_n1: 64 runs (0 failed) in 29.05 s: 7930 runs/h, 495.6 runs/h/core, busy 97.4%, mean run 1.769 s, tasks per worker 16..16
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[farm] thr_t4_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 128), 8 ranks x 4 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t4_c32_n1: 128 runs (0 failed) in 29.49 s: 15625 runs/h, 488.3 runs/h/core, busy 96.8%, mean run 1.784 s, tasks per worker 16..16
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[farm] thr_t8_c8_n1: 423 layouts x 100 seeds = 42300 tasks (running 32), 1 ranks x 8 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t8_c8_n1: 32 runs (0 failed) in 28.95 s: 3979 runs/h, 497.4 runs/h/core, busy 100.0%, mean run 0.904 s, tasks per worker 32..32
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[farm] thr_t8_c16_n1: 423 layouts x 100 seeds = 42300 tasks (running 64), 2 ranks x 8 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t8_c16_n1: 64 runs (0 failed) in 28.78 s: 8006 runs/h, 500.4 runs/h/core, busy 99.0%, mean run 0.891 s, tasks per worker 32..32
+srun: Job step's --cpus-per-task value exceeds that of job (8 > 1). Job step may never run.
+[farm] thr_t8_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 128), 4 ranks x 8 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t8_c32_n1: 128 runs (0 failed) in 29.12 s: 15824 runs/h, 494.5 runs/h/core, busy 99.1%, mean run 0.902 s, tasks per worker 32..32
+[farm] thr_t1_c1_n1: 423 layouts x 100 seeds = 42300 tasks (running 4), 1 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c1_n1: 4 runs (0 failed) in 33.68 s: 428 runs/h, 427.5 runs/h/core, busy 100.0%, mean run 8.421 s, tasks per worker 4..4
+[farm] thr_t1_c2_n1: 423 layouts x 100 seeds = 42300 tasks (running 8), 2 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] thr_t1_c2_n1: 8 runs (0 failed) in 32.20 s: 894 runs/h, 447.2 runs/h/core, busy 94.8%, mean run 7.632 s, tasks per worker 4..4
+== cost probe: N = 1e6, 2 runs per worker ==
+[farm] cost1e6_t1_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 64), 32 ranks x 1 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] cost1e6_t1_c32_n1: 64 runs (0 failed) in 149.57 s: 1540 runs/h, 48.1 runs/h/core, busy 70.5%, mean run 52.754 s, tasks per worker 2..2
+srun: Job step's --cpus-per-task value exceeds that of job (4 > 1). Job step may never run.
+[farm] cost1e6_t4_c32_n1: 423 layouts x 100 seeds = 42300 tasks (running 16), 8 ranks x 4 threads on 1 node(s), master thread in rank 0 (rank 0 also works), MPI thread level 2
+[farm] cost1e6_t4_c32_n1: 16 runs (0 failed) in 37.53 s: 1535 runs/h, 48.0 runs/h/core, busy 75.1%, mean run 14.099 s, tasks per worker 2..2
+== done: results/placement_scaling_44744.csv (38 configurations), results/placement_scaling_44744_tasks.csv ==

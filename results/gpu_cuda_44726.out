@@ -1,0 +1,489 @@
+== Reproducibility record (cuda) ==
+date:        2026-12-11T15:26:30+01:00
+node:        haskell
+job:         44726  cpus-per-task=8  gres=gpu:1  CUDA_VISIBLE_DEVICES=0
+git commit:  9b975d3  0 uncommitted file(s)
+nvcc:        Build cuda_12.9.r12.9/compiler.36037853_0
+nvc:         nvc 25.7-0 64-bit target on x86-64 Linux -tp znver5 
+host cc:     gcc (Debian 14.2.0-19) 14.2.0
+nsys:        NVIDIA Nsight Systems version 2025.3.1.90-253135822126v0
+  
+  Currently Loaded Modules:
+    1) nvhpc/25.7
+  
+   
+  
+  Model name:                              AMD EPYC 9755 128-Core Processor
+  Thread(s) per core:                      2
+  Core(s) per socket:                      128
+  Socket(s):                               2
+  NUMA node(s):                            2
+name, compute_cap, driver_version, memory.total [MiB], clocks.max.sm [MHz], clocks.max.memory [MHz], power.limit [W], pcie.link.gen.max, pcie.link.width.max
+NVIDIA RTX 6000 Ada Generation, 8.9, 580.126.09, 49140 MiB, 3105 MHz, 10001 MHz, 300.00 W, 4, 16
+persistence_mode, clocks.current.sm [MHz], clocks.current.memory [MHz], temperature.gpu, utilization.gpu [%]
+Enabled, 210 MHz, 405 MHz, 27, 0 %
+NVFLAGS:     -O3 -std=c++17 -arch=native -Xcompiler -O3
+CFLAGS:      -O3 -march=native -fopenmp -std=c11 -Wall   (binaries in build/job_44726/)
+
+real	0m10.034s
+user	0m5.353s
+sys	0m0.740s
+
+== 1a. CPU side: shared code reproduces pf_track ==
+building the OpenACC back end as plain C (pragmas ignored): gcc -O3 -std=c11 -Wall -Wno-unknown-pragmas
+== 1. pf_track_ref vs pf_track, 1 thread (n_resample, rmse, final err, impact err, spread) ==
+  serial   pf_track 61,41.87,25.90,113.45,1026.55,serial               ref 61,41.87,25.90,113.45,1026.55,serial               ok
+  parallel pf_track 61,41.87,25.90,113.45,1026.55,parallel             ref 61,41.87,25.90,113.45,1026.55,parallel             ok
+== 2. selftest harness (FP64, 4 threads) ==
+selftest: cpu-omp(parallel resample) vs cpu-omp (fp64), N=50000, 40 updates, 15 resamples, 4 impact ensembles (M=2000)
+  tolerances: state 1e-10 (rel), roughened state 1e-08 (rel), weights 1e-09 (of max w), impact 1e-09 (rel)
+  stage                           max error     out of tol
+  init (state)                    0.000e+00        0 / 50000    ok
+  predict (state)                 0.000e+00        0 / 2000000  ok
+  weight (w)                      3.185e-16        0 / 2000000  ok
+  weight (ESS, mean)              5.599e-16        0 / 160      ok
+  resample+roughen (state)        1.659e-12        0 / 750000   ok
+  resample (w)                    0.000e+00        0 / 750000   ok
+  impact (mean point, hits)       2.121e-16        0 / 12       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+SELFTEST: PASS
+== 3. FP32 CPU build: selftest + one run ==
+SELFTEST: PASS
+== 4. OpenACC back end, pragmas ignored (host logic), vs CPU back end at 4 threads ==
+selftest: openacc vs cpu-omp (fp64), N=20000, 40 updates, 17 resamples, 4 impact ensembles (M=2000)
+  tolerances: state 1e-10 (rel), roughened state 1e-08 (rel), weights 1e-09 (of max w), impact 1e-09 (rel)
+  stage                           max error     out of tol
+  init (state)                    0.000e+00        0 / 20000    ok
+  predict (state)                 0.000e+00        0 / 800000   ok
+  weight (w)                      1.302e-14        0 / 800000   ok
+  weight (ESS, mean)              2.116e-14        0 / 160      ok
+  resample+roughen (state)        3.493e-10        0 / 340000   ok
+  resample (w)                    0.000e+00        0 / 340000   ok
+  impact (mean point, hits)       2.324e-15        0 / 12       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+SELFTEST: PASS
+SELFTEST: PASS
+
+CHECK_REF: PASS
+
+== 1b. GPU (cuda) vs CPU back end, every stage, same inputs (FP64) ==
+selftest: cuda vs cpu-omp (fp64), N=100000, 60 updates, 21 resamples, 6 impact ensembles (M=2000)
+  tolerances: state 1e-10 (rel), roughened state 1e-08 (rel), weights 1e-09 (of max w), impact 1e-09 (rel)
+  stage                           max error     out of tol
+  init (state)                    7.192e-16        0 / 100000   ok
+  predict (state)                 2.220e-16        0 / 6000000  ok
+  weight (w)                      2.219e-12        0 / 6000000  ok
+  weight (ESS, mean)              6.283e-14        0 / 240      ok
+  resample+roughen (state)        7.375e-10        0 / 2100000  ok
+  resample (w)                    0.000e+00        0 / 2100000  ok
+  impact (mean point, hits)       3.354e-15        0 / 18       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+SELFTEST: PASS
+== 1c. same, FP32 build (CPU float vs GPU float) ==
+selftest: cuda vs cpu-omp (fp32), N=100000, 60 updates, 21 resamples, 6 impact ensembles (M=2000)
+  tolerances: state 1e-04 (rel), roughened state 1e-04 (rel), weights 1e-02 (of max w), impact 1e-04 (rel)
+  stage                           max error     out of tol
+  init (state)                    2.495e-07        0 / 100000   ok
+  predict (state)                 1.192e-07        0 / 6000000  ok
+  weight (w)                      1.604e-03        0 / 6000000  ok
+  weight (ESS, mean)              1.247e-05        0 / 240      ok
+  resample+roughen (state)        2.320e-07        0 / 2100000  ok
+  resample (w)                    0.000e+00        0 / 2100000  ok
+  impact (mean point, hits)       6.509e-07        0 / 18       ok
+  (resample+roughen allows up to 1e-04 x N particles with a different parent:
+   the two CDFs are summed in a different order)
+SELFTEST: PASS
+
+== 1d. end to end: pf_track (1, 2, 4, 8 threads) vs pf_track_cuda, same seed ==
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.100 s (setup 0.169 s, not included) | predict 0.016 | weight 0.018 | resample 0.006 (50 x) | impact 0.057 | h2d 0.0000 | d2h 0.0011
+  cycle mean 0.50 ms, p50 0.19, p99 3.49, max 3.59 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.017 s (setup 0.133 s, not included) | predict 0.001 | weight 0.005 | resample 0.002 (50 x) | impact 0.005 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.08 ms, p50 0.04, p99 0.36, max 0.38 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.100 s (setup 0.169 s, not included) | predict 0.016 | weight 0.018 | resample 0.006 (58 x) | impact 0.056 | h2d 0.0000 | d2h 0.0008
+  cycle mean 0.50 ms, p50 0.18, p99 3.42, max 3.53 ms, 100.0% within 100 ms
+  pos RMSE 43.9 m, final 25.3 m | impact (35346.6, 753.6) err 428.7 m, spread 581.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.017 s (setup 0.139 s, not included) | predict 0.001 | weight 0.005 | resample 0.002 (52 x) | impact 0.005 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.08 ms, p50 0.04, p99 0.36, max 0.39 ms, 100.0% within 100 ms
+  pos RMSE 43.0 m, final 24.7 m | impact (35356.7, 744.1) err 437.8 m, spread 535.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.101 s (setup 0.168 s, not included) | predict 0.016 | weight 0.018 | resample 0.006 (57 x) | impact 0.057 | h2d 0.0000 | d2h 0.0011
+  cycle mean 0.50 ms, p50 0.19, p99 3.51, max 3.61 ms, 100.0% within 100 ms
+  pos RMSE 35.7 m, final 18.5 m | impact (35078.5, 767.2) err 169.7 m, spread 686.3 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.016 s (setup 0.123 s, not included) | predict 0.001 | weight 0.004 | resample 0.002 (60 x) | impact 0.005 | h2d 0.0000 | d2h 0.0019
+  cycle mean 0.08 ms, p50 0.04, p99 0.33, max 0.36 ms, 100.0% within 100 ms
+  pos RMSE 36.1 m, final 19.0 m | impact (35103.7, 770.8) err 194.6 m, spread 719.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.377 s (setup 0.167 s, not included) | predict 0.139 | weight 0.144 | resample 0.035 (46 x) | impact 0.054 | h2d 0.0000 | d2h 0.0013
+  cycle mean 1.88 ms, p50 1.48, p99 4.70, max 4.96 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.125 s, not included) | predict 0.004 | weight 0.014 | resample 0.007 (46 x) | impact 0.005 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.17 ms, p50 0.11, p99 0.41, max 0.47 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact (34931.8, 633.7) err 71.9 m, spread 428.2 m (true impact 34921, 705)
+| backend | precision | N | seed | metric | CPU mean (n) [min, max] | GPU | dist. to band | allowed | |
+|---|---|---|---|---|---|---|---|---|---|
+| cuda | fp64 | 100000 | 12345 | rmse_pos_m | 39.52 (4) [39.32, 39.62] | 39.64 | 0.02 | 1.19 | ok |
+| cuda | fp64 | 100000 | 12345 | impact_err_m | 84.45 (4) [76.17, 99.60] | 52.05 | 24.12 | 88.71 | ok |
+| cuda | fp64 | 100000 | 12345 | impact_spread_m | 591.37 (4) [578.66, 612.80] | 574.94 | 3.72 | 59.14 | ok |
+| cuda | fp64 | 100000 | 12345 | n_resample | 50.25 (4) [50.00, 51.00] | 50.00 | 0.00 | 5.03 | ok |
+| cuda | fp32 | 100000 | 12345 | rmse_pos_m | 39.52 (4) [39.32, 39.62] | 39.60 | 0.00 | 1.19 | ok |
+| cuda | fp32 | 100000 | 12345 | impact_err_m | 84.45 (4) [76.17, 99.60] | 86.25 | 0.00 | 88.71 | ok |
+| cuda | fp32 | 100000 | 12345 | impact_spread_m | 591.37 (4) [578.66, 612.80] | 582.53 | 0.00 | 59.14 | ok |
+| cuda | fp32 | 100000 | 12345 | n_resample | 50.25 (4) [50.00, 51.00] | 50.00 | 0.00 | 5.03 | ok |
+| cuda | fp64 | 100000 | 1 | rmse_pos_m | 43.49 (4) [43.05, 44.15] | 43.91 | 0.00 | 1.30 | ok |
+| cuda | fp64 | 100000 | 1 | impact_err_m | 451.13 (4) [439.83, 466.92] | 428.74 | 11.09 | 84.52 | ok |
+| cuda | fp64 | 100000 | 1 | impact_spread_m | 563.43 (4) [531.00, 578.88] | 581.90 | 3.02 | 56.34 | ok |
+| cuda | fp64 | 100000 | 1 | n_resample | 55.25 (4) [52.00, 57.00] | 58.00 | 1.00 | 5.53 | ok |
+| cuda | fp32 | 100000 | 1 | rmse_pos_m | 43.49 (4) [43.05, 44.15] | 43.02 | 0.03 | 1.30 | ok |
+| cuda | fp32 | 100000 | 1 | impact_err_m | 451.13 (4) [439.83, 466.92] | 437.79 | 2.04 | 84.52 | ok |
+| cuda | fp32 | 100000 | 1 | impact_spread_m | 563.43 (4) [531.00, 578.88] | 535.56 | 0.00 | 56.34 | ok |
+| cuda | fp32 | 100000 | 1 | n_resample | 55.25 (4) [52.00, 57.00] | 52.00 | 0.00 | 5.53 | ok |
+| cuda | fp64 | 100000 | 2 | rmse_pos_m | 35.96 (4) [35.79, 36.09] | 35.68 | 0.11 | 1.08 | ok |
+| cuda | fp64 | 100000 | 2 | impact_err_m | 166.79 (4) [135.97, 210.51] | 169.75 | 0.00 | 106.09 | ok |
+| cuda | fp64 | 100000 | 2 | impact_spread_m | 707.30 (4) [700.64, 712.35] | 686.34 | 14.30 | 70.73 | ok |
+| cuda | fp64 | 100000 | 2 | n_resample | 59.00 (4) [59.00, 59.00] | 57.00 | 2.00 | 5.90 | ok |
+| cuda | fp32 | 100000 | 2 | rmse_pos_m | 35.96 (4) [35.79, 36.09] | 36.14 | 0.05 | 1.08 | ok |
+| cuda | fp32 | 100000 | 2 | impact_err_m | 166.79 (4) [135.97, 210.51] | 194.58 | 0.00 | 106.09 | ok |
+| cuda | fp32 | 100000 | 2 | impact_spread_m | 707.30 (4) [700.64, 712.35] | 719.50 | 7.15 | 70.73 | ok |
+| cuda | fp32 | 100000 | 2 | n_resample | 59.00 (4) [59.00, 59.00] | 60.00 | 1.00 | 5.90 | ok |
+| cuda | fp64 | 1000000 | 12345 | rmse_pos_m | 38.06 (4) [38.03, 38.12] | 37.96 | 0.07 | 1.14 | ok |
+| cuda | fp64 | 1000000 | 12345 | impact_err_m | 70.74 (4) [67.08, 75.83] | 83.31 | 7.48 | 64.39 | ok |
+| cuda | fp64 | 1000000 | 12345 | impact_spread_m | 429.30 (4) [425.60, 431.13] | 425.07 | 0.53 | 42.93 | ok |
+| cuda | fp64 | 1000000 | 12345 | n_resample | 46.00 (4) [46.00, 46.00] | 46.00 | 0.00 | 4.60 | ok |
+| cuda | fp32 | 1000000 | 12345 | rmse_pos_m | 38.06 (4) [38.03, 38.12] | 38.15 | 0.03 | 1.14 | ok |
+| cuda | fp32 | 1000000 | 12345 | impact_err_m | 70.74 (4) [67.08, 75.83] | 71.88 | 0.00 | 64.39 | ok |
+| cuda | fp32 | 1000000 | 12345 | impact_spread_m | 429.30 (4) [425.60, 431.13] | 428.23 | 0.00 | 42.93 | ok |
+| cuda | fp32 | 1000000 | 12345 | n_resample | 46.00 (4) [46.00, 46.00] | 46.00 | 0.00 | 4.60 | ok |
+
+END-TO-END CHECK: PASS
+
+== 2. sweep: N = 10000 30000 100000 300000 1000000 3000000 10000000, 3 repeats ==
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.071 s (setup 0.132 s, not included) | predict 0.005 | weight 0.007 | resample 0.003 (66 x) | impact 0.052 | h2d 0.0000 | d2h 0.0012
+  cycle mean 0.36 ms, p50 0.08, p99 3.05, max 3.10 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.9 m | impact (34928.2, 724.4) err 21.0 m, spread 1256.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.014 s (setup 0.128 s, not included) | predict 0.001 | weight 0.003 | resample 0.002 (66 x) | impact 0.005 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.07 ms, p50 0.04, p99 0.33, max 0.33 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.2 m | impact (34908.7, 738.5) err 35.8 m, spread 1164.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.070 s (setup 0.128 s, not included) | predict 0.006 | weight 0.007 | resample 0.003 (61 x) | impact 0.052 | h2d 0.0000 | d2h 0.0009
+  cycle mean 0.35 ms, p50 0.08, p99 3.03, max 3.11 ms, 100.0% within 100 ms
+  pos RMSE 41.7 m, final 25.9 m | impact (34814.0, 681.5) err 109.2 m, spread 981.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.014 s (setup 0.122 s, not included) | predict 0.001 | weight 0.004 | resample 0.002 (60 x) | impact 0.005 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.07 ms, p50 0.04, p99 0.32, max 0.33 ms, 100.0% within 100 ms
+  pos RMSE 42.3 m, final 25.5 m | impact (34883.8, 661.7) err 56.7 m, spread 919.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.090 s (setup 0.127 s, not included) | predict 0.015 | weight 0.016 | resample 0.005 (50 x) | impact 0.051 | h2d 0.0000 | d2h 0.0010
+  cycle mean 0.45 ms, p50 0.17, p99 3.14, max 3.25 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.016 s (setup 0.128 s, not included) | predict 0.001 | weight 0.004 | resample 0.002 (50 x) | impact 0.005 | h2d 0.0000 | d2h 0.0018
+  cycle mean 0.08 ms, p50 0.04, p99 0.33, max 0.35 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 0.179 s (setup 0.130 s, not included) | predict 0.015 | weight 0.016 | resample 0.005 (50 x) | impact 0.051 | h2d 0.0427 | d2h 0.0450
+  cycle mean 0.89 ms, p50 0.61, p99 3.59, max 3.69 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.153 s (setup 0.126 s, not included) | predict 0.042 | weight 0.044 | resample 0.012 (49 x) | impact 0.051 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.76 ms, p50 0.45, p99 3.43, max 3.53 ms, 100.0% within 100 ms
+  pos RMSE 38.5 m, final 26.5 m | impact (34880.9, 649.6) err 68.0 m, spread 513.8 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.020 s (setup 0.121 s, not included) | predict 0.002 | weight 0.007 | resample 0.003 (47 x) | impact 0.005 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.10 ms, p50 0.06, p99 0.37, max 0.39 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 27.3 m | impact (34910.2, 644.7) err 61.0 m, spread 470.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.353 s (setup 0.126 s, not included) | predict 0.130 | weight 0.135 | resample 0.033 (46 x) | impact 0.051 | h2d 0.0000 | d2h 0.0013
+  cycle mean 1.76 ms, p50 1.34, p99 4.34, max 4.48 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.122 s, not included) | predict 0.004 | weight 0.014 | resample 0.007 (46 x) | impact 0.005 | h2d 0.0000 | d2h 0.0016
+  cycle mean 0.17 ms, p50 0.11, p99 0.41, max 0.47 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact (34931.8, 633.7) err 71.9 m, spread 428.2 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 1.203 s (setup 0.149 s, not included) | predict 0.131 | weight 0.135 | resample 0.033 (46 x) | impact 0.051 | h2d 0.4182 | d2h 0.4310
+  cycle mean 6.00 ms, p50 5.57, p99 8.54, max 8.70 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.969 s (setup 0.135 s, not included) | predict 0.384 | weight 0.442 | resample 0.088 (41 x) | impact 0.051 | h2d 0.0000 | d2h 0.0013
+  cycle mean 4.85 ms, p50 4.15, p99 7.99, max 8.86 ms, 100.0% within 100 ms
+  pos RMSE 37.5 m, final 27.5 m | impact (34977.1, 632.7) err 91.6 m, spread 369.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.090 s (setup 0.129 s, not included) | predict 0.018 | weight 0.045 | resample 0.018 (40 x) | impact 0.006 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.45 ms, p50 0.33, p99 0.88, max 1.08 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.6 m | impact (34971.7, 629.8) err 90.7 m, spread 358.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 3.039 s (setup 0.151 s, not included) | predict 1.272 | weight 1.446 | resample 0.259 (36 x) | impact 0.053 | h2d 0.0000 | d2h 0.0014
+  cycle mean 15.20 ms, p50 13.61, p99 20.86, max 26.47 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35009.4, 621.4) err 121.7 m, spread 320.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.433 s (setup 0.131 s, not included) | predict 0.111 | weight 0.245 | resample 0.066 (36 x) | impact 0.008 | h2d 0.0000 | d2h 0.0013
+  cycle mean 2.17 ms, p50 1.80, p99 3.69, max 3.96 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.7 m | impact (34998.1, 624.5) err 111.5 m, spread 321.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 11.501 s (setup 0.305 s, not included) | predict 1.279 | weight 1.451 | resample 0.261 (36 x) | impact 0.053 | h2d 4.1704 | d2h 4.2782
+  cycle mean 57.37 ms, p50 55.80, p99 63.08, max 63.13 ms, 100.0% within 100 ms
+  pos RMSE 37.3 m, final 27.8 m | impact (35014.3, 627.3) err 121.5 m, spread 319.8 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.071 s (setup 0.131 s, not included) | predict 0.005 | weight 0.007 | resample 0.003 (66 x) | impact 0.052 | h2d 0.0000 | d2h 0.0012
+  cycle mean 0.36 ms, p50 0.08, p99 3.06, max 3.12 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.9 m | impact (34928.2, 724.4) err 21.0 m, spread 1256.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.014 s (setup 0.121 s, not included) | predict 0.001 | weight 0.003 | resample 0.002 (66 x) | impact 0.005 | h2d 0.0000 | d2h 0.0015
+  cycle mean 0.07 ms, p50 0.04, p99 0.33, max 0.33 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.2 m | impact (34908.7, 738.5) err 35.8 m, spread 1164.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.071 s (setup 0.129 s, not included) | predict 0.006 | weight 0.007 | resample 0.003 (61 x) | impact 0.052 | h2d 0.0000 | d2h 0.0008
+  cycle mean 0.35 ms, p50 0.08, p99 3.05, max 3.12 ms, 100.0% within 100 ms
+  pos RMSE 41.7 m, final 25.9 m | impact (34814.0, 681.5) err 109.2 m, spread 981.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.014 s (setup 0.125 s, not included) | predict 0.001 | weight 0.003 | resample 0.002 (60 x) | impact 0.005 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.07 ms, p50 0.04, p99 0.32, max 0.33 ms, 100.0% within 100 ms
+  pos RMSE 42.3 m, final 25.5 m | impact (34883.8, 661.7) err 56.7 m, spread 919.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.091 s (setup 0.131 s, not included) | predict 0.015 | weight 0.016 | resample 0.005 (50 x) | impact 0.051 | h2d 0.0000 | d2h 0.0010
+  cycle mean 0.45 ms, p50 0.17, p99 3.15, max 3.27 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.016 s (setup 0.130 s, not included) | predict 0.001 | weight 0.004 | resample 0.002 (50 x) | impact 0.005 | h2d 0.0000 | d2h 0.0018
+  cycle mean 0.08 ms, p50 0.04, p99 0.34, max 0.35 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 0.179 s (setup 0.128 s, not included) | predict 0.015 | weight 0.016 | resample 0.005 (50 x) | impact 0.051 | h2d 0.0427 | d2h 0.0449
+  cycle mean 0.89 ms, p50 0.61, p99 3.59, max 3.71 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.153 s (setup 0.130 s, not included) | predict 0.043 | weight 0.044 | resample 0.012 (49 x) | impact 0.051 | h2d 0.0000 | d2h 0.0012
+  cycle mean 0.77 ms, p50 0.45, p99 3.46, max 3.56 ms, 100.0% within 100 ms
+  pos RMSE 38.5 m, final 26.5 m | impact (34880.9, 649.6) err 68.0 m, spread 513.8 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.020 s (setup 0.127 s, not included) | predict 0.002 | weight 0.007 | resample 0.003 (47 x) | impact 0.005 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.10 ms, p50 0.06, p99 0.37, max 0.39 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 27.3 m | impact (34910.2, 644.7) err 61.0 m, spread 470.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.354 s (setup 0.127 s, not included) | predict 0.131 | weight 0.136 | resample 0.033 (46 x) | impact 0.051 | h2d 0.0000 | d2h 0.0016
+  cycle mean 1.77 ms, p50 1.35, p99 4.34, max 4.47 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.034 s (setup 0.129 s, not included) | predict 0.004 | weight 0.014 | resample 0.007 (46 x) | impact 0.005 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.17 ms, p50 0.11, p99 0.41, max 0.48 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact (34931.8, 633.7) err 71.9 m, spread 428.2 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 1.203 s (setup 0.153 s, not included) | predict 0.131 | weight 0.136 | resample 0.033 (46 x) | impact 0.051 | h2d 0.4181 | d2h 0.4307
+  cycle mean 6.00 ms, p50 5.58, p99 8.58, max 8.73 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.973 s (setup 0.134 s, not included) | predict 0.386 | weight 0.443 | resample 0.088 (41 x) | impact 0.051 | h2d 0.0000 | d2h 0.0013
+  cycle mean 4.87 ms, p50 4.16, p99 8.06, max 8.89 ms, 100.0% within 100 ms
+  pos RMSE 37.5 m, final 27.5 m | impact (34977.1, 632.7) err 91.6 m, spread 369.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.089 s (setup 0.128 s, not included) | predict 0.018 | weight 0.044 | resample 0.018 (40 x) | impact 0.006 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.44 ms, p50 0.33, p99 0.87, max 1.06 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.6 m | impact (34971.7, 629.8) err 90.7 m, spread 358.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 3.051 s (setup 0.152 s, not included) | predict 1.278 | weight 1.451 | resample 0.261 (36 x) | impact 0.053 | h2d 0.0000 | d2h 0.0013
+  cycle mean 15.26 ms, p50 13.66, p99 20.94, max 26.59 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35009.4, 621.4) err 121.7 m, spread 320.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.433 s (setup 0.133 s, not included) | predict 0.111 | weight 0.245 | resample 0.066 (36 x) | impact 0.008 | h2d 0.0000 | d2h 0.0014
+  cycle mean 2.17 ms, p50 1.80, p99 3.69, max 3.97 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.7 m | impact (35016.4, 626.3) err 123.8 m, spread 321.2 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 11.501 s (setup 0.308 s, not included) | predict 1.279 | weight 1.453 | resample 0.261 (36 x) | impact 0.053 | h2d 4.1703 | d2h 4.2763
+  cycle mean 57.37 ms, p50 55.80, p99 63.10, max 63.11 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35009.4, 621.4) err 121.7 m, spread 320.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.071 s (setup 0.127 s, not included) | predict 0.005 | weight 0.007 | resample 0.003 (66 x) | impact 0.052 | h2d 0.0000 | d2h 0.0008
+  cycle mean 0.35 ms, p50 0.07, p99 3.06, max 3.11 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.9 m | impact (34928.2, 724.4) err 21.0 m, spread 1256.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=10000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.014 s (setup 0.136 s, not included) | predict 0.001 | weight 0.003 | resample 0.002 (66 x) | impact 0.005 | h2d 0.0000 | d2h 0.0011
+  cycle mean 0.07 ms, p50 0.03, p99 0.32, max 0.32 ms, 100.0% within 100 ms
+  pos RMSE 44.2 m, final 23.2 m | impact (34908.7, 738.5) err 35.8 m, spread 1164.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.071 s (setup 0.134 s, not included) | predict 0.006 | weight 0.007 | resample 0.003 (61 x) | impact 0.052 | h2d 0.0000 | d2h 0.0013
+  cycle mean 0.35 ms, p50 0.08, p99 3.04, max 3.12 ms, 100.0% within 100 ms
+  pos RMSE 41.7 m, final 25.9 m | impact (34814.0, 681.5) err 109.2 m, spread 981.7 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=30000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.013 s (setup 0.120 s, not included) | predict 0.001 | weight 0.003 | resample 0.002 (60 x) | impact 0.005 | h2d 0.0000 | d2h 0.0009
+  cycle mean 0.07 ms, p50 0.03, p99 0.31, max 0.32 ms, 100.0% within 100 ms
+  pos RMSE 42.3 m, final 25.5 m | impact (34883.8, 661.7) err 56.7 m, spread 919.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.091 s (setup 0.129 s, not included) | predict 0.015 | weight 0.016 | resample 0.005 (50 x) | impact 0.051 | h2d 0.0000 | d2h 0.0017
+  cycle mean 0.46 ms, p50 0.17, p99 3.15, max 3.26 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=100000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.015 s (setup 0.129 s, not included) | predict 0.001 | weight 0.004 | resample 0.002 (50 x) | impact 0.005 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.08 ms, p50 0.04, p99 0.33, max 0.34 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.7 m | impact (34851.2, 653.6) err 86.2 m, spread 582.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=100000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 0.179 s (setup 0.132 s, not included) | predict 0.016 | weight 0.016 | resample 0.005 (50 x) | impact 0.051 | h2d 0.0426 | d2h 0.0448
+  cycle mean 0.89 ms, p50 0.61, p99 3.62, max 3.70 ms, 100.0% within 100 ms
+  pos RMSE 39.6 m, final 26.6 m | impact (34882.5, 669.4) err 52.0 m, spread 574.9 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.153 s (setup 0.123 s, not included) | predict 0.043 | weight 0.044 | resample 0.012 (49 x) | impact 0.051 | h2d 0.0000 | d2h 0.0011
+  cycle mean 0.76 ms, p50 0.44, p99 3.43, max 3.55 ms, 100.0% within 100 ms
+  pos RMSE 38.5 m, final 26.5 m | impact (34880.9, 649.6) err 68.0 m, spread 513.8 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=300000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.020 s (setup 0.124 s, not included) | predict 0.002 | weight 0.007 | resample 0.003 (47 x) | impact 0.005 | h2d 0.0000 | d2h 0.0009
+  cycle mean 0.10 ms, p50 0.06, p99 0.36, max 0.39 ms, 100.0% within 100 ms
+  pos RMSE 38.8 m, final 27.3 m | impact (34910.2, 644.7) err 61.0 m, spread 470.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.354 s (setup 0.129 s, not included) | predict 0.131 | weight 0.136 | resample 0.033 (46 x) | impact 0.051 | h2d 0.0000 | d2h 0.0013
+  cycle mean 1.77 ms, p50 1.34, p99 4.36, max 4.50 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.033 s (setup 0.120 s, not included) | predict 0.004 | weight 0.014 | resample 0.007 (46 x) | impact 0.005 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.17 ms, p50 0.11, p99 0.40, max 0.47 ms, 100.0% within 100 ms
+  pos RMSE 38.1 m, final 27.4 m | impact (34931.8, 633.7) err 71.9 m, spread 428.2 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 1.202 s (setup 0.149 s, not included) | predict 0.131 | weight 0.136 | resample 0.033 (46 x) | impact 0.051 | h2d 0.4178 | d2h 0.4297
+  cycle mean 5.99 ms, p50 5.57, p99 8.59, max 8.72 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.973 s (setup 0.143 s, not included) | predict 0.386 | weight 0.443 | resample 0.088 (41 x) | impact 0.051 | h2d 0.0000 | d2h 0.0013
+  cycle mean 4.87 ms, p50 4.16, p99 8.06, max 8.88 ms, 100.0% within 100 ms
+  pos RMSE 37.5 m, final 27.5 m | impact (34977.1, 632.7) err 91.6 m, spread 369.4 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=3000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.088 s (setup 0.135 s, not included) | predict 0.018 | weight 0.044 | resample 0.018 (40 x) | impact 0.006 | h2d 0.0000 | d2h 0.0014
+  cycle mean 0.44 ms, p50 0.33, p99 0.87, max 1.06 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.6 m | impact (34971.7, 629.8) err 90.7 m, spread 358.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 3.051 s (setup 0.155 s, not included) | predict 1.278 | weight 1.451 | resample 0.261 (36 x) | impact 0.053 | h2d 0.0000 | d2h 0.0013
+  cycle mean 15.26 ms, p50 13.66, p99 20.94, max 26.59 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35009.4, 621.4) err 121.7 m, spread 320.6 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp32] N=10000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.433 s (setup 0.130 s, not included) | predict 0.111 | weight 0.245 | resample 0.066 (36 x) | impact 0.008 | h2d 0.0000 | d2h 0.0013
+  cycle mean 2.17 ms, p50 1.80, p99 3.69, max 3.95 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.7 m | impact (34998.1, 624.5) err 111.5 m, spread 321.5 m (true impact 34921, 705)
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=10000000 steps=200 radars=3 ensemble=2000 transfer=step resample=gpu-scan
+  total 11.503 s (setup 0.310 s, not included) | predict 1.279 | weight 1.454 | resample 0.261 (36 x) | impact 0.053 | h2d 4.1704 | d2h 4.2763
+  cycle mean 57.38 ms, p50 55.81, p99 63.10, max 63.10 ms, 100.0% within 100 ms
+  pos RMSE 37.4 m, final 27.8 m | impact (35009.4, 621.4) err 121.7 m, spread 320.6 m (true impact 34921, 705)
+== sweep done: results/gpu_cuda_haskell_44726.csv (51 runs), 651 nvidia-smi samples ==
+
+== 3. nsys profile --stats=true, N=1000000, transfer resident ==
+WARNING: CPU IP/backtrace sampling not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+WARNING: CPU context switch tracing not supported, disabling.
+Try the 'nsys status --environment' command to learn more.
+
+nsys,1,1000000,200,3,2000,10,12345,0.365085,0.134473,0.139529,0.034414,0.052530,46,1.825,4.935,1.0000,37.96,27.45,83.31,425.07,gpu-scan,cuda,NVIDIA RTX 6000 Ada Generation sm_89,fp64,resident,0.302697,0.000000,0.001366,0.000,0.010,1.351,4.706,34959.97,631.29
+[cuda NVIDIA RTX 6000 Ada Generation sm_89 fp64] N=1000000 steps=200 radars=3 ensemble=2000 transfer=resident resample=gpu-scan
+  total 0.365 s (setup 0.303 s, not included) | predict 0.134 | weight 0.140 | resample 0.034 (46 x) | impact 0.053 | h2d 0.0000 | d2h 0.0014
+  cycle mean 1.83 ms, p50 1.35, p99 4.71, max 4.94 ms, 100.0% within 100 ms
+  pos RMSE 38.0 m, final 27.4 m | impact (34960.0, 631.3) err 83.3 m, spread 425.1 m (true impact 34921, 705)
+Collecting data...
+Generating '/var/tmp/nsys-report-64f8.qdstrm'
+[1/8] [0%                          ] nsys_gpu_cuda_haskell_44726.nsys-rep[1/8] [0%                          ] nsys_gpu_cuda_haskell_44726.nsys-rep[1/8] [====28%                     ] nsys_gpu_cuda_haskell_44726.nsys-rep[1/8] [=============59%            ] nsys_gpu_cuda_haskell_44726.nsys-rep[1/8] [======================90%   ] nsys_gpu_cuda_haskell_44726.nsys-rep[1/8] [======================91%   ] nsys_gpu_cuda_haskell_44726.nsys-rep[1/8] [========================100%] nsys_gpu_cuda_haskell_44726.nsys-rep[1/8] [========================100%] nsys_gpu_cuda_haskell_44726.nsys-rep
+[2/8] [0%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [1%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [2%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [3%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [4%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [5%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [6%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [7%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [8%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [9%                          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [10%                         ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [11%                         ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [12%                         ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [13%                         ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [14%                         ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=15%                        ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=16%                        ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=17%                        ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==18%                       ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==19%                       ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==20%                       ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==21%                       ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===22%                      ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===23%                      ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===24%                      ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [====25%                     ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [====26%                     ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [====27%                     ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [====28%                     ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=====29%                    ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=====30%                    ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=====31%                    ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=====32%                    ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [======33%                   ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [======34%                   ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [======35%                   ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=======36%                  ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=======37%                  ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=======38%                  ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=======39%                  ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [========40%                 ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [========41%                 ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [========42%                 ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=========43%                ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=========44%                ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=========45%                ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=========46%                ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==========47%               ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==========48%               ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==========49%               ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===========50%              ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===========51%              ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===========52%              ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===========53%              ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [============54%             ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [============55%             ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [============56%             ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [============57%             ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=============58%            ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=============59%            ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=============60%            ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==============61%           ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==============62%           ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==============63%           ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==============64%           ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===============65%          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===============66%          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===============67%          ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [================68%         ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [================69%         ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [================70%         ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [================71%         ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=================72%        ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=================73%        ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=================74%        ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==================75%       ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==================76%       ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==================77%       ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [==================78%       ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===================79%      ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===================80%      ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===================81%      ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [===================82%      ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [====================83%     ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [====================84%     ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [====================85%     ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=====================86%    ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=====================87%    ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=====================88%    ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=====================89%    ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [======================90%   ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [======================91%   ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [======================92%   ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=======================93%  ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=======================94%  ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=======================95%  ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [=======================96%  ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [========================97% ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [========================98% ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [========================99% ] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [========================100%] nsys_gpu_cuda_haskell_44726.sqlite[2/8] [========================100%] nsys_gpu_cuda_haskell_44726.sqlite
+[3/8] Executing 'nvtx_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)   Style                 Range               
+ --------  ---------------  ---------  --------  --------  --------  --------  -----------  -------  ----------------------------------
+    100.0           602140         66    9123.3    8272.0      7912     41271       4110.3  PushPop  CCCL:cub::DeviceScan::InclusiveSum
+
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)    Med (ns)   Min (ns)  Max (ns)   StdDev (ns)       Name     
+ --------  ---------------  ---------  ----------  ----------  --------  ---------  -----------  --------------
+     91.0        972027302         58  16759091.4  10070336.5     48541  138407544   26348655.3  poll          
+      8.8         93726672        527    177849.5     11096.0      1071   11446974     773429.8  ioctl         
+      0.1           788581         25     31543.2      4416.0      1492     495760      97704.7  mmap64        
+      0.0           264378         17     15551.6      5047.0      1322     146956      34815.8  mmap          
+      0.0           252363          9     28040.3     13660.0      9364     141138      42540.3  sem_timedwait 
+      0.0           163981         28      5856.5      3004.5      1022      26719       6642.9  fopen         
+      0.0           153336          3     51112.0     49263.0     37535      66538      14589.6  pthread_create
+      0.0           121934         43      2835.7      1913.0      1052       8542       1793.0  open64        
+      0.0            48411          1     48411.0     48411.0     48411      48411          0.0  fgets         
+      0.0            38117          7      5445.3      4406.0      2534      13119       3561.0  munmap        
+      0.0            26840          6      4473.3      4572.0      1242       8743       2854.4  open          
+      0.0            25818          2     12909.0     12909.0     10225      15593       3795.7  socket        
+      0.0            24144          6      4024.0      3840.5      1231       7701       2391.5  close         
+      0.0            23612         12      1967.7      1732.5      1001       4286       1020.8  fclose        
+      0.0            20050          2     10025.0     10025.0      9905      10145        169.7  fread         
+      0.0            18197          1     18197.0     18197.0     18197      18197          0.0  connect       
+      0.0            18166          3      6055.3      7461.0      2433       8272       3163.1  pipe2         
+      0.0            14091          6      2348.5      1497.0      1182       5228       1651.7  read          
+      0.0            12567          8      1570.9      1292.0      1021       2994        644.3  write         
+      0.0             6710          1      6710.0      6710.0      6710       6710          0.0  fflush        
+      0.0             3916          1      3916.0      3916.0      3916       3916          0.0  bind          
+      0.0             3034          2      1517.0      1517.0      1101       1933        588.3  fwrite        
+      0.0             2423          2      1211.5      1211.5      1061       1362        212.8  fcntl         
+      0.0             1893          1      1893.0      1893.0      1893       1893          0.0  listen        
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)   Med (ns)   Min (ns)  Max (ns)   StdDev (ns)                Name               
+ --------  ---------------  ---------  ----------  ---------  --------  ---------  -----------  ---------------------------------
+     66.1        330806027        222   1490117.2  1315201.5   1297190    3995051     439341.1  cudaEventSynchronize             
+     24.9        124926487         11  11356953.4    42363.0      1532  124670740   37581938.3  cudaMalloc                       
+      6.4         32096784        201    159685.5      651.0       570     775001     301569.7  cudaDeviceSynchronize            
+      1.0          4895014       1837      2664.7     2444.0      2273      57925       1966.4  cudaLaunchKernel                 
+      0.5          2402707         11    218427.9   170621.0      1823     856821     321970.0  cudaFree                         
+      0.4          1920951       1162      1653.1     1603.0      1422       7671        326.0  cudaEventRecord                  
+      0.3          1357348          2    678674.0   678674.0      8392    1348956     947921.9  cudaMemcpy                       
+      0.2          1065338          1   1065338.0  1065338.0   1065338    1065338          0.0  cudaGetDeviceProperties_v2_v12000
+      0.1           523912        222      2360.0     2223.0      2133       8673        644.7  cudaMemcpyAsync                  
+      0.1           508228          1    508228.0   508228.0    508228     508228          0.0  cudaMallocHost                   
+      0.0           233233          1    233233.0   233233.0    233233     233233          0.0  cudaFreeHost                     
+      0.0             9285         14       663.2      286.0       190       3395        852.3  cudaEventCreate                  
+      0.0             6271         14       447.9      200.0       150       2784        696.6  cudaEventDestroy                 
+      0.0             1613          1      1613.0     1613.0      1613       1613          0.0  cuModuleGetLoadingMode           
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances  Avg (ns)   Med (ns)   Min (ns)  Max (ns)  StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  ---------  ---------  --------  --------  -----------  ----------------------------------------------------------------------------------------------------
+     36.8        134477709        201   669043.3   650819.0    649188    718180      29743.1  k_predict(State *, long, unsigned long, int, double, double)                                        
+     34.6        126309473        201   628405.3   611395.0    610275    674275      27739.7  k_loglik(const State *, const double *, double *, long, const Vec3_d *, const Meas_d *, int, double…
+     15.2         55372203         21  2636771.6  2519628.0   2120714   3405232     412117.2  k_impact(const State *, const double *, long, int, unsigned long, int, long, double *)              
+      7.9         28839626         47   613609.1   591363.0    588931    652195      29416.8  k_roughen(State *, long, const double *, unsigned long, int)                                        
+      1.9          6874786        201    34202.9    33312.0     33120     36768       1495.7  k_exp_sum(const double *, double *, long, const double *, double *)                                 
+      1.3          4682838        201    23297.7    22656.0     22496     25184       1070.7  k_normalise(double *, const State *, long, const double *, double *)                                
+      1.3          4621842         47    98337.1    97088.0     91968    108417       4668.1  k_resample(const State *, State *, double *, const double *, long, double, double *)                
+      0.4          1317286          2   658643.0   658643.0    658243    659043        565.7  k_init(State *, double *, long, Real6, Real6, unsigned long)                                        
+      0.2           726625         66    11009.5    10752.0     10304     12000        571.6  void cub::CUB_200802_SM_890::DeviceScanKernel<cub::CUB_200802_SM_890::detail::scan::policy_hub<doub…
+      0.2           587299        201     2921.9     2848.0      2816      3168        131.4  void k_final_sum<(int)4>(const double *, int, double *)                                             
+      0.1           395267        201     1966.5     1920.0      1888      2144         89.7  void k_final_sum<(int)1>(const double *, int, double *)                                             
+      0.1           368195         47     7833.9     7648.0      7296      8512        336.5  void k_final_sum<(int)12>(const double *, int, double *)                                            
+      0.1           359969        201     1790.9     1760.0      1696      1952         83.3  k_final_max(const double *, int, double *)                                                          
+      0.1           215842         47     4592.4     4512.0      4320      4896        176.5  k_sd(const double *, long, double, double *)                                                        
+      0.0            68353         66     1035.7     1088.0       800      1312        141.0  k_set_last(double *, long)                                                                          
+      0.0            57728         66      874.7      864.0       832       928         41.8  void cub::CUB_200802_SM_890::DeviceScanInitKernel<cub::CUB_200802_SM_890::ScanTileState<double, (bo…
+      0.0            46688         21     2223.2     2176.0      2144      2368         94.7  void k_final_sum<(int)5>(const double *, int, double *)                                             
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)  Max (ns)  StdDev (ns)           Operation          
+ --------  ---------------  -----  --------  --------  --------  --------  -----------  ----------------------------
+     98.9           180066    222     811.1     800.0       768      1088         55.6  [CUDA memcpy Device-to-Host]
+      1.1             1952      2     976.0     976.0       544      1408        610.9  [CUDA memcpy Host-to-Device]
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)           Operation          
+ ----------  -----  --------  --------  --------  --------  -----------  ----------------------------
+      0.014      2     0.007     0.007     0.000     0.014        0.010  [CUDA memcpy Host-to-Device]
+      0.010    222     0.000     0.000     0.000     0.000        0.000  [CUDA memcpy Device-to-Host]
+
+Generated:
+	/home/hpca28/hpc_missile_track_and_intercept/results/nsys_gpu_cuda_haskell_44726.nsys-rep
+	/home/hpca28/hpc_missile_track_and_intercept/results/nsys_gpu_cuda_haskell_44726.sqlite
+
+== done: results/gpu_cuda_haskell_44726.csv ==
+plot:  module load matplotlib/3.7.2-gfbf-2023a && python3 scripts/plot_gpu.py results/gpu_cuda_haskell_44726.csv
+       (CUDA and OpenACC together: pass both CSVs, see REPRODUCE.md section 4)
