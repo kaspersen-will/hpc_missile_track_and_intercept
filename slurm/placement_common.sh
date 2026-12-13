@@ -13,6 +13,15 @@
 #     core is reserved for it
 source slurm/hybrid_common.sh
 
+# Temporary files must be visible from every node: srun --nodes=1 may start a
+# step on another node of a multi-node allocation, and TMPDIR (/var/tmp) is
+# node-local (job 45332: the farm on haskell could not read files written on
+# fortran). Use the shared filesystem; 1-node jobs keep the default.
+if [ "${NNODES:-1}" -gt 1 ]; then
+    export TMPDIR="$PWD/build/job_${JOBID}/tmp"
+    mkdir -p "$TMPDIR"
+fi
+
 # Fixed tracker configuration of the study (the project's standard run:
 # 1e5 particles, 200 updates = 20 s at 10 Hz, 2000-member impact ensemble).
 PARTICLES=${PARTICLES:-100000}
