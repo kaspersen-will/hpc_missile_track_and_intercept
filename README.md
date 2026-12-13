@@ -37,8 +37,11 @@ src/pf_dump.c           exports the simulated world for the Stone Soup compariso
 src/bench/              GPU scan micro-benchmark (CUB / Thrust / hand-written)
 src/test/               resampling and debris tests, GPU toolchain smoke test
 slurm/                  Slurm scripts (submit from repo root)
+env/                    modules, versions, compiler flags (env/README.md)
+data/                   how inputs are generated (no external dataset)
+docs/                   final report + EuroHPC plan (PDF, Typst source), slides
 scripts/                plotting / analysis / checks
 results/                CSV, job logs, plots, tables
 ```
 
-See [REPRODUCE.md](REPRODUCE.md) for exact commands.
+See [REPRODUCE.md](REPRODUCE.md) for exact commands. Report and slides: `docs/` (rebuild with `typst compile --root . docs/report.typ docs/GroupXX_Part2_Final_Report.pdf`).
