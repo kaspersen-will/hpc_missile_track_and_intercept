@@ -153,7 +153,7 @@ With data resident on the device, the GPU is 4.6× (RTX 6000 Ada) and 4.4× (Bla
 
 *Why a larger system.* On the teaching cluster a single target at $10^6$ particles already fits the 100 ms deadline. What does not fit are the *studies built on the tracker*: the sensor-placement study (how many radars, and where, minimise the tracking and impact error) and the capacity question (how many simultaneous targets meet the deadline). Both need very many independent tracker runs. Our placement study evaluated 487 layouts of 3 radars for one trajectory at $10^5$ particles; a meaningful study varies the number of radars (3–8), uses many target trajectories, and needs $10^6$ particles for reliable rankings. The cost model below is based on measured rates.
 
-*Measured basis.* The MPI task farm (job 44747) runs 15,941 tracker runs per hour on 32 cores with 99.9% of worker time inside tracker runs, i.e. 7.2 core-seconds per run at $10^5$ particles and 74.8 core-seconds at $10^6$ (job 45283). Throughput per core was the same from 1 to 32 cores (428–452 runs/h/core), and a radar-count factor of $1 + 0.062(R - 3)$ comes from job 34211. A Cramér–Rao bound computed in 0.2 ms per layout ranks layouts almost exactly like the full filter (Spearman ρ = 0.993), so most candidates can be screened without running the tracker.
+*Measured basis.* The MPI task farm (job 44747) runs 15,941 tracker runs per hour on 32 cores with 99.9% of worker time inside tracker runs, i.e. 7.2 core-seconds per run at $10^5$ particles and 74.8 core-seconds at $10^6$ (job 45283). Throughput per core was the same from 1 to 32 cores (428–452 runs/h/core) and stayed the same across two nodes (2 × 16 cores: 15,055 runs/h, 470 runs/h/core, job 45343), and a radar-count factor of $1 + 0.062(R - 3)$ comes from job 34211. A Cramér–Rao bound computed in 0.2 ms per layout ranks layouts almost exactly like the full filter (Spearman ρ = 0.993), so most candidates can be screened without running the tracker.
 
 #figure(
   table(columns: (1.5fr, auto, auto, auto, auto), align: (left, right, right, right, right),
@@ -165,7 +165,7 @@ With data resident on the device, the GPU is 4.6× (RTX 6000 Ada) and 4.4× (Bla
     [E. Porting, validation, profiling (≈ 15%)], [–], [–], [100 / 15], [CPU / GPU],
     table.cell(colspan: 3)[*Total request*], [*≈ 720 CPU + 75 GPU node-h*], [],
   ),
-  caption: [Resource estimate (128-core CPU nodes; 4-GPU nodes). Rates from jobs 44744, 44747, 45283.],
+  caption: [Resource estimate (128-core CPU nodes; 4-GPU nodes). Rates from jobs 44744, 44747, 45283, 45343.],
 )
 
 *Target system.* A EuroHPC system with both a general-purpose CPU partition and a GPU partition with full double-precision throughput, e.g. MareNostrum 5 (GPP + ACC) or LUMI (LUMI-C + LUMI-G). The task farm needs only CPU cores and a modest interconnect; the GPU tracker needs datacenter GPUs: on our workstation GPUs FP64 was 5–13× slower than FP32, while datacenter GPUs (H100, MI250X) run FP64 at half the FP32 rate or better, which should close most of that gap and let us keep FP64 for the long impact integrations. An appropriate first step is a EuroHPC *Development Access* or *Benchmark Access* call.
@@ -182,7 +182,7 @@ With data resident on the device, the GPU is 4.6× (RTX 6000 Ada) and 4.4× (Bla
 
 #heading(numbering: none)[Appendix A. Application extensions]
 
-*Sensor placement (MPI task farm, `src/placement_farm.c`).* A master thread inside rank 0 hands (layout, seed) tasks to all ranks, which each run the full tracker; rank 0 also works, so no core is reserved for the master. 5,844 runs (487 layouts × 12 seeds) took 22 minutes on 32 cores with 99.9% busy time; the best 21 layouts were refined with 100 seeds. The best 3-radar layout places the radars under the observed part of the trajectory and reaches 14.6 ± 0.4 m RMSE, compared with 40.1 m for the default 3-radar ring and 22.1 m for the default 12-radar ring. If all radars must stay within 60 km of the protected point, the best layout gives 33.4 m. The Cramér–Rao surrogate ranks layouts almost like the filter (Spearman ρ = 0.993).
+*Sensor placement (MPI task farm, `src/placement_farm.c`).* A master thread inside rank 0 hands (layout, seed) tasks to all ranks, which each run the full tracker; rank 0 also works, so no core is reserved for the master. On 2 nodes × 16 cores the farm delivered 15,055 runs per hour (16,245 with 4 threads per run, 97% busy) against 14,253 on one node: it scales across nodes without loss (job 45343). 5,844 runs (487 layouts × 12 seeds) took 22 minutes on 32 cores with 99.9% busy time; the best 21 layouts were refined with 100 seeds. The best 3-radar layout places the radars under the observed part of the trajectory and reaches 14.6 ± 0.4 m RMSE, compared with 40.1 m for the default 3-radar ring and 22.1 m for the default 12-radar ring. If all radars must stay within 60 km of the protected point, the best layout gives 33.4 m. The Cramér–Rao surrogate ranks layouts almost like the filter (Spearman ρ = 0.993).
 
 #two("placement_44747_map.png", "placement_44747_surrogate.png", [Sensor placement (jobs 44747, 45283): best layouts (left) and Cramér–Rao surrogate vs filter (right).])
 

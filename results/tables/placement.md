@@ -87,28 +87,36 @@ The surrogate's best 38 of 487 (8%) contain all of the PF top 10.
 
 ## Task-farm throughput (runs of 1e5 particles, 200 updates)
 
-Efficiency = runs/hour / (cores x runs/hour of 1 core, 1 thread = 428). Busy = time inside tracker runs / (workers x makespan): 1 - busy is farm overhead + tail. Medians over repeats.
+Efficiency = runs/hour / (cores x runs/hour of 1 core, 1 thread = 434). Busy = time inside tracker runs / (workers x makespan): 1 - busy is farm overhead + tail. Medians over repeats.
 
 | nodes | threads/run | cores | ranks | runs | makespan (s) | runs/hour | runs/h/core | efficiency | busy | core-s/run |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1 | 1 | 1 | 4 | 33.7 | 428 | 428 | 100% | 100% | 8.42 |
-| 1 | 1 | 2 | 2 | 8 | 32.2 | 895 | 447 | 105% | 95% | 8.05 |
-| 1 | 1 | 4 | 4 | 16 | 31.9 | 1808 | 452 | 106% | 90% | 7.97 |
-| 1 | 1 | 8 | 8 | 32 | 31.8 | 3618 | 452 | 106% | 88% | 7.96 |
-| 1 | 1 | 16 | 16 | 64 | 32.2 | 7149 | 447 | 104% | 87% | 8.06 |
-| 1 | 1 | 32 | 32 | 128 | 32.3 | 14253 | 445 | 104% | 87% | 8.08 |
-| 1 | 2 | 2 | 1 | 8 | 30.8 | 935 | 467 | 109% | 100% | 7.70 |
-| 1 | 2 | 4 | 2 | 16 | 30.1 | 1915 | 479 | 112% | 97% | 7.52 |
-| 1 | 2 | 8 | 4 | 32 | 29.9 | 3850 | 481 | 112% | 95% | 7.48 |
-| 1 | 2 | 16 | 8 | 64 | 29.9 | 7705 | 482 | 113% | 94% | 7.48 |
-| 1 | 2 | 32 | 16 | 128 | 30.4 | 15148 | 473 | 111% | 93% | 7.61 |
-| 1 | 4 | 4 | 1 | 16 | 29.4 | 1962 | 491 | 115% | 100% | 7.34 |
-| 1 | 4 | 8 | 2 | 32 | 29.1 | 3965 | 496 | 116% | 98% | 7.26 |
-| 1 | 4 | 16 | 4 | 64 | 29.0 | 7938 | 496 | 116% | 98% | 7.26 |
-| 1 | 4 | 32 | 8 | 128 | 29.3 | 15708 | 491 | 115% | 97% | 7.33 |
-| 1 | 8 | 8 | 1 | 32 | 28.9 | 3981 | 498 | 116% | 100% | 7.24 |
-| 1 | 8 | 16 | 2 | 64 | 28.8 | 8008 | 501 | 117% | 99% | 7.19 |
-| 1 | 8 | 32 | 4 | 128 | 29.2 | 15798 | 494 | 115% | 99% | 7.29 |
+| 1 | 1 | 1 | 1 | 4 | 33.2 | 434 | 434 | 100% | 100% | 8.29 |
+| 1 | 1 | 2 | 2 | 8 | 32.1 | 898 | 449 | 103% | 95% | 8.02 |
+| 1 | 1 | 4 | 4 | 16 | 31.4 | 1836 | 459 | 106% | 90% | 7.85 |
+| 1 | 1 | 8 | 8 | 32 | 31.3 | 3684 | 461 | 106% | 88% | 7.82 |
+| 1 | 1 | 16 | 16 | 64 | 31.6 | 7293 | 456 | 105% | 87% | 7.90 |
+| 1 | 1 | 32 | 32 | 128 | 32.3 | 14253 | 445 | 103% | 87% | 8.08 |
+| 1 | 2 | 2 | 1 | 8 | 30.8 | 935 | 467 | 108% | 100% | 7.70 |
+| 1 | 2 | 4 | 2 | 16 | 30.1 | 1915 | 479 | 110% | 97% | 7.52 |
+| 1 | 2 | 8 | 4 | 32 | 29.9 | 3850 | 481 | 111% | 95% | 7.48 |
+| 1 | 2 | 16 | 8 | 64 | 29.9 | 7705 | 482 | 111% | 94% | 7.48 |
+| 1 | 2 | 32 | 16 | 128 | 30.4 | 15148 | 473 | 109% | 93% | 7.61 |
+| 1 | 4 | 4 | 1 | 16 | 28.7 | 2011 | 503 | 116% | 100% | 7.17 |
+| 1 | 4 | 8 | 2 | 32 | 29.0 | 3968 | 496 | 114% | 98% | 7.26 |
+| 1 | 4 | 16 | 4 | 64 | 28.3 | 8140 | 509 | 117% | 97% | 7.08 |
+| 1 | 4 | 32 | 8 | 128 | 29.3 | 15708 | 491 | 113% | 97% | 7.33 |
+| 1 | 8 | 8 | 1 | 32 | 28.9 | 3981 | 498 | 115% | 100% | 7.24 |
+| 1 | 8 | 16 | 2 | 64 | 28.8 | 8008 | 501 | 115% | 99% | 7.19 |
+| 1 | 8 | 32 | 4 | 128 | 29.2 | 15798 | 494 | 114% | 99% | 7.29 |
+| 2 | 1 | 2 | 2 | 8 | 30.9 | 933 | 466 | 107% | 96% | 7.72 |
+| 2 | 1 | 4 | 4 | 16 | 31.2 | 1847 | 462 | 106% | 90% | 7.80 |
+| 2 | 1 | 8 | 8 | 32 | 30.8 | 3738 | 467 | 108% | 89% | 7.71 |
+| 2 | 1 | 16 | 16 | 64 | 30.9 | 7463 | 466 | 107% | 88% | 7.72 |
+| 2 | 1 | 32 | 32 | 128 | 30.6 | 15055 | 470 | 108% | 89% | 7.65 |
+| 2 | 4 | 8 | 2 | 32 | 28.0 | 4119 | 515 | 119% | 99% | 6.99 |
+| 2 | 4 | 16 | 4 | 64 | 28.0 | 8221 | 514 | 118% | 98% | 7.01 |
+| 2 | 4 | 32 | 8 | 128 | 28.4 | 16245 | 508 | 117% | 97% | 7.09 |
 
 N = 1e6 cost probe (full node, 2 runs per worker):
 
@@ -122,11 +130,11 @@ N = 1e6 cost probe (full node, 2 runs per worker):
 Measured, production sweep: 5844 runs, 15941 runs/hour on 32 cores, busy 100%, **7.23 core-s per run** (1e5 particles, farm overhead included).
 Measured, N = 1e6: **74.8 core-s per run** (full node, best threads/run).
 
-Radar count scales the cost by ≈ 1 + 0.062 (R - 3) (weight stage, job 34211: 6 radars 1.19x, 12 radars 1.55x). Farm efficiency at scale: 95% (assumed, no 2-node data given). The master is one thread handling one ~0.3 kB message per run; with runs of seconds that is ~10^3 messages/s at 10^4 ranks (estimate, see REPRODUCE.md). Surrogate: ~0.2 ms per layout, negligible.
+Radar count scales the cost by ≈ 1 + 0.062 (R - 3) (weight stage, job 34211: 6 radars 1.19x, 12 radars 1.55x). Farm efficiency at scale: 89% (lowest busy fraction measured on 2 nodes at full width). The master is one thread handling one ~0.3 kB message per run; with runs of seconds that is ~10^3 messages/s at 10^4 ranks (estimate, see REPRODUCE.md). Surrogate: ~0.2 ms per layout, negligible.
 
 | scenario | layouts | seeds | trajectories | radars | particles | runs | core-hours | node-hours (128-core nodes) |
 |---|---|---|---|---|---|---|---|---|
-| this study (sweep + refine, measured rate) | - | - | 1 | 3 | 1e5 | 7,692 | 16 | 0.13 |
-| same grid, 100 seeds, 1e6 | 487 | 100 | 1 | 3 | 1e6 | 48,700 | 1,065 | 8.32 |
-| realistic: R = 3..8, 2000 pruned layouts per R, 50 seeds, 20 threat trajectories, 1e6 | 12000 | 50 | 20 | 3-8 | 1e6 | 12,000,000 | 303,068 | 2,368 |
-| same at 1e5 particles (if the 1e5 ranking holds, cf. 1e6 table) | 12000 | 50 | 20 | 3-8 | 1e5 | 12,000,000 | 29,287 | 229 |
+| this study (sweep + refine, measured rate) | - | - | 1 | 3 | 1e5 | 7,692 | 17 | 0.14 |
+| same grid, 100 seeds, 1e6 | 487 | 100 | 1 | 3 | 1e6 | 48,700 | 1,141 | 8.91 |
+| realistic: R = 3..8, 2000 pruned layouts per R, 50 seeds, 20 threat trajectories, 1e6 | 12000 | 50 | 20 | 3-8 | 1e6 | 12,000,000 | 324,667 | 2,536 |
+| same at 1e5 particles (if the 1e5 ranking holds, cf. 1e6 table) | 12000 | 50 | 20 | 3-8 | 1e5 | 12,000,000 | 31,374 | 245 |
